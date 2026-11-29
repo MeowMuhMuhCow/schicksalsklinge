@@ -2536,6 +2536,23 @@ signed int get_current_season(void)
 }
 
 
+#if FIX_0120
+/* Fix 120 (Zwergenfeste): die Stollen stuerzen genau einmal je 5 Spielminuten weiter ein. Vorher zaehlte
+ * DNG12_handler() bei jedem Durchlauf der Dungeonschleife, solange die 5-Minuten-Marke galt (je nach
+ * Rechnertempo alle Stollen auf einmal), und Schritte, Rasten oder Graben zaehlten gar nicht. */
+static void fix_dng12_tunnels(int32_t n)
+{
+	if (gs_dungeon_id != DUNGEON_ID_ZWERGENFESTE) return;
+	if (n > 45) n = 45;
+	while (n-- > 0) {
+		if (gs_dng12_tunnel1 > 0) --gs_dng12_tunnel1;
+		if (gs_dng12_tunnel2 > 0) --gs_dng12_tunnel2;
+		if (gs_dng12_tunnel3 > 0) --gs_dng12_tunnel3;
+		if (gs_dng12_tunnel4 > 0) --gs_dng12_tunnel4;
+	}
+}
+#endif
+
 #if FIX_0079
 /* Fix 79: die stuendlichen Sondertimer aus do_timers() (Einhorn, Sphaerenriss, Orkmist-Faesser),
  * auch fuer die Stundenschleife in timewarp() */
@@ -2662,6 +2679,9 @@ void do_timers(void)
 		/* every 5 minutes ingame */
 		if (!(gs_day_timer % MINUTES(5))) {
 			sub_heal_staffspell_timers(1);
+#if FIX_0120
+			fix_dng12_tunnels(1);
+#endif
 		}
 
 		/* every 15 minutes ingame */
@@ -3902,6 +3922,10 @@ void timewarp(const int32_t time)
 	/* Fix 233: den Rest der angebrochenen 5 bzw. 15 Minuten mitrechnen */
 	sub_heal_staffspell_timers((time + (timer_bak % MINUTES(5))) / MINUTES(5));
 	sub_light_timers((time + (timer_bak % MINUTES(15)))/ MINUTES(15));
+#endif
+#if FIX_0120
+	/* Fix 120: die Stollen der Zwergenfeste zaehlen auch bei Schritten, Rasten und Graben */
+	fix_dng12_tunnels((time + (timer_bak % MINUTES(5))) / MINUTES(5));
 #endif
 
 #if !FIX_0234

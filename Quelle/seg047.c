@@ -306,28 +306,62 @@ signed int check_heroes_KK(const signed int val)
 {
 	struct struct_hero *hero;
 	signed int sum;
+#if FIX_PROBENLOG
+	/* Probenlog (Art 9, Typ 19): Tuer einschlagen. Werte: Typ, Platz des ersten gezaehlten Helden, seine KK,
+	 * Platz des zweiten (0 = keiner), seine KK, Summe, noetige Summe (Erschwernis der Tuer), Ergebnis 1/0.
+	 * Name: der erste gezaehlte Held. Kein Wurf. */
+	signed int plog_w[8];
+	const char *plog_name;
+#endif
 
 #if FIX_0081
 	/* Fix 81: die ersten beiden handlungsfaehigen Helden der aktiven Gruppe */
 	hero = get_first_hero_available_in_group();
 
 	sum = hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod;
+#if FIX_PROBENLOG
+	plog_w[1] = get_hero_pos(hero) + 1;
+	plog_w[2] = sum;
+	plog_w[3] = plog_w[4] = 0;
+	plog_name = hero->alias;
+#endif
 
 	if ((hero = get_second_hero_available_in_group()) != NULL) {
 		sum += hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod;
+#if FIX_PROBENLOG
+		plog_w[3] = get_hero_pos(hero) + 1;
+		plog_w[4] = hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod;
+#endif
 	}
 #else
 	hero = get_hero(0);
 
 	/* Orig-BUG: not checked if hero is valid */
 	sum = hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod;
+#if FIX_PROBENLOG
+	plog_w[1] = 1;
+	plog_w[2] = sum;
+	plog_w[3] = plog_w[4] = 0;
+	plog_name = hero->alias;
+#endif
 
 	hero = get_hero(1);
 
 	/* check class, group and dead status of hero in slot 2*/
 	if (hero->typus && (hero->group_id == gs_active_group_id) && !hero->flags.dead) {
 		sum += hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod;
+#if FIX_PROBENLOG
+		plog_w[3] = 2;
+		plog_w[4] = hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod;
+#endif
 	}
+#endif
+#if FIX_PROBENLOG
+	plog_w[0] = 19;
+	plog_w[5] = sum;
+	plog_w[6] = val;
+	plog_w[7] = (sum >= val) ? 1 : 0;
+	fix_probenlog(9, plog_name, 8, plog_w);
 #endif
 
 #if !defined(__BORLANDC__)

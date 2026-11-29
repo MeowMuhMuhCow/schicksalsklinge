@@ -107,7 +107,7 @@
  * FIX_0093   alles    egal      -       ja         Proben und Wirkungen mit get_hero(0) statt dem ersten handlungsfaehigen Helden
  * FIX_0094   wichtig  mittel    -       ja         Totenschiff: Deckenloch und Grube mit Zeilenbreite 32 statt 16 gesetzt
  * FIX_0095   alles    egal      -       ja         Totenschiff: Meldung vom sinkenden Schiff kommt nie
- * FIX_0096   alles    egal      -       ja         sprintf mit der Zahl 10 statt eines Namens
+ * FIX_0096   alles    egal      -       ja         Raetseltruhe: Textfenster beim Goldschluessel fehlt (sprintf in den eigenen Puffer, vorher: Zahl 10 statt Name)
  * FIX_0097   wichtig  mittel    -       ja         Raetseltruhe: 10 AP Zusatzbelohnung werden nie vergeben
  * FIX_0098   alles    egal      -       ja         Klebriger Boden: "GELINGT ES, SICH LOSZUREISSEN" nur nach einem Fehlversuch
  * FIX_0099   alles    egal      -       nein       Wegteleportieren von Druckplatte oder Hebel wird nicht erkannt
@@ -131,7 +131,7 @@
  * FIX_0117   wichtig  kritisch  ja      ja         Opferschale: ESC und grosse Eingaben (16-Bit-Ueberlauf) schenken Geld
  * (118)      -        egal      -       kein Fehler "possibly a bug: position (8,12) might be (8,11)"
  * FIX_0119   wichtig  mittel    -       ja         Geheimtueren: test_result bei falscher Hebelstellung uninitialisiert
- * FIX_0120   wichtig  mittel    -       nein       Zeitabfragen "day_timer % X == 0" greifen mehrmals hintereinander
+ * FIX_0120   wichtig  mittel    -       teilweise  Zeitabfragen "day_timer % X == 0" greifen mehrmals hintereinander (umgesetzt: Stollen der Zwergenfeste)
  * FIX_0121   wichtig  mittel    -       ja         Verschuetteter Gang (Zustand 3) blockiert nicht
  * FIX_0122   wichtig  mittel    -       ja         Mit Werkzeug dauert das Freiraeumen laenger als ohne
  * FIX_0123   alles    egal      -       nein       Zaehler der Grubenversuche steht nicht im Spielstand
@@ -150,7 +150,7 @@
  * FIX_0136   wichtig  mittel    ja      ja         Passagepreis in 16 Bit: lange Routen werden spottbillig
  * FIX_0137   wichtig  kritisch  -       ja         Schiffstempo in 16 Bit, Schnellsegler mit -106: Tempo 0 bringt das Spiel zum Absturz
  * FIX_0138   alles    egal      -       ja         Angezeigte Reisedauer nur in groben Stufen
- * FIX_0139   wichtig  mittel    -       nein       Hafen Hjalsingor: Route nach Overthorn fehlt in der Liste
+ * FIX_0139   wichtig  mittel    -       ja         Hafen Hjalsingor: Route nach Overthorn fehlt in der Liste
  * FIX_0140   wichtig  mittel    -       nein       Hafen Leuchtturm Runin verweist auf eine Landweg-Liste
  * FIX_0141   alles    egal      -       nein       Ork-Monolith (Ereignis 71) steht auch auf dem Weg Oberorken-Felsteyn
  * FIX_0142   wichtig  mittel    ja      ja         Reiseereignisse: Lage wird nach Richtungswechsel falsch korrigiert
@@ -450,6 +450,9 @@
  * FIX_0447   alles    egal      -       ja         Leerer Wasserschlauch braucht am Fass nur 1 Einheit statt 2
  * FIX_0448   alles    egal      -       ja         "Alte Optionen" verbraucht keine BP: mit Axxeleratus oeffnet die zweite Aktion ein volles Menue
  * FIX_0449   alles    egal      -       ja         Zauber, die nicht auf sich selbst wirken, kosten auf den Zaubernden die Runde (Angriff wird abgewiesen)
+ * FIX_0450   alles    mittel    -       ja         Schule der Hellsicht erkennt den Fluch der Totenschiff-Truhe nicht
+ * FIX_0451   alles    egal      -       ja         Symbol "Gruppen vereinen" nach Seereise oder Landreise noch vom Abfahrtsort
+ * FIX_0452   wichtig  mittel    -       ja         Totenschiff (4,7,6): Falltuer schiebt Rest- und Sturzgruppe ein Feld nach Sueden
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1712,6 +1715,30 @@
 #endif
 #ifndef FIX_0449
 #define FIX_0449 FIX_STUFE_A
+#endif
+#ifndef FIX_0450
+#define FIX_0450 FIX_STUFE_A
+#endif
+#ifndef FIX_0451
+#define FIX_0451 FIX_STUFE_A
+#endif
+#ifndef FIX_0452
+#define FIX_0452 FIX_STUFE_W
+#endif
+
+/* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
+ * FIX_TESTCHANCEN 1: Strassenhaendler je Schritt in den vier grossen Staedten etwa 1:9 statt 1:900 (Nr. 65, 332),
+ * Olvir/Treborn-Begegnung jeden Reisetag (statt 2 %), davon Treborn Kolberg 75 % (Nr. 341, 338).
+ * Sonst nichts geaendert. Bau: Bauen/bauen.py test -> Build/BLADEM_TEST_CHANCEN.EXE */
+#ifndef FIX_TESTCHANCEN
+#define FIX_TESTCHANCEN 0
+#endif
+#if FIX_TESTCHANCEN
+#define FIX_TC_OLVIR_TREBORN 100	/* W100 <= x: Begegnung */
+#define FIX_TC_OLVIR 25			/* W100 <= x: Olvir, sonst Treborn */
+#else
+#define FIX_TC_OLVIR_TREBORN 2
+#define FIX_TC_OLVIR 50
 #endif
 
 /* SEG002 ist resident: ohne Platz fuer die Behebungen entfallen dort nie aufgerufene Funktionen */

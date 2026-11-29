@@ -20,6 +20,7 @@ bash Linux/starten.sh wichtig    # kritische + mittlere Fehler behoben
 bash Linux/starten.sh alles      # alle behebbaren Fehler
 bash Linux/starten.sh wichtig log  # dazu das Probenlog: jede Probe erscheint live im Terminal (siehe Probenlog/LIESMICH.md)
 bash Linux/starten.sh original     # das Original ohne jede Fehlerbehebung, nur mit Probenlog (würfelgleich mit dem Original)
+bash Linux/starten.sh test         # TESTFASSUNG: wie alles, Straßenhändler und Treborn Kolberg viel häufiger (nur zum Prüfen, Probenlog an)
 ```
 
 Beim ersten Mal sucht `patchen.sh` den Spielordner (unter `~/GOG Games`, `~/Games`, `~/Spiele`, Wine und Steam) oder

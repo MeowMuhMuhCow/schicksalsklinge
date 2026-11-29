@@ -141,7 +141,7 @@ signed int g_basepos_x_bak;		//ds:0xe5d9
 /* Animation zeigen, WILD.LTX laden, Kartenmodus und Uhr sichern und abschalten */
 static void pause_traveling(const signed int ani_id)
 {
-	dsa_trace_enter(1155, "seg117:pause_traveling");
+	dsa_trace_enter(1160, "seg117:pause_traveling");
 	g_event_ani_busy = 1;
 
 	load_ani(ani_id);
@@ -170,7 +170,7 @@ static void pause_traveling(const signed int ani_id)
 /* Gegenstueck zu pause_traveling(): gesicherte Werte zurueck, Karte neu zeichnen */
 static void resume_traveling(void)
 {
-	dsa_trace_enter(1156, "seg117:resume_traveling");
+	dsa_trace_enter(1161, "seg117:resume_traveling");
 	g_basepos_x = g_basepos_x_bak;
 	g_basepos_y = g_basepos_y_bak;
 
@@ -187,7 +187,7 @@ static void resume_traveling(void)
 
 void hunt_karen(void)
 {
-	dsa_trace_enter(1157, "seg117:hunt_karen");
+	dsa_trace_enter(1162, "seg117:hunt_karen");
 	signed int answer;
 	struct struct_hero *hero;
 	signed int passed;
@@ -280,7 +280,7 @@ void hunt_karen(void)
 
 void hunt_wildboar(void)
 {
-	dsa_trace_enter(1158, "seg117:hunt_wildboar");
+	dsa_trace_enter(1163, "seg117:hunt_wildboar");
 	signed int answer;
 	struct struct_hero *hero;
 	signed int i;
@@ -368,7 +368,7 @@ void hunt_wildboar(void)
 
 void hunt_cavebear(void)
 {
-	dsa_trace_enter(1159, "seg117:hunt_cavebear");
+	dsa_trace_enter(1164, "seg117:hunt_cavebear");
 	struct struct_hero *hero;
 	signed int answer;
 	signed int i;
@@ -440,7 +440,7 @@ void hunt_cavebear(void)
 /* should be static */
 void hunt_viper(void)
 {
-	dsa_trace_enter(1160, "seg117:hunt_viper");
+	dsa_trace_enter(1165, "seg117:hunt_viper");
 	signed int choosen_hero;
 	struct struct_hero *hero_i;
 	signed int min_result; /* bleibt immer 0 (Original-Bug, siehe unten) */
@@ -511,14 +511,30 @@ void hunt_viper(void)
 	resume_traveling();
 }
 
+#if FIX_PROBENLOG
+/* Probenlog (Art 9, Typ 21): Krakenmolch auf See, eine Zeile je Held und Runde, am Ende eine Abschlusszeile.
+ * Werte: Typ, Runde, GE-Probe (Ergebnis), Zweig (1 Wuergegriff, 2 ueber Bord gerissen, 3 Angriff auf den Kraken,
+ * 4 Abschluss), Schaden W6, Schwimmen-Probe (Ergebnis), Schaden W6 nach misslungenem Schwimmen, AT-Wert,
+ * W20 des Angriffs, Treffer 1/0, Treffer bisher (der Krake flieht nach 6), ueber Bord 1/0.
+ * Abschluss: Runde = Zahl der Runden, Schaden W6 = 3 (fester Schaden je Held), Treffer bisher.
+ * Name: der Held (Abschluss: leer). Nur Lesen, die Wuerfe sind wie im Original. */
+#define PLOG_SET117(v, e) ((v) = (e))
+#else
+#define PLOG_SET117(v, e) (e)
+#endif
+
 void octopus_attack(void)
 {
-	dsa_trace_enter(1161, "seg117:octopus_attack");
+	dsa_trace_enter(1166, "seg117:octopus_attack");
 	signed int i;
 	signed int hits;
 	signed int tmp;
 	char overboard[7];
 	struct struct_hero *hero;
+#if FIX_PROBENLOG
+	signed int plog_w[12];
+	signed int plog_runde = 0;
+#endif
 #if FIX_0180
 	/* Fix 180: Kampf endet, wenn kein Held mehr kaempft (sonst Endlosschleife) */
 	char any_hero_active;
@@ -535,6 +551,9 @@ void octopus_attack(void)
 #if FIX_0180
 		any_hero_active = 0;
 #endif
+#if FIX_PROBENLOG
+		plog_runde++;
+#endif
 		hero = get_hero(0);
 		for (i = 0; i <= 6; i++, hero++) {
 
@@ -549,6 +568,11 @@ void octopus_attack(void)
 			{
 #if FIX_0180
 				any_hero_active = 1;
+#endif
+#if FIX_PROBENLOG
+				memset(plog_w, 0, sizeof(plog_w));
+				plog_w[0] = 21;
+				plog_w[1] = plog_runde;
 #endif
 #if !FIX_0179
 				/* Original-Bug 21:
@@ -569,7 +593,13 @@ void octopus_attack(void)
 					/* <hero> GERAET IN DEN WUERGEGRIFF DES KRAKENMOLCHS UND KANN SICH NUR UNTER MUEHEN WIEDER BEFREIEN. */
 
 					add_hero_ap(hero, 5);
+#if !FIX_PROBENLOG
 					sub_hero_le(hero, random_schick(6));
+#else
+					plog_w[3] = 1;
+					plog_w[4] = random_schick(6);
+					sub_hero_le(hero, plog_w[4]);
+#endif
 					sprintf(g_dtp2, get_tx2(30), hero->alias); /* "%s GERÄT IN DEN WÜRGEGRIFF DES KRAKENMOLCHS UND KANN SICH NUR UNTER..." */
 					GUI_output(g_dtp2);
 				}
@@ -585,12 +615,24 @@ void octopus_attack(void)
 					/* <hero> WIRD VON EINEM TENTAKEL GEPACKT UND UEBER BORD GERISSEN! */
 
 					add_hero_ap(hero, 20);
+#if !FIX_PROBENLOG
 					sub_hero_le(hero, random_schick(6));
+#else
+					plog_w[3] = 2;
+					plog_w[4] = random_schick(6);
+					sub_hero_le(hero, plog_w[4]);
+#endif
 					sprintf(g_dtp2, get_tx2(31), hero->alias); /* "%s WIRD VON EINEM TENTAKEL GEPACKT UND ÜBER BORD GERISSEN!" */
 					GUI_output(g_dtp2);
 
-					if (test_talent(hero, TA_SCHWIMMEN, 0) <= 0) {
+					if (PLOG_SET117(plog_w[5], test_talent(hero, TA_SCHWIMMEN, 0)) <= 0) {
+#if !FIX_PROBENLOG
 						sub_hero_le(hero, random_schick(6));
+#else
+						plog_w[6] = random_schick(6);
+						sub_hero_le(hero, plog_w[6]);
+						plog_w[11] = 1;
+#endif
 						overboard[i] = 1;
 					}
 
@@ -600,15 +642,27 @@ void octopus_attack(void)
 
 					/* Original-Bug: The following is the wrong way round, should be ">= random_schick(20)" (found by siebenstreich 2021-08-12 https://www.crystals-dsa-foren.de/showthread.php?tid=4589&pid=167430#pid167430) */
 					/* Further dubiosity: Only the bare HERO_AT value of weapon type of the equipped weapon is taken into account. HERO_AT_MOD (modifier of the current weapon) and HERO_RS_BE are ignored. */
+#if FIX_PROBENLOG
+					plog_w[3] = 3;
+					plog_w[7] = hero->at_talent_bonus[hero->weapon_type];
+#endif
 #if FIX_0177
 					/* Fix 177: Treffer bei W20 <= AT */
-					if (random_schick(20) <= hero->at_talent_bonus[hero->weapon_type]) {
+					if (PLOG_SET117(plog_w[8], random_schick(20)) <= hero->at_talent_bonus[hero->weapon_type]) {
 #else
-					if (hero->at_talent_bonus[hero->weapon_type] <= random_schick(20)) {
+					if (hero->at_talent_bonus[hero->weapon_type] <= PLOG_SET117(plog_w[8], random_schick(20))) {
 #endif
 						hits++;
+#if FIX_PROBENLOG
+						plog_w[9] = 1;
+#endif
 					}
 				}
+#if FIX_PROBENLOG
+				plog_w[2] = tmp;
+				plog_w[10] = hits;
+				fix_probenlog(9, hero->alias, 12, plog_w);
+#endif
 			}
 		}
 	}
@@ -621,6 +675,15 @@ void octopus_attack(void)
 	while ((hits <= 5) && any_hero_active);
 #endif
 
+#if FIX_PROBENLOG
+	memset(plog_w, 0, sizeof(plog_w));
+	plog_w[0] = 21;
+	plog_w[1] = plog_runde;
+	plog_w[3] = 4;
+	plog_w[4] = 3;
+	plog_w[10] = hits;
+	fix_probenlog(9, NULL, 12, plog_w);
+#endif
 	sub_group_le(3);
 	add_hero_ap_all(5);
 	GUI_output(get_tx2(32)); /* "NACH EINIGEN HEFTIGEN SCHLÄGEN FLIEHT DER KRAKENMOLCH INS OFFENE MEER." */
@@ -632,7 +695,7 @@ void octopus_attack(void)
 
 void hunt_bison(void)
 {
-	dsa_trace_enter(1162, "seg117:hunt_bison");
+	dsa_trace_enter(1167, "seg117:hunt_bison");
 	signed int answer;
 	struct struct_hero *hero;
 
@@ -664,7 +727,7 @@ void hunt_bison(void)
 
 void hunt_rhino(void)
 {
-	dsa_trace_enter(1163, "seg117:hunt_rhino");
+	dsa_trace_enter(1168, "seg117:hunt_rhino");
 	signed int answer;
 	struct struct_hero *hero;
 
@@ -695,7 +758,7 @@ void hunt_rhino(void)
 
 void pirates_attack(void)
 {
-	dsa_trace_enter(1164, "seg117:pirates_attack");
+	dsa_trace_enter(1169, "seg117:pirates_attack");
 	pause_traveling(9);
 
 	GUI_output(get_tx2(45)); /* "AM HORIZONT KÖNNT IHR EIN WEISS-ROT GESTREIFTES SEGEL ENTDECKEN!" */
@@ -728,7 +791,7 @@ void pirates_attack(void)
 /* Wegkampf aus trv_do_journey() (gs_journey_fight_flag): 5-10 Gegner, Kampf WILD8 */
 void do_wild8_fight(void)
 {
-	dsa_trace_enter(1165, "seg117:do_wild8_fight");
+	dsa_trace_enter(1170, "seg117:do_wild8_fight");
 	signed int x_bak;
 	signed int y_bak;
 
@@ -925,7 +988,7 @@ void journey_random_encounter(signed int tmp)
 /* tevent_031 mit Hyggelik-Auftrag: Weg zur Ruine (F115.TLK, Einstieg Zustand 66) */
 void search_ruin1(void)
 {
-	dsa_trace_enter(1166, "seg117:search_ruin1");
+	dsa_trace_enter(1171, "seg117:search_ruin1");
 	do_talk(17, 0);
 	disable_ani();
 }
@@ -933,7 +996,7 @@ void search_ruin1(void)
 /* Skelellen <-> Phexcaer: Weg zu Hyggeliks Ruine (F115.TLK, Einstieg Zustand 45) */
 void tevent_115(void)
 {
-	dsa_trace_enter(1167, "seg117:tevent_115");
+	dsa_trace_enter(1172, "seg117:tevent_115");
 	if (gs_find_hyggelik) {
 
 		gs_tevent115_flag = 1;
@@ -946,7 +1009,7 @@ void tevent_115(void)
 
 void TLK_way_to_ruin(const signed int state)
 {
-	dsa_trace_enter(1168, "seg117:TLK_way_to_ruin");
+	dsa_trace_enter(1173, "seg117:TLK_way_to_ruin");
 	signed int i;
 	struct struct_hero *hero;
 	struct struct_hero *hero2 = get_first_hero_available_in_group();
@@ -1078,7 +1141,7 @@ void TLK_way_to_ruin(const signed int state)
 /* Oberorken <-> Einsiedlersee / Felsteyn <-> Einsiedlersee: erste Begegnung mit dem Einhorn (INFO6.TLK) */
 void tevent_087(void)
 {
-	dsa_trace_enter(1169, "seg117:tevent_087");
+	dsa_trace_enter(1174, "seg117:tevent_087");
 	if (!gs_met_unicorn_flag && gs_got_main_quest) {
 
 		do_talk(11, 2);

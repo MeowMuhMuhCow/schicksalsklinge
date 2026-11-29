@@ -607,6 +607,22 @@ static signed int fix_academy_pay_slot(const signed int item_id, struct struct_h
 }
 #endif
 
+#if FIX_0450
+/* Fix 450: Fluch der Truhe im Totenschiff (transformed) brechen wie Verwandlung beenden (seg099):
+ * Flag loeschen, alle sieben guten Eigenschaften wieder um 1 erhoehen */
+static void fix_academy_uncurse(struct struct_hero *hero)
+{
+	signed int i;
+
+	if (hero->flags.transformed) {
+		hero->flags.transformed = 0;
+		for (i = 0; i <= 6; i++) {
+			hero->attrib[i].current++;
+		}
+	}
+}
+#endif
+
 /**
  * \brief   the academy (Schule der Hellsicht): remove a curse, analyse an artifact, no potions
  */
@@ -630,7 +646,13 @@ void THO_academy(void)
 	for (i = cursed_hero_pos = 0; i <= 6; i++, hero++) {
 #endif
 
+#if !FIX_0450
 		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) && hero->flags.renegade)
+#else
+		/* Fix 450: auch der Fluch der Truhe im Totenschiff (transformed) zaehlt als Fluch */
+		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) &&
+			(hero->flags.renegade || hero->flags.transformed))
+#endif
 		{
 			cursed_hero_pos = i;
 			break;
@@ -713,6 +735,9 @@ void THO_academy(void)
 							gs_academy_daily_curse = 1;
 
 							get_hero(cursed_hero_pos)->flags.renegade = 0;
+#if FIX_0450
+							fix_academy_uncurse(get_hero(cursed_hero_pos));
+#endif
 
 						} else {
 							GUI_input(get_tx2(70), 0); /* "<DANN STEHLT NICHT MEINE ZEIT! HESINDE ZUM GRUSSE!>" */
@@ -736,6 +761,9 @@ void THO_academy(void)
 					gs_academy_daily_curse = 1;
 
 					get_hero(cursed_hero_pos)->flags.renegade = 0;
+#if FIX_0450
+					fix_academy_uncurse(get_hero(cursed_hero_pos));
+#endif
 
 				} else {
 					GUI_input(get_ttx(401), 0); /* "SOVIEL GELD HABT IHR DOCH GAR NICHT!" */

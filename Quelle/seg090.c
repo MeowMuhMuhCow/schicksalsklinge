@@ -67,6 +67,8 @@ signed int DNG12_handler(void)
 
 	hero = get_first_hero_available_in_group();
 
+#if !FIX_0120
+	/* Fix 120: das Herunterzaehlen geschieht jetzt in do_timers()/timewarp() (seg002), einmal je 5 Spielminuten */
 	if (gs_day_timer % MINUTES(5) == 0) {
 
 		/* TODO: buggy timer for cave in */
@@ -80,6 +82,7 @@ signed int DNG12_handler(void)
 		if (gs_dng12_tunnel3 > 0) --gs_dng12_tunnel3;
 		if (gs_dng12_tunnel4 > 0) --gs_dng12_tunnel4;
 	}
+#endif
 
 	if (target_pos == DNG_POS(1,6,8) && target_pos != gs_dng_pos_bak && gs_viewdir == EAST && gs_dng12_watertrap_water_runs) {
 

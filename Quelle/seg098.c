@@ -124,9 +124,23 @@ void magic_target_stars_ani(const struct struct_hero *hero)
  */
 void FIG_do_spell_damage(const signed int le)
 {
+#if FIX_0213
+	/* Fix 213: Feuerbann des getroffenen Helden halbiert auch den Ignifaxius eines (verhexten oder eigenen) Helden,
+	 * wie bei Gegnern (seg102). fix_fb = abgefangener Teil. */
+	signed int fix_fb = 0;
+#endif
 
 	if (le <= 0)
 		return;
+
+#if FIX_0213
+	if ((get_spelluser()->spell_id == SP_IGNIFAXIUS_FLAMMENSTRAHL) && (get_spelluser()->target_object_id < 10) &&
+		(get_hero(get_spelluser()->target_object_id - 1) != get_spelluser()) &&
+		get_hero(get_spelluser()->target_object_id - 1)->fireban)
+	{
+		fix_fb = le - (le / 2);
+	}
+#endif
 
 #if FIX_PROBENLOG
 	/* Probenlog (Art 9, Typ 16): Schaden durch einen Heldenzauber (Fulminictus, Ignifaxius, Kraehenruf).
@@ -150,9 +164,14 @@ void FIG_do_spell_damage(const signed int le)
 			plog_zs[5] = g_enemy_sheets[get_spelluser()->target_object_id - 10].monster_id;
 		}
 		plog_zs[6] = le;
+#if FIX_0213
+		plog_zs[7] = fix_fb;
+		plog_zs[9] = le - fix_fb;
+#else
 		plog_zs[7] = 0;
-		plog_zs[8] = 0;
 		plog_zs[9] = le;
+#endif
+		plog_zs[8] = 0;
 		fix_probenlog(9, get_spelluser()->alias, 10, plog_zs);
 	}
 #endif
@@ -166,11 +185,19 @@ void FIG_do_spell_damage(const signed int le)
 		/* ensure the spelluser does not attack himself */
 		if (get_spelltarget() != get_spelluser()) {
 
+#if !FIX_0213
 			/* do the damage */
 			sub_hero_le(get_spelltarget(), le);
 
 			/* add a message (red star with le) */
 			FIG_add_msg(0x08, le);
+#else
+			/* Fix 213: ganz abgefangen (1 SP) -> kein Schaden, kein Stern */
+			if (le - fix_fb > 0) {
+				sub_hero_le(get_spelltarget(), le - fix_fb);
+				FIG_add_msg(0x08, le - fix_fb);
+			}
+#endif
 
 			/* set a variable if the hero died */
 			if (get_spelltarget()->flags.dead) {

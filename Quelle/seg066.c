@@ -1767,6 +1767,13 @@ signed int town_step(void)
 
 	g_new_menu_icons[0] = MENU_ICON_SPLIT_GROUP;
 	icon1_bak = g_new_menu_icons[1];
+#if FIX_0451
+	/* Fix 451: nach einem Ortswechsel (Seereise, Landreise, Gebaeude verlassen) steht die Gruppe auf demselben
+	 * Feld wie gs_x_bak, das Symbol "Gruppen vereinen" wuerde den alten Stand behalten: hier neu bestimmen */
+	if (g_request_refresh != 0) {
+		g_can_merge_group = (signed char)can_merge_group();
+	}
+#endif
 	g_new_menu_icons[1] = (g_can_merge_group == -1 ? MENU_ICON_MERGE_GROUP_GRAYED : MENU_ICON_MERGE_GROUP);
 
 	if (g_new_menu_icons[1] != icon1_bak) {
@@ -1924,6 +1931,13 @@ signed int town_step(void)
 			gs_town_id == TOWN_ID_PHEXCAER || gs_town_id == TOWN_ID_OBERORKEN))
 		{
 
+#if FIX_TESTCHANCEN
+			/* TESTFASSUNG: Strassenhaendler (Stadtereignis 6) etwa 1:9 je Schritt, danach wie im Spiel */
+			if ((random_schick(9) == 1) && (gs_day_timer > HOURS(8)) && (gs_day_timer < HOURS(20)))
+			{
+				city_event_6();
+			} else
+#endif
 		       	/* 1% chance only between 8:00 and 20:00 o'clock */
 			if ((random_schick(100) <= 1) && (gs_day_timer > HOURS(8)) && (gs_day_timer < HOURS(20)))
 			{

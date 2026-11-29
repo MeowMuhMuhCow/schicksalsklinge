@@ -45,11 +45,44 @@ static struct viewdir_offsets8s g_fig_viewdir_inverse_offsets3 = { { { -1, 0 }, 
  * \param   p_enemy   pointer to the enemy sheet
  * \param   enemy_id  id of the enemy
  */
+#if FIX_PROBENLOG
+/* Probenlog (Art 9, Typ 18, wie in seg041 FIG_get_enemy_attack_damage): Fernkampf eines Gegners (Schuss/Wurf).
+ * w[0..16] wie dort; hier: Art 1 = Schuss, 2 = Wurf, Formel 0 (shot_dam/throw_dam). Nur Lesen. */
+static void fix_plog_enemy_ranged(const struct enemy_sheet *p_enemy, const signed int art, const unsigned int val,
+	const signed int sum, const signed int after80, const signed int rs, const signed int zielart,
+	const signed int ziel, const signed int damage, const char *name)
+{
+	dsa_trace_enter(390, "seg043:fix_plog_enemy_ranged");
+	signed int w[17];
+	signed int i;
+
+	w[0] = 18;
+	w[1] = p_enemy->monster_id;
+	w[2] = art;
+	w[3] = 0;
+	w[4] = (val >> 12) & 0x0f;
+	i = (val >> 8) & 0x0f;
+	w[5] = (i == 1) ? 6 : ((i == 2) ? 20 : ((i == 3) ? 3 : 4));
+	w[6] = (signed char)val;
+	w[7] = sum - w[6];
+	w[8] = after80;
+	w[9] = rs;
+	w[10] = 0;
+	w[11] = 0;
+	w[12] = 0;
+	w[13] = 0;
+	w[14] = zielart;
+	w[15] = ziel;
+	w[16] = damage;
+	fix_probenlog(9, name, 17, w);
+}
+#endif
+
 #if FIX_0390
 /* Fix 390: unzerbrechliche Gegenstaende (wie in seg042) auch bei der Parade gegen Gegner auf bf -99 setzen (Curians Stab) */
 static void fix_set_unbreakable_pa(struct inventory *item)
 {
-	dsa_trace_enter(388, "seg043:fix_set_unbreakable_pa");
+	dsa_trace_enter(391, "seg043:fix_set_unbreakable_pa");
 	if ((item->item_id == ITEM_ID_ZAUBERSTAB) || (item->item_id == ITEM_ID_HEXENBESEN) ||
 		(item->item_id == ITEM_ID_ORKNASE__MAGIC) || (item->item_id == ITEM_ID_KURZSCHWERT__MAGIC) ||
 		(item->item_id == ITEM_ID_DAS_SCHWERT_GRIMRING))
@@ -61,7 +94,7 @@ static void fix_set_unbreakable_pa(struct inventory *item)
 
 void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 {
-	dsa_trace_enter(389, "seg043:FIG_do_enemy_action");
+	dsa_trace_enter(392, "seg043:FIG_do_enemy_action");
 	signed int damage;
 	struct struct_hero *hero;
 	struct enemy_sheet *target_enemy;
@@ -94,6 +127,9 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 	signed int viewdir;
 	struct viewdir_offsets8s inverse_offset = g_fig_viewdir_inverse_offsets3;
 	struct actor_class grammar_tmp;
+#if FIX_PROBENLOG
+	signed int plog_sum; /* Probenlog Typ 18: Wurf der Fernkampf-Schadensformel */
+#endif
 
 	call_mouse_bg();
 
@@ -607,6 +643,9 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 				/* attack hero */
 
 				damage = dice_template(weapon_gfx_id_ranged == WEAPON_GFX_ID_RANGED_MISSILE ? p_enemy->shot_dam : p_enemy->throw_dam);
+#if FIX_PROBENLOG
+				plog_sum = damage;
+#endif
 
 				/* Feature mod 1: avoid the a posteriori weakening of enemies. */
 #ifndef M302de_FEATURE_MOD
@@ -615,6 +654,11 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 
 				/* RS */
 				damage -= hero->rs_bonus;
+#if FIX_PROBENLOG
+				fix_plog_enemy_ranged(p_enemy, weapon_gfx_id_ranged == WEAPON_GFX_ID_RANGED_MISSILE ? 1 : 2,
+					weapon_gfx_id_ranged == WEAPON_GFX_ID_RANGED_MISSILE ? p_enemy->shot_dam : p_enemy->throw_dam,
+					plog_sum, damage + hero->rs_bonus, hero->rs_bonus, 1, get_hero_pos(hero) + 1, damage, hero->alias);
+#endif
 
 				if (damage > 0) {
 
@@ -632,6 +676,11 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 
 				/* 3 == WEAPON_GFX_ID_RANGED_MISSILE. No reduction to 80% here, unlike against heroes */
 				damage = dice_template(weapon_gfx_id_ranged == 3 ? p_enemy->shot_dam : p_enemy->throw_dam) - target_enemy->rs;
+#if FIX_PROBENLOG
+				fix_plog_enemy_ranged(p_enemy, weapon_gfx_id_ranged == 3 ? 1 : 2,
+					weapon_gfx_id_ranged == 3 ? p_enemy->shot_dam : p_enemy->throw_dam,
+					damage + target_enemy->rs, -1, target_enemy->rs, 2, target_enemy->monster_id, damage, NULL);
+#endif
 
 				if (damage > 0) {
 
@@ -947,7 +996,7 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
  */
 void FIG_use_item(struct struct_hero *hero, struct enemy_sheet *target_enemy, struct struct_hero *target_hero, const signed int target_is_hero, const signed int hero_pos)
 {
-	dsa_trace_enter(390, "seg043:FIG_use_item");
+	dsa_trace_enter(393, "seg043:FIG_use_item");
 	enum {
 		USE_CASE_NOT_USABLE = 0,
 		USE_CASE_HERB_OR_POTION = 1,

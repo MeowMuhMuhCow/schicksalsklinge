@@ -364,6 +364,15 @@ signed int passage_arrival(void)
 
 	} while ((harbor_typeindex == 0) && (harbor_ptr->town_id != -1));
 
+#if FIX_0139
+	/* Fix 139: in der Routenliste des Hafens Hjalsingor (Datensegment) fehlt die Route nach Overthorn, dafuer steht
+	 * dort Varnheim-Ljasdahl. Von Overthorn aus wurde der Hafen nicht gefunden und die Gruppe kam auf das Feld der
+	 * letzten Ankunft. Hafen von Hjalsingor (Eintrag 10 in g_harbors) hat die Typnummer 1. */
+	if (!harbor_typeindex && (gs_travel_destination_town_id == TOWN_ID_HJALSINGOR) && (gs_town_id == TOWN_ID_OVERTHORN)) {
+		harbor_typeindex = 1;
+	}
+#endif
+
 	if (harbor_typeindex) {
 
 		/* save the old town in tmp */

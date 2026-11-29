@@ -1,0 +1,26 @@
+Spielstand ansehen - Schicksalsklinge (Bugfix-Fassung)
+=====================================================
+
+Was es tut
+  Zeigt einen Spielstand (.GAM) als Text: fuer jeden Helden die Eigenschaften (Grundwert, aktueller Wert,
+  Differenz), alle laufenden Zeitgeber (zum Beispiel "MU aktuell -2, laeuft ab in 23 Std 30 Min") und Zustaende
+  (betrunken, Krankheiten, Gifte, Fluch der Totenschiff-Truhe, Boeser Blick, Phantom usw.).
+  Am Ende steht, ob eine Abweichung vom Grundwert NICHT von einem Zeitgeber erklaert wird. Dann ist ein
+  voruebergehender Abzug haengengeblieben (oder er kommt von Ausruestung oder einer Krankheit).
+  Der Spielstand wird nur gelesen, nichts wird veraendert.
+
+Windows
+  Python 3 installieren (python.org; beim Installieren "Add python.exe to PATH" anhaken).
+  Eine .GAM-Datei auf SPIELSTAND_ANSEHEN.bat ziehen. Das Ergebnis erscheint im Fenster und steht in
+  NAME.GAM.txt neben dieser Datei - die kann man auch ins Forum stellen oder schicken.
+  Die Spielstaende der Bugfix-Fassung liegen in Build\Testspielstaende_Fix_Wichtig bzw. _Fix_Alles
+  (Original mit Probenlog: Build\Testspielstaende_Original_Probenlog), der Name steht in GAMES.NAM.
+
+Linux / macOS
+  bash Spielstand_ansehen/spielstand_ansehen.sh PFAD/ZUM/SPIEL.GAM
+
+Hinweise
+  Zeitgeber laufen nur in Spielzeit ab (nicht im Kampf). Jeder Held hat eine Zeitgeber-Kennung; haben zwei Helden
+  dieselbe Kennung (nach Entlassen und Wiederaufnehmen eines Helden oder NSC moeglich), meldet das Werkzeug es.
+  Zeitgeber ohne Helden im Spielstand gehoeren zu einem entlassenen Helden; laufen sie ab, wird nichts
+  zurueckgegeben.

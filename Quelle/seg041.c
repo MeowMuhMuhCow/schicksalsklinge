@@ -268,8 +268,40 @@ void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const 
  * \param	attack_hero	0 = the attacked one is a foe; 1 = the attacked one is a hero
  * \return              damage points (at most LE + 1 of the target)
  */
+#if FIX_PROBENLOG
+/* Probenlog: Gegner-Schadensformel (dice_template, seg007) zerlegen: Anzahl, Seiten, Konstante, Wurf ohne Konstante */
+static void fix_plog_dice(signed int *w, const unsigned int val, const signed int sum)
+{
+	signed int i;
+
+	w[0] = (val >> 12) & 0x0f;
+	i = (val >> 8) & 0x0f;
+	w[1] = (i == 1) ? 6 : ((i == 2) ? 20 : ((i == 3) ? 3 : 4));
+	w[2] = (signed char)val;
+	w[3] = sum - w[2];
+}
+#endif
+
+#if FIX_PROBENLOG
+/* Probenlog: Zwischenwert merken, ohne die Reihenfolge der Wuerfe zu aendern */
+#define PLOG_SET(v, e) ((v) = (e))
+#else
+#define PLOG_SET(v, e) (e)
+#endif
+
 signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct struct_hero* target, const signed int attack_hero)
 {
+#if FIX_PROBENLOG
+	/* Probenlog (Art 9, Typ 17): Schaden eines Helden-Treffers (Nah- und Fernkampf). Werte: Typ, Waffe
+	 * (Gegenstand, 0 = keine), Art (0 Nahkampf, 1 Fernkampf, 2 ohne Waffe 1W6), Anzahl W6, TP-Konstante, Wurf
+	 * (Summe der W6), KK-Zuschlag bzw. Entfernungszuschlag, Fernkampf-Talentprobe (Ergebnis; Nahkampf 0),
+	 * Zuschlag gegen die Gegnerart (Saebel, Silberstreitkolben, Grimring, Orkstatue), Saft Kraft Monstermacht,
+	 * Gift/Elixier auf der Waffe, Ecliptifactus (1 = verdoppelt), RS des Ziels, Sonderfall (0 -, 1 versteinert,
+	 * 2 nur magische Waffen, 3 auf LE + 1 begrenzt, 4 Kukris), Zielart (1 Held, 2 Gegner), Ziel (Platz bzw.
+	 * Gegnertyp), Schaden am Ziel (<= 0: kein Schaden). Name: der angreifende Held. Nur Lesen. */
+	signed int plog_w[17];
+	signed int plog_d;
+#endif
 	signed int damage;
 	signed int damage_mod = 0;
 	struct item_stats *item_p_rh;
@@ -318,6 +350,14 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 		weapon = &g_weapon_stats_table[item_p_rh->item_type_stats_id];
 
 		damage = dice_roll(weapon->damage_d6, 6, weapon->damage_const);
+#if FIX_PROBENLOG
+		plog_w[2] = 0;
+		plog_w[3] = weapon->damage_d6;
+		plog_w[4] = weapon->damage_const;
+		plog_w[5] = damage - weapon->damage_const;
+		plog_w[7] = 0;
+		plog_d = damage;
+#endif
 
 #if FIX_0034
 		if (weapon->ranged_index != -1 || right_hand_item_id == ITEM_ID_SCHNEIDZAHN) {
@@ -375,10 +415,10 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 			/* Original-Bug: For ITEM_ID_SPEER and ITEM_ID_SPEER__MAGIC, a test on TA_SCHUSSWAFFEN will be performed
 			 * The fix of Original-Bug 60 fixes this, too, since ITEM_ID_SPEER and ITEM_ID_SPEER__MAGIC are then pure melee weapons. */
 			damage_mod = (
-				test_talent(
+				PLOG_SET(plog_w[7], test_talent(
 					hero,
 					(item_p_rh->item_subtype_id == WEAPON_TYPE_WURFWAFFE ? TA_WURFWAFFEN : TA_SCHUSSWAFFEN),
-					p_rangedtab->base_handicap + 2 * ranged_distance_type - 2 * target_size)
+					p_rangedtab->base_handicap + 2 * ranged_distance_type - 2 * target_size))
 				> 0) ?
 #if FIX_0034
 					p_rangedtab->damage_modifier[ranged_distance_type] :
@@ -391,6 +431,9 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 				damage += damage_mod;
 			}
 			/* If the talent test was not successful, damage == 0 by now. */
+#if FIX_PROBENLOG
+			plog_w[2] = 1;
+#endif
 
 		} else {
 			/* weapon does melee damage */
@@ -400,9 +443,26 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 				damage += damage_mod;
 			}
 		}
+#if FIX_PROBENLOG
+		plog_w[6] = damage - plog_d;
+#endif
 	} else {
 		damage = random_schick(6);
+#if FIX_PROBENLOG
+		plog_w[2] = 2;
+		plog_w[3] = 1;
+		plog_w[4] = 0;
+		plog_w[5] = damage;
+		plog_w[6] = 0;
+		plog_w[7] = 0;
+#endif
 	}
+#if FIX_PROBENLOG
+	plog_w[0] = 17;
+	plog_w[1] = right_hand_item_id;
+	plog_w[13] = 0;
+	plog_d = damage;
+#endif
 
 	if (!attack_hero) {
 
@@ -447,7 +507,19 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 		}
 	}
 
+#if FIX_PROBENLOG
+	plog_w[8] = damage - plog_d;
+	if (damage == 1000) {
+		/* Kukris: kein Zuschlag, sondern Sonderfall */
+		plog_w[8] = 0;
+		plog_w[13] = 4;
+	}
+	plog_w[9] = hero->saftkraft;
+#endif
 	damage += hero->saftkraft;
+#if FIX_PROBENLOG
+	plog_d = damage;
+#endif
 
 	if (damage > 0) {
 
@@ -494,6 +566,10 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 		}
 	}
 
+#if FIX_PROBENLOG
+	plog_w[10] = damage - plog_d;
+	plog_w[11] = (hero->ecliptifactus_timer != 0) ? 1 : 0;
+#endif
 	if (hero->ecliptifactus_timer != 0) {
 		damage *= 2;
 	}
@@ -501,6 +577,9 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 	if (gs_tevent071_orcstatue && (hero->typus == HERO_TYPE_ZWERG) && (attack_hero == 0) && (enemy_p->actor_sprite_id == ACTOR_SPRITE_ID_ORK))
 	{
 		damage++;
+#if FIX_PROBENLOG
+		plog_w[8]++;
+#endif
 	}
 
 	if (!attack_hero) {
@@ -509,27 +588,56 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 
 		if (enemy_p->flags.petrified) {
 			damage = 0;
+#if FIX_PROBENLOG
+			plog_w[13] = 1;
+#endif
 		}
 
 		if (enemy_p->magic && !hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].flags.magic) {
 			damage = 0;
+#if FIX_PROBENLOG
+			plog_w[13] = 2;
+#endif
 		}
 
 		if (enemy_p->le < damage) {
 			damage = enemy_p->le + 1;
+#if FIX_PROBENLOG
+			if (plog_w[13] == 0) plog_w[13] = 3;
+#endif
 		}
+#if FIX_PROBENLOG
+		plog_w[12] = enemy_p->rs;
+		plog_w[14] = 2;
+		plog_w[15] = enemy_p->monster_id;
+#endif
 	} else {
 		damage -= target->rs_bonus;
 
 		if (target->flags.petrified) {
 			damage = 0;
+#if FIX_PROBENLOG
+			plog_w[13] = 1;
+#endif
 		}
 
 		if (target->le < damage) {
 			damage = target->le + 1;
+#if FIX_PROBENLOG
+			if (plog_w[13] == 0) plog_w[13] = 3;
+#endif
 		}
+#if FIX_PROBENLOG
+		plog_w[12] = target->rs_bonus;
+		plog_w[14] = 1;
+		plog_w[15] = get_hero_pos(target) + 1;
+#endif
 	}
 
+#if FIX_PROBENLOG
+	plog_w[16] = damage;
+	fix_probenlog(9, hero->alias, 17, plog_w);
+#endif
 	return damage;
 }
 
@@ -544,6 +652,15 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 
 signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struct enemy_sheet *target, const signed int is_enemy)
 {
+#if FIX_PROBENLOG
+	/* Probenlog (Art 9, Typ 18): Schaden eines Gegner-Treffers. Werte: Typ, Gegnertyp, Art (0 Nahkampf,
+	 * 1 Schuss, 2 Wurf), Schadensformel (1 = erste, 2 = zweite), Anzahl Wuerfel, Wuerfelseiten, Konstante,
+	 * Wurf (Summe der Wuerfel), nach Kuerzung auf 80 % (nur Fernkampf gegen Helden, sonst -1), RS des Ziels,
+	 * Sonderabzug (verfluchtes Kettenhemd -3), Sonderfall (0 -, 1 versteinert, 2 nur magische Waffen,
+	 * 3 Totenkopfguertel), Saft Kraft Monstermacht, Waffe zerbrochen (1 = halbiert), Zielart (1 Held, 2 Gegner),
+	 * Ziel (Platz bzw. Gegnertyp), Schaden am Ziel (<= 0: kein Schaden). Name: der getroffene Held. Nur Lesen. */
+	signed int plog_w[17];
+#endif
 	signed int pos;
 	struct struct_hero *hero;
 
@@ -551,12 +668,27 @@ signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struc
 	signed int dice;
 
 	dice = attacker->dam1;
+#if FIX_PROBENLOG
+	plog_w[3] = 1;
+#endif
 
 	if ((attacker->dam2 != 0) && (random_schick(100) < 50)) {
 		dice = attacker->dam2;
+#if FIX_PROBENLOG
+		plog_w[3] = 2;
+#endif
 	}
 
 	damage = dice_template(dice);
+#if FIX_PROBENLOG
+	plog_w[0] = 18;
+	plog_w[1] = attacker->monster_id;
+	plog_w[2] = 0;
+	fix_plog_dice(plog_w + 4, dice, damage);
+	plog_w[8] = -1;
+	plog_w[10] = 0;
+	plog_w[11] = 0;
+#endif
 
 	if (!is_enemy) {
 
@@ -565,6 +697,11 @@ signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struc
 
 		/* subtract RS */
 		damage -= hero->rs_bonus;
+#if FIX_PROBENLOG
+		plog_w[9] = hero->rs_bonus;
+		plog_w[14] = 1;
+		plog_w[15] = get_hero_pos(hero) + 1;
+#endif
 
 		/* Cursed chainmail gives an armor bonus against skeletons and zombies. */
 		if (
@@ -572,6 +709,9 @@ signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struc
 			&& ((attacker->actor_sprite_id == ACTOR_SPRITE_ID_ZOMBIE) || (attacker->actor_sprite_id == ACTOR_SPRITE_ID_SKELETT))
 		) {
 			damage -= 3;
+#if FIX_PROBENLOG
+			plog_w[10] = -3;
+#endif
 		}
 
 		/* Totenkopfguertel (skull belt) nullifies skeleton and zombie attacks. */
@@ -580,6 +720,9 @@ signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struc
 			&& ((attacker->actor_sprite_id == ACTOR_SPRITE_ID_ZOMBIE) || (attacker->actor_sprite_id == ACTOR_SPRITE_ID_SKELETT))
 		) {
 			damage = 0;
+#if FIX_PROBENLOG
+			plog_w[11] = 3;
+#endif
 
 			/* 4% chance to loose the Totenkopfguertel (skull belt) */
 			if (random_schick(100) < 5) {
@@ -590,20 +733,46 @@ signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struc
 
 		/* no damage if the hero is petrified */
 		if (hero->flags.petrified)
+#if !FIX_PROBENLOG
 			damage = 0;
+#else
+		{
+			damage = 0;
+			plog_w[11] = 1;
+		}
+#endif
 	} else {
 		/* the target is an enemy */
 
 		/* subtract RS */
 		damage -= target->rs;
+#if FIX_PROBENLOG
+		plog_w[9] = target->rs;
+		plog_w[14] = 2;
+		plog_w[15] = target->monster_id;
+#endif
 
 		if (target->flags.petrified)
+#if !FIX_PROBENLOG
 			damage = 0;
+#else
+		{
+			damage = 0;
+			plog_w[11] = 1;
+		}
+#endif
 
 		/* check if the target is immune
 		 * against non-magicial weapons */
 		if (target->magic)
+#if !FIX_PROBENLOG
 			damage = 0;
+#else
+		{
+			damage = 0;
+			plog_w[11] = 2;
+		}
+#endif
 	}
 
 	/* damage bonus */
@@ -613,6 +782,12 @@ signed int FIG_get_enemy_attack_damage(const struct enemy_sheet *attacker, struc
 	if (attacker->weapon_broken)
 		damage /= 2;
 
+#if FIX_PROBENLOG
+	plog_w[12] = attacker->saftkraft;
+	plog_w[13] = attacker->weapon_broken ? 1 : 0;
+	plog_w[16] = damage;
+	fix_probenlog(9, (plog_w[14] == 1) ? hero->alias : NULL, 17, plog_w);
+#endif
 	return damage;
 }
 

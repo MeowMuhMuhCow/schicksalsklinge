@@ -12,7 +12,7 @@ Wichtig: Die Module werden immer in derselben Reihenfolge und im selben DOSBox-L
 bei der Registerwahl fuer switch nicht vorbelegten Speicher; das Ergebnis kann von der vorher uebersetzten Datei
 abhaengen (so bei Sternenschweif O030 beobachtet).
 
-Aufruf:  python3 bauen.py [wichtig|alles|probenlog] [--exploits-lassen] [--fixflags "..."]
+Aufruf:  python3 bauen.py [wichtig|alles|probenlog|test] [--exploits-lassen] [--fixflags "..."]
                          [--projekt ORDNER] [--compiler ORDNER] [--dosbox DOSBox.exe] [--baudir ORDNER] [--sichtbar]
 
 Fix-Modus (python bauen.py wichtig | alles): nach dem Standardbau (FIX_BUGS=0, muss bytegleich sein) zusaetzlich die
@@ -21,6 +21,8 @@ den Schaltern neu uebersetzen, residente Module auf ihre Originallaenge auffuell
 gegen den Standardbau pruefen (Werkzeuge\\fixcheck.py) -> Build\\BLADEM_FIX_WICHTIG.EXE bzw. BLADEM_FIX_ALLES.EXE.
 probenlog: das Original ohne jede Behebung (FIX_BUGS=0), nur mit Probenlog (FIX_PROBENLOG=1), wuerfelgleich mit
 BLADEM.EXE -> Build\\BLADEM_ORIGINAL_PROBENLOG.EXE (Start: BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat).
+test: TESTFASSUNG, Grundlage ALLES mit erhoehten Ereignischancen (FIX_TESTCHANCEN=1: Strassenhaendler etwa 1:9,
+Olvir/Treborn jeden Reisetag, Treborn 75 %) -> Build\\BLADEM_TEST_CHANCEN.EXE (Start: BLADEM_TEST_CHANCEN_STARTEN.bat).
 ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET (siehe Bauen\\FIXES.md)."""
 import os, sys, re, shutil, stat, hashlib, subprocess, time, argparse, tempfile
 
@@ -291,8 +293,8 @@ def fix_bau(projekt, root, dosbox, sichtbar, flags, name, exename=None):
 def main():
     global LOG, DOSLOG
     ap = argparse.ArgumentParser(description='baut BLADEM.EXE aus dem Quelltext')
-    ap.add_argument('fix', nargs='?', choices=['wichtig', 'alles', 'probenlog'], type=str.lower,
-                    help='zusaetzlich die Fix-EXE bauen: wichtig (FIX_BUGS=1), alles (FIX_BUGS=2) oder probenlog (Original + Probenlog)')
+    ap.add_argument('fix', nargs='?', choices=['wichtig', 'alles', 'probenlog', 'test'], type=str.lower,
+                    help='zusaetzlich die Fix-EXE bauen: wichtig (FIX_BUGS=1), alles (FIX_BUGS=2), probenlog (Original + Probenlog) oder test (ALLES mit erhoehten Ereignischancen)')
     ap.add_argument('--exploits-lassen', action='store_true',
                     help='Fix-Modus: Fehler, die dem Spieler nuetzen, nicht beheben (FIX_EXPLOITS=0)')
     ap.add_argument('--fixflags', default='', help='Fix-Modus: weitere Schalter fuer BCC, z. B. "-DFIX_0040=0"')
@@ -379,6 +381,14 @@ def main():
         fix_bau(projekt, root, dosbox, a.sichtbar, flags, 'PROBENLOG', 'BLADEM_ORIGINAL_PROBENLOG')
         start = 'BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat' if WINDOWS else 'bash Linux/starten.sh original log'
         say(''); say(f'EXE fertig: {pfad("Build", "BLADEM_ORIGINAL_PROBENLOG.EXE")} - starten mit {start}')
+        return 0
+    if a.fix == 'test':
+        # TESTFASSUNG: ALLES, dazu nur die erhoehten Chancen fuer seltene Ereignisse (Quelle/s_fix.h FIX_TESTCHANCEN)
+        flags = ('-DFIX_BUGS=2 -DFIX_TESTCHANCEN=1 ' + a.fixflags).strip()
+        say('')
+        fix_bau(projekt, root, dosbox, a.sichtbar, flags, 'TEST', 'BLADEM_TEST_CHANCEN')
+        start = 'BLADEM_TEST_CHANCEN_STARTEN.bat' if WINDOWS else 'bash Linux/starten.sh test'
+        say(''); say(f'TESTFASSUNG fertig: {pfad("Build", "BLADEM_TEST_CHANCEN.EXE")} - starten mit {start}')
         return 0
     flags = ('-DFIX_BUGS=1' if a.fix == 'wichtig' else '-DFIX_BUGS=2') + (' -DFIX_EXPLOITS=0' if a.exploits_lassen else '')
     flags = (flags + ' ' + a.fixflags).strip()

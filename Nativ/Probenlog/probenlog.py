@@ -48,6 +48,7 @@ BEGEGNUNG = ["Kampf WILD1 (2 bis 7 Goblins)", "Kampf WILD2 (1 bis 3 Oger)", "Kar
              "Wildschweinjagd", "Kampf WILD6 (1 bis 3 Waldspinnen)", "Bisonjagd",
              "Kampf WILD7 (1 bis 3 Harpyien)", "Höhlenbär"]
 BEGEGNUNG_KAMPF = {0, 1, 3, 5, 6, 7, 10, 12}
+WAFFE = {1: 'Schwert', 2: 'Knüppel', 3: 'Säbel', 4: 'Messer', 5: 'Speer', 6: 'Kurzschwert', 8: 'Kriegsbeil', 9: 'Kurzbogen', 11: 'Streitaxt', 12: 'Armbrust', 14: 'Dolch', 16: 'Wurfbeil', 17: 'Wurfstern', 18: 'Zweihänder', 19: 'Langbogen', 20: 'Morgenstern', 21: 'Vulkanglasdolch', 33: 'Wurfaxt', 44: 'Pike', 66: 'Streitkolben', 67: 'Degen', 68: 'Florett', 69: 'Kampfstab', 71: 'Peitsche', 98: 'Wurfmesser', 99: 'Sichel', 100: 'Sense', 101: 'Kriegshammer', 102: 'Dreizack', 103: 'Hellebarde', 104: 'Dreschflegel', 105: 'Zweililien', 106: 'Ochsenherde', 107: 'Basiliskenzunge', 108: 'Ogerfänger', 109: 'Mengbilar', 110: 'Schwerer Dolch', 111: 'Rondrakamm', 112: 'Entermesser', 113: 'Bastardschwert', 114: 'Tuzakmesser', 115: 'Rabenschnabel', 116: 'Brabakbengel', 117: 'Rapier', 118: 'Khunchomer', 119: 'Doppelkhunchomer', 120: 'Schleuder', 133: 'Zauberstab', 134: 'Skraja', 135: 'Kriegsbeil', 136: 'Orknase', 137: 'Schneidzahn', 138: 'Robbentöter', 139: 'Wolfsmesser', 140: 'Hexenbesen', 158: 'Bastardschwert (magisch)', 159: 'Orknase (magisch)', 160: 'Kurzschwert (magisch)', 161: 'Sichel (magisch)', 172: 'Säbel (magisch)', 178: 'Zweihänder (magisch)', 181: 'Grimring', 193: 'Kukrisdolch', 199: 'Schwert (magisch)', 200: 'Kukris-Mengbilar', 214: 'Silberstreitkolben', 216: 'Speer (magisch)', 218: 'Wurfdolch (magisch)'}
 
 
 KAMPF = ["ZUFALL1_LAND", "LAND_FIGHT1_1", "ZUFALL2_LAND", "ZUFALL3_LAND", "ZUFALL4_LAND", "SHIP3", "SHIP4", "SHIP5", "SHIP6", "SHIP8", "SHIP9", "SHIP12", "SHIP14", "SHIP15", "SHIP17", "SHIP18", "SHIP19", "SHIP21", "SHIP22", "SHIP23A", "SHIP23B", "SHIP24", "SHIP10", "F061_2", "F061_3", "F061_4B", "F061_4A", "F061_5", "F061_6A", "F108_1", "F108_2", "F108_3A", "F108_3B", "F108_3C", "F108_4", "F108_6", "F108_9", "F108_7", "F051_05_4", "F051_05_3", "F051_05_2", "F051_05_1", "F051_07", "F051_09", "F051_13", "F108_15", "F051_15", "F051_16", "F051_16_1", "F051_03", "F051_04", "F051_17", "F051_18", "F051_19", "F051_20_2", "F051_18_3", "F046_01", "F046_04", "F046_06", "F046_07", "F046_10", "F046_12", "F046_13", "F046_15", "F046_16", "F046_18", "F046_22", "F046_24", "F046_25", "F046_26", "F046_26_5", "F046_27", "F046_28", "F046_31", "F076_04", "F076_06", "F076_07", "F076_10", "F076_11", "F076_13", "F094_02", "F094_05", "F094_10", "F094_13", "F094_17", "F094_19", "F094_22", "F100_01", "F100_03", "F100_05", "F100_12", "F100_13", "F126_03", "F126_07", "F126_08", "F126_09", "F126_11", "F126_12", "F126_13", "F126_17", "F126_18", "F126_20", "F126_22", "F126_23", "F126_25", "F126_27", "F126_28", "F129_05", "F129_08", "F129_09", "F129_18", "F129_21", "F129_23", "F129_24", "F129_25", "F129_27", "F129_28", "F129_29", "F129_30", "F131_01A", "F131_01B", "F131_04", "F131_05", "F131_06", "F131_07", "F131_08", "F131_10", "F131_11_1", "F131_14A", "F131_14B", "F131_16", "DFIN12", "DFIN16", "DFIN18A", "DFIN18B", "DFIN26", "DFIN27A", "DFIN27B", "DFIN28", "DFIN30", "DPRE10_1", "DOBE07", "DOBE09", "DOBE11", "DOBE20", "DOBE19", "DOBE22", "DTHO03", "DTHO05", "DTHO06", "DTHO09", "DTHO10", "DTHO13", "DTHO15", "DTHO16", "DTHO18", "DTHO19", "DTHO20", "DTHO20_1", "DTHO21A", "DTHO21B", "DTHO23", "DTHO25", "DTHO27", "DTHO43", "DTHO48_1", "DTHO49", "DTHO50", "DTHO53", "DTHO55", "DTHO56", "DTHO57", "DTHO57_1", "DTHO58", "DTHO59", "DTHO60", "DTHO61", "F031", "F035", "F046", "F064", "F066", "F074", "F075_A", "F075_B", "F075_C", "F077", "F080", "F084", "F099", "F101", "F122", "F144", "DASP1A", "DASP1B", "DASP2", "DASP3", "DASP4", "DASP5", "DASP6A", "DASP6B", "DASP7", "DASP8", "DASP9", "DASP10", "DASP11", "DASP12A", "DASP12B", "DASP13", "DASP14", "DASP16", "DASP17", "DASP18", "THOR8", "CITYFIGHT1", "CITYFIGHT2", "CITYFIGHT3", "CAMPFIGHT1", "CAMPFIGHT2", "CAMPFIGHT3", "SHIP10_1", "F061_6B", "F051_16A", "F051_16B", "F051_14A", "F051_14B", "F051_117", "F129_124", "F131_08A", "F131_08B", "F031_14A", "DTH021A", "CAMPFIGHT4", "SHIP10_2", "F051_02", "F051_5", "PHEX3", "PHEX22", "PHEX23", "PHEX24", "F131_01", "F129_08A", "DTHO14", "WILD1", "WILD2", "WILD3", "WILD4", "WILD5", "WILD6", "WILD7", "WILD8", "S001", "F051_14C", "F129_17", "DCAMPFIGHT1", "DCAMPFIGHT2", "DCAMPFIGHT3", "DCAMPFIGHT4"]
@@ -152,6 +153,16 @@ def ereignis(name, w):
                 f' → neu begonnen {"ja" if w[3] else "nein"}')
     if typ == 16 and len(w) >= 10:
         return zauberschaden(name, w)
+    if typ == 17 and len(w) >= 17:
+        return treffer_held(name, w)
+    if typ == 18 and len(w) >= 17:
+        return treffer_gegner(name, w)
+    if typ == 19 and len(w) >= 8:
+        return tuer(name, w)
+    if typ == 20 and len(w) >= 9:
+        return erdrutsch(name, w)
+    if typ == 21 and len(w) >= 12:
+        return krake(name, w)
     return f'Ereignis (Typ {typ})'
 
 
@@ -167,6 +178,101 @@ def zauberschaden(name, w):
     if w[7] > 0: t += f', Feuerbann halbiert (−{w[7]})'
     if w[8] > 0: t += f', Gardianum fängt {w[8]} ab'
     return t + f' → {w[9]} SP am Ziel'
+
+
+def waffe(i):
+    return 'bloßer Hand' if i <= 0 else WAFFE.get(i, f'Gegenstand Nr. {i}')
+
+
+def formel(n, seiten, c):
+    return f'{n}W{seiten}' + (f'{c:+d}' if c else '')
+
+
+def ergebnis1(r):
+    return 'Patzer' if r == -99 else ('gelungen' if r > 0 else 'misslungen')
+
+
+def treffer_held(name, w):
+    """Art 9, Typ 17: Schaden eines Helden-Treffers (Nah- oder Fernkampf)"""
+    wf, art, n, c, wurf, z1, probe, gegen, saft, gift, ecl, rs, sonder, zart, ziel, sp = w[1:17]
+    ziel_t = f'Held Nr. {ziel}' if zart == 1 else gegner(ziel)
+    if art == 2:
+        t = f'{name} mit bloßer Hand 1W6: Wurf {wurf}'
+    else:
+        t = f'{name} mit {waffe(wf)} {formel(n, 6, c)}: Wurf {wurf}'
+    if art == 0 and z1:
+        t += f' +{z1} KK'
+    if art == 1:
+        if probe > 0:
+            t += f', Fernkampfprobe gelungen' + (f' ({z1:+d} Entfernung)' if z1 else '')
+        else:
+            t += ', Fernkampfprobe misslungen'
+    tp = (0 if (art == 1 and probe <= 0) else wurf + c + z1)
+    if sonder == 4:
+        t += ', Kukris'
+    else:
+        if gegen: t += f' +{gegen} gegen diese Gegnerart'
+        tp += gegen
+    if saft: t += f' +{saft} Saft, Kraft, Monstermacht'
+    if gift: t += f' +{gift} Gift/Elixier auf der Waffe'
+    tp += saft + gift
+    if ecl:
+        t += ' ×2 Ecliptifactus'
+        tp *= 2
+    t += f' → {tp} TP, RS {rs}' if sonder != 4 else ' → tödlich'
+    t += f' → {sp} SP auf {ziel_t}' if sp > 0 else f' → kein Schaden an {ziel_t}'
+    t += {1: ' (Ziel versteinert)', 2: ' (nur mit magischer Waffe verwundbar)',
+          3: ' (auf LE + 1 begrenzt: tödlicher Treffer)', 4: ''}.get(sonder, '')
+    return t
+
+
+def treffer_gegner(name, w):
+    """Art 9, Typ 18: Schaden eines Gegner-Treffers (Nah- oder Fernkampf)"""
+    mon, art, fnr, n, seiten, c, wurf, n80, rs, abzug, sonder, saft, gebr, zart, ziel, sp = w[1:17]
+    ziel_t = (name or 'einen Helden') if zart == 1 else gegner(ziel)
+    wie = {0: 'Nahkampf', 1: 'Schuss', 2: 'Wurf'}.get(art, '?')
+    t = f'{gegner(mon)} ({wie}) trifft {ziel_t}: {formel(n, seiten, c)}' + (' (2. Formel)' if fnr == 2 else '') + f': Wurf {wurf} → {wurf + c} TP'
+    if n80 >= 0: t += f', Fernkampf 80 % → {n80}'
+    t += f', RS {rs}'
+    if abzug: t += f', verfluchtes Kettenhemd {abzug}'
+    if saft: t += f', +{saft} Saft, Kraft, Monstermacht'
+    if gebr: t += ', Waffe zerbrochen: halbiert'
+    t += f' → {sp} SP' if sp > 0 else ' → kein Schaden'
+    t += {1: ' (Ziel versteinert)', 2: ' (nur mit magischer Waffe verwundbar)', 3: ' (Totenkopfgürtel)'}.get(sonder, '')
+    return t
+
+
+def tuer(name, w):
+    """Art 9, Typ 19: Tür einschlagen (KK der ersten beiden Helden gegen die Erschwernis der Tür)"""
+    p1, k1, p2, k2, summe, noetig, ok = w[1:8]
+    t = f'{name}: Tür einschlagen – KK Platz {p1} ({k1})'
+    t += f' + Platz {p2} ({k2})' if p2 else ' (kein zweiter Held gezählt)'
+    return t + f' = {summe}, nötig {noetig} → {"Tür bricht auf" if ok else "Tür hält"} (die ersten beiden Helden verlieren je 1 LE)'
+
+
+def erdrutsch(name, w):
+    """Art 9, Typ 20: Erdrutsch Ottarje–Orvil (Schaden beim Klettern oder Umgehen)"""
+    art, seil, leiter, seiten, wurf, zus, sch, probe = w[1:9]
+    mit = f' (Seil {"ja" if seil else "nein"}, Strickleiter {"ja" if leiter else "nein"})'
+    if art == 1:
+        return f'{name}: Erdrutsch, Kletterprobe misslungen ({probe}) → schwerer Sturz: W{seiten} = {wurf} + {zus} → {sch} LE{mit}'
+    if art == 2:
+        return f'{name}: Erdrutsch, Kletterprobe misslungen ({probe}) → rutscht ab: W{seiten} = {wurf} → {sch} LE{mit}'
+    return f'{name}: Erdrutsch umgehen misslungen: W{seiten} = {wurf} → {sch} LE'
+
+
+def krake(name, w):
+    """Art 9, Typ 21: Krakenmolch auf See (je Held und Runde; Zweig 4 = Abschluss)"""
+    runde, ge, zweig, w6, schw, w6b, at, w20, tr, hits, bord = w[1:12]
+    if zweig == 4:
+        return f'Krakenmolch flieht nach {runde} Runden ({hits} Treffer), jeder Held der Gruppe verliert {w6} LE (+5 AP)'
+    t = f'Krakenmolch, Runde {runde}: {name}: GE-Probe {ergebnis1(ge)} ({ge})'
+    if zweig == 1:
+        return t + f' → Würgegriff, W6 = {w6} LE (+5 AP)'
+    if zweig == 2:
+        t += f' → über Bord gerissen, W6 = {w6} LE (+20 AP), Schwimmen {ergebnis1(schw)} ({schw})'
+        return t + (f' → W6 = {w6b} LE, bleibt im Wasser' if bord else ' → zurück an Bord')
+    return t + f' → greift an: W20 = {w20} gegen AT {at} → {"TREFFER" if tr else "daneben"} ({hits} von 6)'
 
 
 def gegnerzauber(name, w):

@@ -2858,12 +2858,30 @@ signed int get_current_season(void)
 }
 
 
+#if FIX_0120
+/* Fix 120 (Zwergenfeste): die Stollen stuerzen genau einmal je 5 Spielminuten weiter ein. Vorher zaehlte
+ * DNG12_handler() bei jedem Durchlauf der Dungeonschleife, solange die 5-Minuten-Marke galt (je nach
+ * Rechnertempo alle Stollen auf einmal), und Schritte, Rasten oder Graben zaehlten gar nicht. */
+static void fix_dng12_tunnels(int32_t n)
+{
+	dsa_trace_enter(66, "seg002:fix_dng12_tunnels");
+	if (gs_dungeon_id != DUNGEON_ID_ZWERGENFESTE) return;
+	if (n > 45) n = 45;
+	while (n-- > 0) {
+		if (gs_dng12_tunnel1 > 0) --gs_dng12_tunnel1;
+		if (gs_dng12_tunnel2 > 0) --gs_dng12_tunnel2;
+		if (gs_dng12_tunnel3 > 0) --gs_dng12_tunnel3;
+		if (gs_dng12_tunnel4 > 0) --gs_dng12_tunnel4;
+	}
+}
+#endif
+
 #if FIX_0079
 /* Fix 79: die stuendlichen Sondertimer aus do_timers() (Einhorn, Sphaerenriss, Orkmist-Faesser),
  * auch fuer die Stundenschleife in timewarp() */
 static void fix_hourly_timers(void)
 {
-	dsa_trace_enter(66, "seg002:fix_hourly_timers");
+	dsa_trace_enter(67, "seg002:fix_hourly_timers");
 	/* decrement unicorn timer */
 	if (gs_unicorn_get_map && gs_unicorn_timer_hours)
 	{
@@ -2898,7 +2916,7 @@ static void fix_hourly_timers(void)
  */
 static void do_bank_interest(void)
 {
-	dsa_trace_enter(67, "seg002:do_bank_interest");
+	dsa_trace_enter(68, "seg002:do_bank_interest");
 	signed int sign = 0;	/* {-1, 0, 1} */
 	int32_t val;
 
@@ -2947,7 +2965,7 @@ static void do_bank_interest(void)
  * timewarp_until_midnight(..) and interrupt timer_isr() */
 void do_timers(void)
 {
-	dsa_trace_enter(68, "seg002:do_timers");
+	dsa_trace_enter(69, "seg002:do_timers");
 	struct struct_hero *hero_i;
 	signed char afternoon;
 	struct struct_hero *ptr;
@@ -2987,6 +3005,9 @@ void do_timers(void)
 		/* every 5 minutes ingame */
 		if (!(gs_day_timer % MINUTES(5))) {
 			sub_heal_staffspell_timers(1);
+#if FIX_0120
+			fix_dng12_tunnels(1);
+#endif
 		}
 
 		/* every 15 minutes ingame */
@@ -3240,7 +3261,7 @@ void do_timers(void)
  */
 void sub_ingame_timers(const int32_t val)
 {
-	dsa_trace_enter(69, "seg002:sub_ingame_timers");
+	dsa_trace_enter(70, "seg002:sub_ingame_timers");
 	signed int i = 0;
 
 	if (g_timers_disabled) return;
@@ -3271,7 +3292,7 @@ void sub_ingame_timers(const int32_t val)
  */
 void sub_mod_timers(const int32_t val)
 {
-	dsa_trace_enter(70, "seg002:sub_mod_timers");
+	dsa_trace_enter(71, "seg002:sub_mod_timers");
 	signed int i;
 	signed int j;
 	signed int h_index;
@@ -3400,7 +3421,7 @@ void sub_mod_timers(const int32_t val)
  */
 signed int get_free_mod_slot(void)
 {
-	dsa_trace_enter(71, "seg002:get_free_mod_slot");
+	dsa_trace_enter(72, "seg002:get_free_mod_slot");
 	signed int i;
 
 	for (i = 0; i < 100; i++) {
@@ -3448,7 +3469,7 @@ signed int get_free_mod_slot(void)
  */
 void set_mod_slot(const signed int slot_no, const int32_t timer_value, const uint8_t *ptr, const signed char mod, const signed char who)
 {
-	dsa_trace_enter(72, "seg002:set_mod_slot");
+	dsa_trace_enter(73, "seg002:set_mod_slot");
 	signed int j;
 
 #if !defined (__BORLANDC__)
@@ -3510,7 +3531,7 @@ void set_mod_slot(const signed int slot_no, const int32_t timer_value, const uin
  */
 void sub_heal_staffspell_timers(const int32_t fmin)
 {
-	dsa_trace_enter(73, "seg002:sub_heal_staffspell_timers");
+	dsa_trace_enter(74, "seg002:sub_heal_staffspell_timers");
 	signed int i;
 	struct struct_hero *hero_i;
 
@@ -3574,7 +3595,7 @@ void sub_heal_staffspell_timers(const int32_t fmin)
  */
 void sub_light_timers(const int32_t quarter)
 {
-	dsa_trace_enter(74, "seg002:sub_light_timers");
+	dsa_trace_enter(75, "seg002:sub_light_timers");
 	signed int j;
 	signed int i;
 
@@ -3637,7 +3658,7 @@ void sub_light_timers(const int32_t quarter)
  */
 static void magical_chainmail_damage(void)
 {
-	dsa_trace_enter(75, "seg002:magical_chainmail_damage");
+	dsa_trace_enter(76, "seg002:magical_chainmail_damage");
 	signed int i;
 	struct struct_hero *hero_i;
 
@@ -3671,7 +3692,7 @@ static void magical_chainmail_damage(void)
  */
 void herokeeping(void)
 {
-	dsa_trace_enter(76, "seg002:herokeeping");
+	dsa_trace_enter(77, "seg002:herokeeping");
 	signed int hero_pos;
 	signed int inv_slot;
 	struct struct_hero *hero;
@@ -3893,7 +3914,7 @@ void herokeeping(void)
 
 static void check_level_up(void)
 {
-	dsa_trace_enter(77, "seg002:check_level_up");
+	dsa_trace_enter(78, "seg002:check_level_up");
 	signed int hero_pos;
 	signed int not_done;
 	struct struct_hero *hero;
@@ -3936,7 +3957,7 @@ static void check_level_up(void)
 
 void update_travelmap(void)
 {
-	dsa_trace_enter(78, "seg002:update_travelmap");
+	dsa_trace_enter(79, "seg002:update_travelmap");
 	signed int in_rect = 0;
 	uint8_t* p1;
 	uint8_t* p2;
@@ -4088,7 +4109,7 @@ void update_travelmap(void)
 
 void set_and_spin_lock(void)
 {
-	dsa_trace_enter(79, "seg002:set_and_spin_lock");
+	dsa_trace_enter(80, "seg002:set_and_spin_lock");
 	g_spinlock_flag = 1;
 
 	while (g_spinlock_flag) {
@@ -4112,7 +4133,7 @@ void set_and_spin_lock(void)
  */
 static void passages_recalc(void)
 {
-	dsa_trace_enter(80, "seg002:passages_recalc");
+	dsa_trace_enter(81, "seg002:passages_recalc");
 	signed int i;
 	signed int di;
 	signed int frequency_modifier; /* passages are rarer in summer and still rarer in winter */
@@ -4169,7 +4190,7 @@ static void passages_recalc(void)
  */
 static void passages_reset(void)
 {
-	dsa_trace_enter(81, "seg002:passages_reset");
+	dsa_trace_enter(82, "seg002:passages_reset");
 	signed int i;
 	struct sea_route *route = &g_sea_routes[0];
 
@@ -4201,7 +4222,7 @@ static void passages_reset(void)
  */
 void timewarp(const int32_t time)
 {
-	dsa_trace_enter(82, "seg002:timewarp");
+	dsa_trace_enter(83, "seg002:timewarp");
 	signed int hour_old;
 	signed int hour_new;
 	int32_t i;
@@ -4245,6 +4266,10 @@ void timewarp(const int32_t time)
 	/* Fix 233: den Rest der angebrochenen 5 bzw. 15 Minuten mitrechnen */
 	sub_heal_staffspell_timers((time + (timer_bak % MINUTES(5))) / MINUTES(5));
 	sub_light_timers((time + (timer_bak % MINUTES(15)))/ MINUTES(15));
+#endif
+#if FIX_0120
+	/* Fix 120: die Stollen der Zwergenfeste zaehlen auch bei Schritten, Rasten und Graben */
+	fix_dng12_tunnels((time + (timer_bak % MINUTES(5))) / MINUTES(5));
 #endif
 
 #if !FIX_0234
@@ -4308,7 +4333,7 @@ void timewarp(const int32_t time)
  */
 void timewarp_until_time_of_day(const int32_t time)
 {
-	dsa_trace_enter(83, "seg002:timewarp_until_time_of_day");
+	dsa_trace_enter(84, "seg002:timewarp_until_time_of_day");
 #if FIX_0079 || FIX_0233 || FIX_0234
 	/* Fixes 79, 233, 234: timewarp() benutzen, das die Behebungen schon enthaelt (gleich viele Takte) */
 	/* The code of the function replicates the one of timewarp(..)
@@ -4385,7 +4410,7 @@ void timewarp_until_time_of_day(const int32_t time)
  */
 void dec_splash(void)
 {
-	dsa_trace_enter(84, "seg002:dec_splash");
+	dsa_trace_enter(85, "seg002:dec_splash");
 	signed int i;
 
 	for (i = 0; i <= 6; i++) {
@@ -4406,7 +4431,7 @@ void dec_splash(void)
  */
 static void draw_splash(const signed int hero_pos, const signed int type)
 {
-	dsa_trace_enter(85, "seg002:draw_splash");
+	dsa_trace_enter(86, "seg002:draw_splash");
 	if (g_pp20_index == ARCHIVE_FILE_PLAYM_UK) {
 
 		uint8_t *splash = (type == 0 ? g_splash_le : g_splash_ae);
@@ -4463,7 +4488,7 @@ void timewarp_until_midnight(void)
 
 void flush_keyboard_queue(void)
 {
-	dsa_trace_enter(86, "seg002:flush_keyboard_queue");
+	dsa_trace_enter(87, "seg002:flush_keyboard_queue");
 #if defined(__BORLANDC__)
 	while (CD_bioskey(1)) {
 		bioskey(0);
@@ -4486,7 +4511,7 @@ static void error_msg(char *msg)
 /* wartet auf Taste oder Mausklick; Leertaste pausiert (kleines "P" oben links) bis zum naechsten Tastendruck */
 void wait_for_keypress(void)
 {
-	dsa_trace_enter(87, "seg002:wait_for_keypress");
+	dsa_trace_enter(88, "seg002:wait_for_keypress");
 	signed int scan_key;
 
 #if defined(__BORLANDC__)
@@ -4531,7 +4556,7 @@ void wait_for_keypress(void)
  */
 void vsync_or_key(const signed int duration)
 {
-	dsa_trace_enter(88, "seg002:vsync_or_key");
+	dsa_trace_enter(89, "seg002:vsync_or_key");
 	signed int done = 0;
 	signed int counter = 0;
 
@@ -4634,7 +4659,7 @@ void unused_spinlock(void)
  */
 uint32_t swap_u32(uint32_t v)
 {
-	dsa_trace_enter(89, "seg002:swap_u32");
+	dsa_trace_enter(90, "seg002:swap_u32");
 	register signed int tmp;
 	int16_t a[2];
 	int32_t *ptr = (int32_t*)(&a[0]);
@@ -4748,7 +4773,7 @@ void to_EMS(const signed int handle, const uint8_t* src, int32_t bytes)
 
 void clear_menu_icons(void)
 {
-	dsa_trace_enter(90, "seg002:clear_menu_icons");
+	dsa_trace_enter(91, "seg002:clear_menu_icons");
 	signed int i;
 
 	for (i = 0; i < 9; i++) {
@@ -4764,7 +4789,7 @@ void clear_menu_icons(void)
  */
 void draw_loc_icons(const signed int icons, ...)
 {
-	dsa_trace_enter(91, "seg002:draw_loc_icons");
+	dsa_trace_enter(92, "seg002:draw_loc_icons");
 	signed int icons_bak[9];
 	va_list arguments;
 	signed int i;
@@ -4801,13 +4826,13 @@ void draw_loc_icons(const signed int icons, ...)
 /* 1, wenn die Tageszeit ein Vielfaches von val ist */
 signed int mod_day_timer(const signed int val)
 {
-	dsa_trace_enter(92, "seg002:mod_day_timer");
+	dsa_trace_enter(93, "seg002:mod_day_timer");
 	return ((gs_day_timer % val) == 0) ? 1 : 0;
 }
 
 void draw_compass(void)
 {
-	dsa_trace_enter(93, "seg002:draw_compass");
+	dsa_trace_enter(94, "seg002:draw_compass");
 	signed int width;
 	signed int height;
 	struct nvf_extract_desc nvf;
@@ -4863,7 +4888,7 @@ void draw_compass(void)
 /* liefert eine andere Gruppe auf demselben Feld (bei mehreren die letzte) oder -1 */
 signed int can_merge_group(void)
 {
-	dsa_trace_enter(94, "seg002:can_merge_group");
+	dsa_trace_enter(95, "seg002:can_merge_group");
 	signed int group_id;
 	signed int retval = -1;
 
@@ -4895,7 +4920,7 @@ signed int can_merge_group(void)
 /* oberes Nibble eines Kartenbytes, bei Dungeonkarten der Feldtyp (DNG_TILE_*) */
 uint16_t div16(const unsigned char val)
 {
-	dsa_trace_enter(95, "seg002:div16");
+	dsa_trace_enter(96, "seg002:div16");
 	return val >> 4;
 }
 
@@ -4985,7 +5010,7 @@ void item_selector_keyboard_select(signed int *result_ptr, const struct item_sel
  */
 void set_automap_tile(const signed int x, const signed int y)
 {
-	dsa_trace_enter(96, "seg002:set_automap_tile");
+	dsa_trace_enter(97, "seg002:set_automap_tile");
 	g_automap_buf[4 * y + (x >> 3)] |= g_automap_bitmask[x & 0x07];
 }
 
@@ -4997,7 +5022,7 @@ void set_automap_tile(const signed int x, const signed int y)
  */
 void set_automap_tiles(const signed int x, const signed int y)
 {
-	dsa_trace_enter(97, "seg002:set_automap_tiles");
+	dsa_trace_enter(98, "seg002:set_automap_tiles");
 	/* set upper line */
 	if (y > 0) {
 
@@ -5044,7 +5069,7 @@ void set_automap_tiles(const signed int x, const signed int y)
  */
 static void pause_mark_show(void)
 {
-	dsa_trace_enter(98, "seg002:pause_mark_show");
+	dsa_trace_enter(99, "seg002:pause_mark_show");
 	/* save gfx settings to stack */
 	struct struct_pic_copy pic_copy_bak = g_pic_copy;
 
@@ -5074,7 +5099,7 @@ static void pause_mark_show(void)
  */
 static void pause_mark_hide(void)
 {
-	dsa_trace_enter(99, "seg002:pause_mark_hide");
+	dsa_trace_enter(100, "seg002:pause_mark_hide");
 	/* save gfx settings to stack */
 	struct struct_pic_copy pic_copy_bak = g_pic_copy;
 
@@ -5103,7 +5128,7 @@ static void pause_mark_hide(void)
  */
 signed int check_hero(const struct struct_hero *hero)
 {
-	dsa_trace_enter(100, "seg002:check_hero");
+	dsa_trace_enter(101, "seg002:check_hero");
 	if (!hero->typus || hero->flags.asleep || hero->flags.dead || hero->flags.petrified ||
 		hero->flags.unconscious || hero->flags.renegade || (hero->action_id == FIG_ACTION_FLEE))
 	{
@@ -5120,7 +5145,7 @@ signed int check_hero(const struct struct_hero *hero)
  */
 static signed int check_hero_no2(const struct struct_hero *hero)
 {
-	dsa_trace_enter(101, "seg002:check_hero_no2");
+	dsa_trace_enter(102, "seg002:check_hero_no2");
 
 	if (!hero->typus || hero->flags.dead || hero->flags.petrified || hero->flags.unconscious || hero->flags.renegade)
 	{
@@ -5138,7 +5163,7 @@ static signed int check_hero_no2(const struct struct_hero *hero)
  */
 static signed int check_hero_no3(const struct struct_hero *hero)
 {
-	dsa_trace_enter(102, "seg002:check_hero_no3");
+	dsa_trace_enter(103, "seg002:check_hero_no3");
 	if (!hero->typus || hero->flags.dead || hero->flags.petrified || hero->flags.unconscious)
 	{
 		return 0;
@@ -5149,7 +5174,7 @@ static signed int check_hero_no3(const struct struct_hero *hero)
 
 signed int is_hero_available_in_group(const struct struct_hero *hero)
 {
-	dsa_trace_enter(103, "seg002:is_hero_available_in_group");
+	dsa_trace_enter(104, "seg002:is_hero_available_in_group");
 	if (check_hero(hero) &&	(hero->group_id == gs_active_group_id)) {
 
 		return 1;
@@ -5166,7 +5191,7 @@ signed int is_hero_available_in_group(const struct struct_hero *hero)
  */
 void sub_ae_splash(struct struct_hero *hero, signed int ae_cost)
 {
-	dsa_trace_enter(104, "seg002:sub_ae_splash");
+	dsa_trace_enter(105, "seg002:sub_ae_splash");
 	if (!hero->flags.dead && (ae_cost > 0)) {
 
 		signed int tmp = g_update_statusline;
@@ -5215,7 +5240,7 @@ void sub_ae_splash(struct struct_hero *hero, signed int ae_cost)
  */
 void add_hero_ae(struct struct_hero* hero, const signed int ae)
 {
-	dsa_trace_enter(105, "seg002:add_hero_ae");
+	dsa_trace_enter(106, "seg002:add_hero_ae");
 	/* dont add AE if hero is dead or ae = 0 */
 	if (!hero->flags.dead && (ae > 0)) {
 
@@ -5243,7 +5268,7 @@ void add_hero_ae(struct struct_hero* hero, const signed int ae)
  */
 void sub_hero_le(struct struct_hero *hero, const signed int le)
 {
-	dsa_trace_enter(106, "seg002:sub_hero_le");
+	dsa_trace_enter(107, "seg002:sub_hero_le");
 	signed int i; /* multi use: disease_id, poison_id, hero_pos */
 	signed int bak;
 	signed int old_le;
@@ -5395,7 +5420,7 @@ void sub_hero_le(struct struct_hero *hero, const signed int le)
  */
 void add_hero_le(struct struct_hero *hero, const signed int le)
 {
-	dsa_trace_enter(107, "seg002:add_hero_le");
+	dsa_trace_enter(108, "seg002:add_hero_le");
 	signed int val_bak;
 	struct struct_fighter *p_fighter;
 	signed int ret;
@@ -5453,7 +5478,7 @@ void add_hero_le(struct struct_hero *hero, const signed int le)
  */
 void add_group_le(const signed int le)
 {
-	dsa_trace_enter(108, "seg002:add_group_le");
+	dsa_trace_enter(109, "seg002:add_group_le");
 	struct struct_hero *hero;
 	signed int i;
 
@@ -5476,7 +5501,7 @@ void add_group_le(const signed int le)
  */
 static void do_starve_damage(struct struct_hero *hero, const signed int hero_pos, const signed int type)
 {
-	dsa_trace_enter(109, "seg002:do_starve_damage");
+	dsa_trace_enter(110, "seg002:do_starve_damage");
 	/* check if the hero is dead */
 	if (!hero->flags.dead) {
 
@@ -5537,7 +5562,7 @@ static signed int compare_name(const char *name)
  * Probenlog.html bzw. Probenlog-Fenster) */
 static char *fix_probenlog_zahl(char *p, const signed int v)
 {
-	dsa_trace_enter(110, "seg002:fix_probenlog_zahl");
+	dsa_trace_enter(111, "seg002:fix_probenlog_zahl");
 	itoa(v, p, 10);
 	p += strlen(p);
 	*p++ = ';';
@@ -5546,7 +5571,7 @@ static char *fix_probenlog_zahl(char *p, const signed int v)
 
 void fix_probenlog(const signed int art, const char *name, const signed int n, const signed int *w)
 {
-	dsa_trace_enter(111, "seg002:fix_probenlog");
+	dsa_trace_enter(112, "seg002:fix_probenlog");
 	char z[160];
 	char *p;
 	signed int i;
@@ -5587,7 +5612,7 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
  */
 signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, const signed int handicap)
 {
-	dsa_trace_enter(112, "seg002:test_attrib");
+	dsa_trace_enter(113, "seg002:test_attrib");
 #if FIX_PROBENLOG
 	/* Probenlog: dieselbe Probe (gleich viele Wuerfe, gleiches Ergebnis), dazu eine Zeile Art 1:
 	 * Eigenschaft, Eigenschaftswert, Zuschlag, W20, Ergebnis */
@@ -5646,7 +5671,7 @@ signed int test_attrib(const struct struct_hero* hero, const signed int attrib_i
 
 signed int test_attrib3(const struct struct_hero* hero, const signed int attrib_id_1, const signed int attrib_id_2, const signed int attrib_id_3, signed char handicap)
 {
-	dsa_trace_enter(113, "seg002:test_attrib3");
+	dsa_trace_enter(114, "seg002:test_attrib3");
 #ifndef M302de_FEATURE_MOD
 	/* Feature mod 6: The implementation of the talent test logic differs from the original DSA2/3 rules.
 	 * It is sometimes called the 'pool' variant, where '3W20 + handicap' is compared to the sum of the attributes.
@@ -5847,7 +5872,7 @@ signed int get_random_hero_unused(void)
 	number of heroes in the group */
 signed int get_random_hero(void)
 {
-	dsa_trace_enter(114, "seg002:get_random_hero");
+	dsa_trace_enter(115, "seg002:get_random_hero");
 #if FIX_0235
 	/* Fix 235: alle 7 Plaetze wuerfeln (auch den NSC); ohne lebenden Helden der Gruppe keine Endlosschleife */
 	signed int cur_hero;
@@ -5904,7 +5929,7 @@ signed int get_random_hero(void)
  */
 int32_t get_party_money(void)
 {
-	dsa_trace_enter(115, "seg002:get_party_money");
+	dsa_trace_enter(116, "seg002:get_party_money");
 	signed int i;
 	int32_t sum = 0;
 	struct struct_hero *hero = get_hero(0);
@@ -5930,7 +5955,7 @@ int32_t get_party_money(void)
  */
 void set_party_money(int32_t money)
 {
-	dsa_trace_enter(116, "seg002:set_party_money");
+	dsa_trace_enter(117, "seg002:set_party_money");
 	signed int heroes = 0;
 	signed int i;
 	int32_t hero_money;
@@ -5998,7 +6023,7 @@ void set_party_money(int32_t money)
  */
 void add_party_money(const int32_t money)
 {
-	dsa_trace_enter(117, "seg002:add_party_money");
+	dsa_trace_enter(118, "seg002:add_party_money");
 	set_party_money(get_party_money() + money);
 }
 
@@ -6010,7 +6035,7 @@ void add_party_money(const int32_t money)
  */
 void add_hero_ap(struct struct_hero *hero, const int32_t ap)
 {
-	dsa_trace_enter(118, "seg002:add_hero_ap");
+	dsa_trace_enter(119, "seg002:add_hero_ap");
 	hero->ap += ap;
 }
 
@@ -6021,7 +6046,7 @@ void add_hero_ap(struct struct_hero *hero, const int32_t ap)
  */
 void add_group_ap(int32_t ap)
 {
-	dsa_trace_enter(119, "seg002:add_group_ap");
+	dsa_trace_enter(120, "seg002:add_group_ap");
 	signed int i;
 	struct struct_hero *hero;
 
@@ -6049,7 +6074,7 @@ void add_group_ap(int32_t ap)
  */
 void add_hero_ap_all(const signed int ap)
 {
-	dsa_trace_enter(120, "seg002:add_hero_ap_all");
+	dsa_trace_enter(121, "seg002:add_hero_ap_all");
 	struct struct_hero *hero;
 	signed int i;
 
@@ -6077,7 +6102,7 @@ void add_hero_ap_all(const signed int ap)
  */
 void sub_hero_ap_all(const signed int ap)
 {
-	dsa_trace_enter(121, "seg002:sub_hero_ap_all");
+	dsa_trace_enter(122, "seg002:sub_hero_ap_all");
 	signed int i;
 	struct struct_hero *hero;
 
@@ -6112,7 +6137,7 @@ void sub_hero_ap_all(const signed int ap)
  */
 signed int get_hero_pos(const struct struct_hero *hero)
 {
-	dsa_trace_enter(122, "seg002:get_hero_pos");
+	dsa_trace_enter(123, "seg002:get_hero_pos");
 	signed int i = 0;
 	struct struct_hero *p;
 
@@ -6135,7 +6160,7 @@ signed int get_hero_pos(const struct struct_hero *hero)
  */
 signed int inv_slot_of_item(const struct struct_hero *hero, const signed int item_id)
 {
-	dsa_trace_enter(123, "seg002:inv_slot_of_item");
+	dsa_trace_enter(124, "seg002:inv_slot_of_item");
 	signed int i;
 
 	for (i = 0; i < NR_HERO_INVENTORY_SLOTS; i++) {
@@ -6155,7 +6180,7 @@ signed int inv_slot_of_item(const struct struct_hero *hero, const signed int ite
  */
 signed int get_first_hero_with_item(const signed int item_id)
 {
-	dsa_trace_enter(124, "seg002:get_first_hero_with_item");
+	dsa_trace_enter(125, "seg002:get_first_hero_with_item");
 	signed int j;
 	signed int i;
 	struct struct_hero *hero_i = get_hero(0);
@@ -6185,7 +6210,7 @@ signed int get_first_hero_with_item(const signed int item_id)
  */
 signed int get_first_hero_with_item_in_group(const signed int item_id, const signed int group_id)
 {
-	dsa_trace_enter(125, "seg002:get_first_hero_with_item_in_group");
+	dsa_trace_enter(126, "seg002:get_first_hero_with_item_in_group");
 	signed int j;
 	signed int i;
 	struct struct_hero *hero_i = get_hero(0);
@@ -6214,7 +6239,7 @@ signed int get_first_hero_with_item_in_group(const signed int item_id, const sig
  */
 void sub_group_le(const signed int le)
 {
-	dsa_trace_enter(126, "seg002:sub_group_le");
+	dsa_trace_enter(127, "seg002:sub_group_le");
 	signed int i;
 
 	for (i = 0; i <= 6; i++) {
@@ -6235,7 +6260,7 @@ void sub_group_le(const signed int le)
  */
 struct struct_hero* get_first_hero_available_in_group(void)
 {
-	dsa_trace_enter(127, "seg002:get_first_hero_available_in_group");
+	dsa_trace_enter(128, "seg002:get_first_hero_available_in_group");
 	signed int i;
 	struct struct_hero *hero_i = get_hero(0);
 
@@ -6259,7 +6284,7 @@ struct struct_hero* get_first_hero_available_in_group(void)
  */
 struct struct_hero* get_second_hero_available_in_group(void)
 {
-	dsa_trace_enter(128, "seg002:get_second_hero_available_in_group");
+	dsa_trace_enter(129, "seg002:get_second_hero_available_in_group");
 	signed int i;
 	signed int tmp;
 	struct struct_hero *hero_i = get_hero(0);
@@ -6287,7 +6312,7 @@ struct struct_hero* get_second_hero_available_in_group(void)
  */
 signed int count_heroes_available(void)
 {
-	dsa_trace_enter(129, "seg002:count_heroes_available");
+	dsa_trace_enter(130, "seg002:count_heroes_available");
 	signed int i;
 	signed int retval = 0;
 	struct struct_hero *hero = get_hero(0);
@@ -6309,7 +6334,7 @@ signed int count_heroes_available(void)
 /* this function allows a cleaner fix for Original-Bug 15 */
 signed int count_heroes_available_ignore_npc(void)
 {
-	dsa_trace_enter(130, "seg002:count_heroes_available_ignore_npc");
+	dsa_trace_enter(131, "seg002:count_heroes_available_ignore_npc");
 	signed int i;
 	signed int retval = 0;
 	struct struct_hero *hero = get_hero(0);
@@ -6333,7 +6358,7 @@ signed int count_heroes_available_ignore_npc(void)
  */
 signed int count_heroes_available_in_group(void)
 {
-	dsa_trace_enter(131, "seg002:count_heroes_available_in_group");
+	dsa_trace_enter(132, "seg002:count_heroes_available_in_group");
 	signed int heroes = 0;
 	signed int i;
 	struct struct_hero *hero = get_hero(0);
@@ -6353,7 +6378,7 @@ signed int count_heroes_available_in_group(void)
 /* this function allows cleaner fixes for Original-Bug 12, 13, 14 and 15 */
 signed int count_heroes_available_in_group_ignore_npc(void)
 {
-	dsa_trace_enter(132, "seg002:count_heroes_available_in_group_ignore_npc");
+	dsa_trace_enter(133, "seg002:count_heroes_available_in_group_ignore_npc");
 	signed int heroes = 0;
 	signed int i;
 	struct struct_hero *hero = get_hero(0);
@@ -8222,7 +8247,7 @@ static void schick_format_crash_state(char *buf, int buf_size)
 
 int main(int argc, char** argv)
 {
-	dsa_trace_enter(133, "seg002:main");
+	dsa_trace_enter(134, "seg002:main");
 	signed int argv1_len;
 	signed int answer;
 	int32_t diskspace;
@@ -8489,7 +8514,7 @@ uint8_t* schick_alloc(uint32_t size)
  * 1 = richtig beantwortet */
 static signed int copy_protection(void)
 {
-	dsa_trace_enter(134, "seg002:copy_protection");
+	dsa_trace_enter(135, "seg002:copy_protection");
 #if !defined(__BORLANDC__)
 	if (g_skip_copy_protection) {
 		return 1;

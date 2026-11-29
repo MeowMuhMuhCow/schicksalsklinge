@@ -105,7 +105,13 @@ signed int DNG01_handler(void)
 	} else if (target_pos == DNG_POS(4,7,6))
 	{
 		DNG_pitfall_add_pit(6);
+#if !FIX_0452
 		gs_y++;
+#else
+		/* Fix 452: kein Schieben nach Sueden mehr. Es traf die Restgruppe (auf ihrem Herkunftsfeld, schon von
+		 * DNG_pitfall() zurueckgesetzt) und die ganze gestuerzte Gruppe (immer auf (5,7,7) statt unter der
+		 * Grube auf (5,7,6), wo auch Teilgruppen landen). Gleiche Art Fehler wie Nr. 433. */
+#endif
 
 	} else if ((target_pos == DNG_POS(1,13,5)) && (target_pos != gs_dng_pos_bak) && !gs_dng01_sabre_taken)
 	{
@@ -377,12 +383,15 @@ void DNG01_chest06_loot(struct struct_chest* chest)
 	/* Original-Bug: The string 14 from SHIP.DTX needs a pointer to the name of the hero, not an integer.
 	 */
 #if FIX_0096
-	/* Fix 96: den Namen statt der Zahl 10 einsetzen (Bright-Eyes-Fix) */
-	sprintf(g_text_output_buf, get_tx(14), (get_first_hero_available_in_group())->alias); /* "LEISE KNARREND ÖFFNET SICH, WIE VON GEISTERHAND,DIE TRUHE. %s ENTNI..." */
+	/* Fix 96 (1.5o berichtigt): Text 14 direkt an print_msg_with_first_hero() geben, das den Namen einsetzt.
+	 * Vorher stand der Text schon in g_text_output_buf, und print_msg_with_first_hero() schreibt mit sprintf()
+	 * in denselben Puffer: das Borland-sprintf leert das Ziel zuerst, die Vorlage war damit leer und es erschien
+	 * kein Fenster (im Original wie mit dem Bright-Eyes-Fix). */
+	print_msg_with_first_hero(get_tx(14)); /* "LEISE KNARREND ÖFFNET SICH, WIE VON GEISTERHAND,DIE TRUHE. %s ENTNI..." */
 #else
 	sprintf(g_text_output_buf, get_tx(14), 10); /* "LEISE KNARREND ÖFFNET SICH, WIE VON GEISTERHAND,DIE TRUHE. %s ENTNI..." */
-#endif
 	print_msg_with_first_hero(g_text_output_buf);
+#endif
 
 	gs_dng01_key_taken = 1;
 

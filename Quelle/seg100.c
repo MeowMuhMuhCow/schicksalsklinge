@@ -640,6 +640,18 @@ void spell_ignifaxius(void)
 	FIG_do_spell_damage(damage);
 
 	rs_malus = damage / 10;
+#if FIX_0213
+	/* Fix 213: Feuerbann des Ziels halbiert den Schaden (in FIG_do_spell_damage); der Ruestungsschaden folgt dem
+	 * halbierten Schaden, ganz abgefangen -> keine Nebenwirkungen. Die AE kostet der volle Wurf (wie bei Gegnern). */
+	if ((get_spelluser()->target_object_id < 10) && get_hero(get_spelluser()->target_object_id - 1)->fireban) {
+		rs_malus = (damage / 2) / 10;
+		if ((damage / 2) == 0) {
+			*g_dtp2 = '\0';
+			g_spell_special_aecost = damage;
+			return;
+		}
+	}
+#endif
 
 	if (get_spelluser()->target_object_id < 10) {
 

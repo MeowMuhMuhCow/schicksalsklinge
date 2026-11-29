@@ -17,6 +17,75 @@ function Nm($liste, [int]$i) { if ($i -ge 0 -and $i -lt $liste.Count) { $liste[$
 function Gegner([int]$i) { if ($i -gt 0 -and $i -lt $GEGNER.Count) { $GEGNER[$i] } else { "Gegner Nr. $i" } }
 function Zuschlag([int]$z) { if ($z -gt 0) { " erschwert um $z" } elseif ($z -lt 0) { " erleichtert um $(-$z)" } else { '' } }
 function Erg3([int]$r) { if ($r -eq -99) { 'PATZER (zweimal 20)' } elseif ($r -gt 0) { "gelungen, $($r - 1) Punkte übrig" } else { "misslungen, $(1 - $r) Punkte zu wenig" } }
+$WAFFE = @{1 = 'Schwert'; 2 = 'Knüppel'; 3 = 'Säbel'; 4 = 'Messer'; 5 = 'Speer'; 6 = 'Kurzschwert'; 8 = 'Kriegsbeil'; 9 = 'Kurzbogen'; 11 = 'Streitaxt'; 12 = 'Armbrust'; 14 = 'Dolch'; 16 = 'Wurfbeil'; 17 = 'Wurfstern'; 18 = 'Zweihänder'; 19 = 'Langbogen'; 20 = 'Morgenstern'; 21 = 'Vulkanglasdolch'; 33 = 'Wurfaxt'; 44 = 'Pike'; 66 = 'Streitkolben'; 67 = 'Degen'; 68 = 'Florett'; 69 = 'Kampfstab'; 71 = 'Peitsche'; 98 = 'Wurfmesser'; 99 = 'Sichel'; 100 = 'Sense'; 101 = 'Kriegshammer'; 102 = 'Dreizack'; 103 = 'Hellebarde'; 104 = 'Dreschflegel'; 105 = 'Zweililien'; 106 = 'Ochsenherde'; 107 = 'Basiliskenzunge'; 108 = 'Ogerfänger'; 109 = 'Mengbilar'; 110 = 'Schwerer Dolch'; 111 = 'Rondrakamm'; 112 = 'Entermesser'; 113 = 'Bastardschwert'; 114 = 'Tuzakmesser'; 115 = 'Rabenschnabel'; 116 = 'Brabakbengel'; 117 = 'Rapier'; 118 = 'Khunchomer'; 119 = 'Doppelkhunchomer'; 120 = 'Schleuder'; 133 = 'Zauberstab'; 134 = 'Skraja'; 135 = 'Kriegsbeil'; 136 = 'Orknase'; 137 = 'Schneidzahn'; 138 = 'Robbentöter'; 139 = 'Wolfsmesser'; 140 = 'Hexenbesen'; 158 = 'Bastardschwert (magisch)'; 159 = 'Orknase (magisch)'; 160 = 'Kurzschwert (magisch)'; 161 = 'Sichel (magisch)'; 172 = 'Säbel (magisch)'; 178 = 'Zweihänder (magisch)'; 181 = 'Grimring'; 193 = 'Kukrisdolch'; 199 = 'Schwert (magisch)'; 200 = 'Kukris-Mengbilar'; 214 = 'Silberstreitkolben'; 216 = 'Speer (magisch)'; 218 = 'Wurfdolch (magisch)'}
+function Waffe([int]$i) { if ($i -le 0) { 'bloßer Hand' } elseif ($WAFFE.ContainsKey($i)) { $WAFFE[$i] } else { "Gegenstand Nr. $i" } }
+function Vz([int]$c) { if ($c -ge 0) { "+$c" } else { "$c" } }
+function Formel([int]$n, [int]$s, [int]$c) { if ($c -ne 0) { "${n}W$s$(Vz $c)" } else { "${n}W$s" } }
+function Erg1([int]$r) { if ($r -eq -99) { 'Patzer' } elseif ($r -gt 0) { 'gelungen' } else { 'misslungen' } }
+function Neu17bis21([string]$name, $w) {
+    $typ = $w[0]
+    if ($typ -eq 17 -and $w.Count -ge 17) {
+        $wf = $w[1]; $art = $w[2]; $n = $w[3]; $c = $w[4]; $wurf = $w[5]; $z1 = $w[6]; $probe = $w[7]; $gegen = $w[8]; $saft = $w[9]; $gift = $w[10]; $ecl = $w[11]; $rs = $w[12]; $sonder = $w[13]; $zart = $w[14]; $ziel = $w[15]; $sp = $w[16]
+        $zt = if ($zart -eq 1) { "Held Nr. $ziel" } else { Gegner $ziel }
+        if ($art -eq 2) { $t = "$name mit bloßer Hand 1W6: Wurf $wurf" } else { $t = "$name mit $(Waffe $wf) $(Formel $n 6 $c): Wurf $wurf" }
+        if ($art -eq 0 -and $z1 -ne 0) { $t += " +$z1 KK" }
+        if ($art -eq 1) { if ($probe -gt 0) { $t += ', Fernkampfprobe gelungen'; if ($z1 -ne 0) { $t += " ($(Vz $z1) Entfernung)" } } else { $t += ', Fernkampfprobe misslungen' } }
+        $tp = if ($art -eq 1 -and $probe -le 0) { 0 } else { $wurf + $c + $z1 }
+        if ($sonder -eq 4) { $t += ', Kukris' } else { if ($gegen -ne 0) { $t += " +$gegen gegen diese Gegnerart" }; $tp += $gegen }
+        if ($saft -ne 0) { $t += " +$saft Saft, Kraft, Monstermacht" }
+        if ($gift -ne 0) { $t += " +$gift Gift/Elixier auf der Waffe" }
+        $tp += $saft + $gift
+        if ($ecl) { $t += ' ×2 Ecliptifactus'; $tp *= 2 }
+        if ($sonder -ne 4) { $t += " → $tp TP, RS $rs" } else { $t += ' → tödlich' }
+        if ($sp -gt 0) { $t += " → $sp SP auf $zt" } else { $t += " → kein Schaden an $zt" }
+        if ($sonder -eq 1) { $t += ' (Ziel versteinert)' } elseif ($sonder -eq 2) { $t += ' (nur mit magischer Waffe verwundbar)' } elseif ($sonder -eq 3) { $t += ' (auf LE + 1 begrenzt: tödlicher Treffer)' }
+        $farbe = if ($zart -eq 1) { 'Red' } elseif ($sp -gt 0) { 'Green' } else { 'Gray' }
+        return @($t, $farbe)
+    }
+    if ($typ -eq 18 -and $w.Count -ge 17) {
+        $mon = $w[1]; $art = $w[2]; $fnr = $w[3]; $n = $w[4]; $s = $w[5]; $c = $w[6]; $wurf = $w[7]; $n80 = $w[8]; $rs = $w[9]; $abzug = $w[10]; $sonder = $w[11]; $saft = $w[12]; $gebr = $w[13]; $zart = $w[14]; $ziel = $w[15]; $sp = $w[16]
+        $zt = if ($zart -eq 1) { if ($name) { $name } else { 'einen Helden' } } else { Gegner $ziel }
+        $wie = if ($art -eq 1) { 'Schuss' } elseif ($art -eq 2) { 'Wurf' } else { 'Nahkampf' }
+        $t = "$(Gegner $mon) ($wie) trifft ${zt}: $(Formel $n $s $c)"
+        if ($fnr -eq 2) { $t += ' (2. Formel)' }
+        $t += ": Wurf $wurf → $($wurf + $c) TP"
+        if ($n80 -ge 0) { $t += ", Fernkampf 80 % → $n80" }
+        $t += ", RS $rs"
+        if ($abzug -ne 0) { $t += ", verfluchtes Kettenhemd $abzug" }
+        if ($saft -ne 0) { $t += ", +$saft Saft, Kraft, Monstermacht" }
+        if ($gebr) { $t += ', Waffe zerbrochen: halbiert' }
+        if ($sp -gt 0) { $t += " → $sp SP" } else { $t += ' → kein Schaden' }
+        if ($sonder -eq 1) { $t += ' (Ziel versteinert)' } elseif ($sonder -eq 2) { $t += ' (nur mit magischer Waffe verwundbar)' } elseif ($sonder -eq 3) { $t += ' (Totenkopfgürtel)' }
+        $farbe = if ($zart -eq 1 -and $sp -gt 0) { 'Red' } else { 'Gray' }
+        return @($t, $farbe)
+    }
+    if ($typ -eq 19 -and $w.Count -ge 8) {
+        $t = "${name}: Tür einschlagen – KK Platz $($w[1]) ($($w[2]))"
+        if ($w[3]) { $t += " + Platz $($w[3]) ($($w[4]))" } else { $t += ' (kein zweiter Held gezählt)' }
+        $t += " = $($w[5]), nötig $($w[6]) → $(if ($w[7]) { 'Tür bricht auf' } else { 'Tür hält' }) (die ersten beiden Helden verlieren je 1 LE)"
+        return @($t, $(if ($w[7]) { 'Green' } else { 'Red' }))
+    }
+    if ($typ -eq 20 -and $w.Count -ge 9) {
+        $mit = " (Seil $(if ($w[2]) { 'ja' } else { 'nein' }), Strickleiter $(if ($w[3]) { 'ja' } else { 'nein' }))"
+        if ($w[1] -eq 1) { $t = "${name}: Erdrutsch, Kletterprobe misslungen ($($w[8])) → schwerer Sturz: W$($w[4]) = $($w[5]) + $($w[6]) → $($w[7]) LE$mit" }
+        elseif ($w[1] -eq 2) { $t = "${name}: Erdrutsch, Kletterprobe misslungen ($($w[8])) → rutscht ab: W$($w[4]) = $($w[5]) → $($w[7]) LE$mit" }
+        else { $t = "${name}: Erdrutsch umgehen misslungen: W$($w[4]) = $($w[5]) → $($w[7]) LE" }
+        return @($t, 'Red')
+    }
+    if ($typ -eq 21 -and $w.Count -ge 12) {
+        if ($w[3] -eq 4) { return @("Krakenmolch flieht nach $($w[1]) Runden ($($w[10]) Treffer), jeder Held der Gruppe verliert $($w[4]) LE (+5 AP)", 'Yellow') }
+        $t = "Krakenmolch, Runde $($w[1]): ${name}: GE-Probe $(Erg1 $w[2]) ($($w[2]))"
+        if ($w[3] -eq 1) { return @("$t → Würgegriff, W6 = $($w[4]) LE (+5 AP)", 'Red') }
+        if ($w[3] -eq 2) {
+            $t += " → über Bord gerissen, W6 = $($w[4]) LE (+20 AP), Schwimmen $(Erg1 $w[5]) ($($w[5]))"
+            if ($w[11]) { $t += " → W6 = $($w[6]) LE, bleibt im Wasser" } else { $t += ' → zurück an Bord' }
+            return @($t, 'Red')
+        }
+        $t += " → greift an: W20 = $($w[8]) gegen AT $($w[7]) → $(if ($w[9]) { 'TREFFER' } else { 'daneben' }) ($($w[10]) von 6)"
+        return @($t, $(if ($w[9]) { 'Green' } else { 'Gray' }))
+    }
+    return @("Ereignis (Typ $typ)", 'Yellow')
+}
 $script:vor = $null
 function Zeile([string]$roh) {
     $f = $roh.Trim().Split(';')
@@ -160,6 +229,8 @@ function Zeile([string]$roh) {
             if ($w[8] -gt 0) { $t += ", Gardianum fängt $($w[8]) ab" }
             $t += " → $($w[9]) SP am Ziel"
             $farbe = if ($w[2]) { 'Red' } else { 'Green' }
+        } elseif ($typ -ge 17 -and $typ -le 21) {
+            $r = Neu17bis21 $name $w; $t = $r[0]; $farbe = $r[1]
         } else { $t = "Ereignis (Typ $typ)" }
     } elseif ($art -eq 10 -and $w.Count -ge 20) {
         $script:vor = $null

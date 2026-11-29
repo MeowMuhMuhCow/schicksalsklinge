@@ -72,7 +72,7 @@ char* get_ship_name(const signed char ship_type, const signed int nr_ships_creat
 
 signed int prepare_passages(void)
 {
-	dsa_trace_enter(494, "seg064:prepare_passages");
+	dsa_trace_enter(497, "seg064:prepare_passages");
 	signed int prepared;
 	signed int i;
 	struct sea_route *ent = &g_sea_routes[0];
@@ -281,7 +281,7 @@ signed int get_passage_travel_hours(const signed int distance, signed int base_s
  */
 signed int get_next_passages(const signed int type)
 {
-	dsa_trace_enter(495, "seg064:get_next_passages");
+	dsa_trace_enter(498, "seg064:get_next_passages");
 	struct sea_route *entry = &g_sea_routes[0];
 	signed int option;
 	signed int i;
@@ -323,7 +323,7 @@ signed int get_next_passages(const signed int type)
  */
 signed int passage_arrival(void)
 {
-	dsa_trace_enter(496, "seg064:passage_arrival");
+	dsa_trace_enter(499, "seg064:passage_arrival");
 	signed int tmp;
 	struct trv_start_point *harbor_ptr;
 	struct location *locations_tab_ptr;
@@ -366,6 +366,15 @@ signed int passage_arrival(void)
 		harbor_ptr++;
 
 	} while ((harbor_typeindex == 0) && (harbor_ptr->town_id != -1));
+
+#if FIX_0139
+	/* Fix 139: in der Routenliste des Hafens Hjalsingor (Datensegment) fehlt die Route nach Overthorn, dafuer steht
+	 * dort Varnheim-Ljasdahl. Von Overthorn aus wurde der Hafen nicht gefunden und die Gruppe kam auf das Feld der
+	 * letzten Ankunft. Hafen von Hjalsingor (Eintrag 10 in g_harbors) hat die Typnummer 1. */
+	if (!harbor_typeindex && (gs_travel_destination_town_id == TOWN_ID_HJALSINGOR) && (gs_town_id == TOWN_ID_OVERTHORN)) {
+		harbor_typeindex = 1;
+	}
+#endif
 
 	if (harbor_typeindex) {
 

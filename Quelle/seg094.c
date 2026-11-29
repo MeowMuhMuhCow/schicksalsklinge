@@ -357,15 +357,15 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 		signed int plog_ot[4];
 		plog_ot[0] = 13;
 		plog_ot[1] = random_schick(100);
-		plog_ot[2] = 2;
-		if ((gs_journey_olvir_treborn_flag = (plog_ot[1] <= 2) ? 1 : 0))
+		plog_ot[2] = FIX_TC_OLVIR_TREBORN;
+		if ((gs_journey_olvir_treborn_flag = (plog_ot[1] <= FIX_TC_OLVIR_TREBORN) ? 1 : 0))
 		{
 			gs_journey_olvir_treborn_position = random_schick(gs_travel_distance_per_18_hours); /* unit: [10m] */
 		}
 		plog_ot[3] = gs_journey_olvir_treborn_flag;
 		fix_probenlog(9, NULL, 4, plog_ot);
 #else
-		if ((gs_journey_olvir_treborn_flag = (random_schick(100) <= 2) ? 1 : 0))
+		if ((gs_journey_olvir_treborn_flag = (random_schick(100) <= FIX_TC_OLVIR_TREBORN) ? 1 : 0))
 		{
 			gs_journey_olvir_treborn_position = random_schick(gs_travel_distance_per_18_hours); /* unit: [10m] */
 		}
@@ -555,7 +555,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 
 		} else if (gs_journey_olvir_treborn_flag && gs_travel_distance_per_18_hours >= gs_journey_olvir_treborn_position && g_game_state == GAME_STATE_MAIN)
 		{
-			gs_town_typeindex = (random_schick(100) <= 50 ? INFORMER_ID_OLVIR + 1 : INFORMER_ID_TREBORN + 1);
+			gs_town_typeindex = (random_schick(100) <= FIX_TC_OLVIR ? INFORMER_ID_OLVIR + 1 : INFORMER_ID_TREBORN + 1);
 			bak1 = g_basepos_x;
 			bak2 = g_basepos_y;
 			g_basepos_x = g_basepos_y = 0;
@@ -695,15 +695,15 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 					signed int plog_ot[4];
 					plog_ot[0] = 13;
 					plog_ot[1] = random_schick(100);
-					plog_ot[2] = 2;
-					if ((gs_journey_olvir_treborn_flag = plog_ot[1] <= 2 ? 1 : 0) != 0)
+					plog_ot[2] = FIX_TC_OLVIR_TREBORN;
+					if ((gs_journey_olvir_treborn_flag = plog_ot[1] <= FIX_TC_OLVIR_TREBORN ? 1 : 0) != 0)
 					{
 						gs_journey_olvir_treborn_position = random_schick(gs_travel_distance_per_18_hours);
 					}
 					plog_ot[3] = gs_journey_olvir_treborn_flag;
 					fix_probenlog(9, NULL, 4, plog_ot);
 #else
-					if ((gs_journey_olvir_treborn_flag = random_schick(100) <= 2 ? 1 : 0) != 0)
+					if ((gs_journey_olvir_treborn_flag = random_schick(100) <= FIX_TC_OLVIR_TREBORN ? 1 : 0) != 0)
 					{
 						gs_journey_olvir_treborn_position = random_schick(gs_travel_distance_per_18_hours);
 					}
