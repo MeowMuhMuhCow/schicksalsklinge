@@ -483,6 +483,28 @@ void remove_npc(const signed int head_index, const signed char days,
 	/* reset NPCs groups position */
 	/* TODO: this is bogus, since memset() will come */
 	get_hero(6)->slot_pos = 0;
+#if FIX_0453
+	/* Fix 453: laufende Eigenschafts-Zeitgeber des NSC vor dem Speichern zuruecknehmen */
+	if (get_hero(6)->timer_id != 0) {
+		signed int j;
+		HugePt mp;
+		struct struct_modification_timer *sp;
+
+		for (j = 0; j < 100; j++) {
+			sp = &gs_modification_timers[j];
+			if (sp->time_left != 0 && sp->target == get_hero(6)->timer_id) {
+				mp = (uint8_t*)get_hero(6);
+				mp += (uint32_t)sp->offset;
+				*mp -= sp->modifier;
+				sp->time_left = 0;
+				sp->offset = 0;
+				sp->target = 0;
+				sp->modifier = 0;
+			}
+		}
+		get_hero(6)->timer_id = 0;
+	}
+#endif
 
 	/* save the NPC */
 	save_npc(index);

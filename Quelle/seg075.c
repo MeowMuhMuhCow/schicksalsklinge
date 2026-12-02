@@ -1071,7 +1071,10 @@ signed int is_staff_lvl2_in_group(void)
  */
 void DNG_lights(void)
 {
-	if (div16(g_visual_square_vals[1]) != 11) {
+#if !FIX_0454
+	if (div16(g_visual_square_vals[1]) != 11)
+#endif
+	{
 
 		signed int light_attenuation;
 		signed char color;
@@ -1080,7 +1083,12 @@ void DNG_lights(void)
 		/* copy palette */
 		memcpy(g_text_output_buf, g_buffer11_ptr, 0xc0);
 
+#if FIX_0454
+		/* Fix 454: auch auf Illusionswaenden (Typ 11) Palette setzen; Bit 0 ist dort Richtungsflag, kein Raumlicht */
+		if (!(g_visual_square_vals[1] & 1) || (div16(g_visual_square_vals[1]) == DNG_TILE_SEMIPERMEABLE_WALL)) {
+#else
 		if (!(g_visual_square_vals[1] & 1)) {
+#endif
 
 			if (gs_ingame_timers[INGAME_TIMER_DARKNESS]) {
 				light_attenuation = 10;

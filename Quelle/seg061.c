@@ -370,6 +370,32 @@ void char_add(const signed int temple_id)
  *
  * \param   temple_id   the temple (= gs_town_typeindex)
  */
+#if FIX_0453
+/* Fix 453: beim Entlassen eines Helden laufende Eigenschafts-Zeitgeber sofort zuruecknehmen */
+static void fix_undo_hero_mod_timers(struct struct_hero *hero)
+{
+	signed int j;
+	HugePt mp;
+	struct struct_modification_timer *sp;
+
+	if (hero->timer_id != 0) {
+		for (j = 0; j < 100; j++) {
+			sp = &gs_modification_timers[j];
+			if (sp->time_left != 0 && sp->target == hero->timer_id) {
+				mp = (uint8_t*)hero;
+				mp += (uint32_t)sp->offset;
+				*mp -= sp->modifier;
+				sp->time_left = 0;
+				sp->offset = 0;
+				sp->target = 0;
+				sp->modifier = 0;
+			}
+		}
+		hero->timer_id = 0;
+	}
+}
+#endif
+
 void char_letgo(const signed int temple_id)
 {
 	if (!gs_total_hero_counter || !gs_group_member_counts[gs_active_group_id]) {
@@ -400,6 +426,9 @@ void char_letgo(const signed int temple_id)
 
 					hero->temple_id = temple_id;
 					hero->slot_pos = 0;
+#if FIX_0453
+					fix_undo_hero_mod_timers(hero);
+#endif
 
 					write_chr_temp(hero_pos);
 

@@ -425,6 +425,12 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 		{
 			tevent_ptr->position = gs_travel_route_ptr->distance - tevent_ptr->position;
 		}
+#if FIX_TESTCHANCEN
+		/* Testfassung: auf Phexcaer <-> Skelellen Olimone (114) sofort auf Meile 1 ausloesen (Nr. 171) */
+		if (land_route_id == LROUTE_ID_SKELELLE_PHEXCAER) {
+			tevent_ptr->position = (tevent_ptr->tevent_id == 114) ? 1 : 999;
+		}
+#endif
 
 		tevent_ptr->position *= 100; // unit is now [10m]
 		gs_tevents_tab_ptr++;

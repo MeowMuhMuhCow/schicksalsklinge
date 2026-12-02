@@ -1,8 +1,10 @@
 # Die Schicksalsklinge – Quelltext im Attic-Stil
 
-## 298 Fehler behoben – 34 Jahre nach Release
+## 301 Fehler behoben – 34 Jahre nach Release
 
 **Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
+
+**Neu in Version 1.5p: Erdrutsch, Illusionswand, Böser Blick im Kampf, Zeitgeber beim Entlassen, Tollwut, Testhilfen.** Beim Erdrutsch zwischen Ottarje und Orvil zählen tote und versteinerte Helden nicht mehr als Seil-/Strickleiterträger, und das Probenlog nennt den Trägerplatz (Nr. 158). Laufende Eigenschafts-/Talent-Zeitgeber werden beim Entlassen im Tempel oder beim Weggang eines NSCs sofort zurückgenommen, damit kein Abzug dauerhaft hängenbleibt (Nr. 453). Auf Illusionswänden bleibt die 3D-Ansicht nach Inventar, Speichern oder Laden nicht mehr trotz Lichtquelle schwarz (Nr. 454, auch in der Liste von NRS 2016). Ein mit „Böser Blick“ verhexter Held kommt im Kampf wieder zum Zug (Nr. 455), und bei Tollwut erscheint bei einem Helden ohne ausreichenden Sanftmut-Wert die Spielmeldung statt sofortigem Tobsuchtsanfall (Nr. 212). Dazu neue Testhilfen in `BLADEM_TEST_CHANCEN_STARTEN.bat` (Druide/Priester in Zwingfeste `DTHO05`, Olimone bei Meile 1) und berichtigte Prüfhinweise (Dank an Andrean und Lippens die Ente).
 
 **Neu in Version 1.5o: Feuerbann, Totenschiff, Zwergenfeste, Akademie, Hjalsingor, Schaden im Probenlog, Testhilfen.** Feuerbann halbiert jetzt auch den Ignifaxius eines eigenen Helden (Nr. 213). Die Schule der Hellsicht erkennt und bricht den Fluch der Totenschiff-Truhe (Nr. 450, Hinweis von Zurgrimm und siebenstreich, wie im Fanpatch von NRS). Im Totenschiff erscheint das Fenster beim Goldschlüssel wirklich (Nr. 96), und die Falltür ins 3. Unterdeck schiebt die Gruppe nicht mehr zur Seite (Nr. 452). Die Gänge der Zwergenfeste stürzen nach Spielzeit statt nach Rechnertempo ein (Nr. 120), in Hjalsingor landet man auch von Overthorn aus am Hafen (Nr. 139), und „Gruppen vereinen“ ist nach einer Reise nicht mehr fälschlich aktiv (Nr. 451). Das Probenlog zeigt jetzt den Schaden jedes Treffers (Waffe, Wurf, KK, Zuschläge, Rüstung), das Einschlagen von Türen, den Erdrutsch und den Krakenmolch. Neu zum Prüfen: eine Testfassung, in der Straßenhändler und Treborn Kolberg viel öfter kommen (`BLADEM_TEST_CHANCEN_STARTEN.bat`), und das Werkzeug `Spielstand_ansehen`, das Eigenschaften und laufende Zeitgeber jedes Helden zeigt. Alles gemeldet bzw. gewünscht von Andrean.
 
@@ -64,7 +66,7 @@ Documentation is in German.*
 
 Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von GOG, sonst nichts: kein Python, kein Compiler. (Linux: siehe unten.)
 
-1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5o.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
+1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5p.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
 2. **`PATCHEN.bat`** doppelklicken. Es findet den GOG-Spielordner (oder fragt danach), prüft per Prüfsumme, ob die
    eigene EXE genau die passende ist, und erzeugt daraus `Build\BLADEM_FIX_WICHTIG.EXE` und `Build\BLADEM_FIX_ALLES.EXE`.
    **Die Original-EXE wird nicht verändert**, das Spiel bleibt wie es ist.
@@ -73,7 +75,7 @@ Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von 
 
 **Mit Probenlog:** statt Schritt 3 `BLADEM_FIX_WICHTIG_MIT_PROBENLOG_STARTEN.bat` doppelklicken, dann erscheint jede Probe live in einem zweiten Fenster. Zum Vergleich mit dem unveränderten Spiel: `BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat` startet das Original ohne jede Behebung, nur mit Probenlog (würfelt genau wie das Original).
 
-**Zum Prüfen seltener Ereignisse:** `BLADEM_TEST_CHANCEN_STARTEN.bat` startet eine Testfassung (wie ALLES, Straßenhändler und Treborn Kolberg viel häufiger, Probenlog immer an). `Spielstand_ansehen\SPIELSTAND_ANSEHEN.bat` zeigt einen Spielstand als Text (Eigenschaften, laufende Zeitgeber), `TEST_308_WENIG_SPEICHER.bat` prüft Nr. 308.
+**Zum Prüfen seltener Ereignisse:** `BLADEM_TEST_CHANCEN_STARTEN.bat` startet eine Testfassung (wie ALLES, Straßenhändler, Treborn Kolberg, Olimone und Zaubergegner in `DTHO05` gezielt prüfbar, Probenlog immer an). `Spielstand_ansehen\SPIELSTAND_ANSEHEN.bat` zeigt einen Spielstand als Text (Eigenschaften, laufende Zeitgeber), `TEST_308_WENIG_SPEICHER.bat` prüft Nr. 308.
 
 **Linux:** genauso mit `bash Linux/patchen.sh` und `bash Linux/starten.sh wichtig` (bzw. `alles`, mit Probenlog: `wichtig log`, Original mit Probenlog: `original`, Testfassung: `test`). Nötig sind Python 3 und DOSBox, Anleitung: [Linux/LIESMICH.md](Linux/LIESMICH.md).
 

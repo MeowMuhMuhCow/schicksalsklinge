@@ -253,7 +253,8 @@ def tuer(name, w):
 def erdrutsch(name, w):
     """Art 9, Typ 20: Erdrutsch Ottarje–Orvil (Schaden beim Klettern oder Umgehen)"""
     art, seil, leiter, seiten, wurf, zus, sch, probe = w[1:9]
-    mit = f' (Seil {"ja" if seil else "nein"}, Strickleiter {"ja" if leiter else "nein"})'
+    def sl(v): return f'ja (Platz {v - 10})' if v >= 11 else ('ja' if v else 'nein')
+    mit = f' (Seil {sl(seil)}, Strickleiter {sl(leiter)})'
     if art == 1:
         return f'{name}: Erdrutsch, Kletterprobe misslungen ({probe}) → schwerer Sturz: W{seiten} = {wurf} + {zus} → {sch} LE{mit}'
     if art == 2:

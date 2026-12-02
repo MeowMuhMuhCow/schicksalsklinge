@@ -78,17 +78,51 @@ void tevent_056(void)
 	TRV_found_inn(TOWN_ID_MANRIN, 69); /* 48 = FEATURE.LTX "ADLERFELS" */
 }
 
+#if FIX_0158
+/* Fix 158: tote oder versteinerte Helden koennen am Erdrutsch weder Seil noch Strickleiter halten */
+static signed int fix_erster_lebend_mit(const signed int item_id)
+{
+	signed int i;
+	signed int j;
+	struct struct_hero *hero_i = get_hero(0);
+
+	for (i = 0; i <= 6; i++, hero_i++) {
+		if ((hero_i->typus != HERO_TYPE_NONE) && (hero_i->group_id == gs_active_group_id) &&
+			!hero_i->flags.dead && !hero_i->flags.petrified)
+		{
+			for (j = 0; j < NR_HERO_INVENTORY_SLOTS; j++) {
+				if (hero_i->inventory[j].item_id == item_id) {
+					return i;
+				}
+			}
+		}
+	}
+
+	return -1;
+}
+#endif
+
 #if FIX_PROBENLOG
 /* Probenlog (Art 9, Typ 20): Erdrutsch Ottarje-Orvil, Schaden beim Ueberklettern (Nr. 158) oder Umgehen.
- * Werte: Typ, Art (1 schwerer Sturz, 2 Rutschen, 3 Umweg verfehlt), Seil in der Gruppe 1/0, Strickleiter 1/0,
- * Wuerfelseiten, Wurf, Zuschlag, Schaden (LE), Kletterprobe (Ergebnis, Umweg 0). Name: der Held. Nur Lesen. */
+ * Werte: Typ, Art (1 schwerer Sturz, 2 Rutschen, 3 Umweg verfehlt), Seil (0 nein, 11..17 Platz 1..7),
+ * Strickleiter (0 nein, 11..17 Platz 1..7), Wuerfelseiten, Wurf, Zuschlag, Schaden (LE), Kletterprobe. Nur Lesen. */
 static void fix_plog_erdrutsch(signed int *w, const struct struct_hero *hero, const signed int art,
 	const signed int seiten, const signed int wurf, const signed int zuschlag, const signed int probe)
 {
+	signed int p_seil;
+	signed int p_leiter;
+
+#if FIX_0158
+	p_seil = fix_erster_lebend_mit(ITEM_ID_SEIL);
+	p_leiter = fix_erster_lebend_mit(ITEM_ID_STRICKLEITER);
+#else
+	p_seil = get_first_hero_with_item(ITEM_ID_SEIL);
+	p_leiter = get_first_hero_with_item(ITEM_ID_STRICKLEITER);
+#endif
 	w[0] = 20;
 	w[1] = art;
-	w[2] = (get_first_hero_with_item(ITEM_ID_SEIL) != -1) ? 1 : 0;
-	w[3] = (get_first_hero_with_item(ITEM_ID_STRICKLEITER) != -1) ? 1 : 0;
+	w[2] = (p_seil != -1) ? (11 + p_seil) : 0;
+	w[3] = (p_leiter != -1) ? (11 + p_leiter) : 0;
 	w[4] = seiten;
 	w[5] = wurf;
 	w[6] = zuschlag;
@@ -161,8 +195,8 @@ void tevent_057(void)
 				/* Vermutlich gemeint: kein Seil UND keine Strickleiter -> schwerer Sturz. So stuerzt
 				 * schwer, wer eine Strickleiter hat oder kein Seil; leicht nur mit Seil ohne Strickleiter. */
 #if FIX_0158
-				/* Fix 158: schwerer Sturz nur ohne Seil und ohne Strickleiter */
-				if (get_first_hero_with_item(ITEM_ID_SEIL) == -1 && get_first_hero_with_item(ITEM_ID_STRICKLEITER) == -1)
+				/* Fix 158: schwerer Sturz nur ohne Seil und ohne Strickleiter (lebende Helden der Gruppe) */
+				if (fix_erster_lebend_mit(ITEM_ID_SEIL) == -1 && fix_erster_lebend_mit(ITEM_ID_STRICKLEITER) == -1)
 #else
 				if (get_first_hero_with_item(ITEM_ID_SEIL) == -1 || get_first_hero_with_item(ITEM_ID_STRICKLEITER) != -1)
 #endif

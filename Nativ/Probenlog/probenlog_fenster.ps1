@@ -66,7 +66,9 @@ function Neu17bis21([string]$name, $w) {
         return @($t, $(if ($w[7]) { 'Green' } else { 'Red' }))
     }
     if ($typ -eq 20 -and $w.Count -ge 9) {
-        $mit = " (Seil $(if ($w[2]) { 'ja' } else { 'nein' }), Strickleiter $(if ($w[3]) { 'ja' } else { 'nein' }))"
+        $s2 = if ($w[2] -ge 11) { "ja (Platz $($w[2] - 10))" } elseif ($w[2]) { 'ja' } else { 'nein' }
+        $s3 = if ($w[3] -ge 11) { "ja (Platz $($w[3] - 10))" } elseif ($w[3]) { 'ja' } else { 'nein' }
+        $mit = " (Seil $s2, Strickleiter $s3)"
         if ($w[1] -eq 1) { $t = "${name}: Erdrutsch, Kletterprobe misslungen ($($w[8])) → schwerer Sturz: W$($w[4]) = $($w[5]) + $($w[6]) → $($w[7]) LE$mit" }
         elseif ($w[1] -eq 2) { $t = "${name}: Erdrutsch, Kletterprobe misslungen ($($w[8])) → rutscht ab: W$($w[4]) = $($w[5]) → $($w[7]) LE$mit" }
         else { $t = "${name}: Erdrutsch umgehen misslungen: W$($w[4]) = $($w[5]) → $($w[7]) LE" }

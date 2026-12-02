@@ -124,7 +124,7 @@ signed char g_large_buf; 		// ds:0xe5e4
 /* Borlandified and identical */
 void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 {
-	dsa_trace_enter(1187, "seg120:rabies_frenzy");
+	dsa_trace_enter(1189, "seg120:rabies_frenzy");
 	signed int answer;
 	signed int hero_pos;
 	signed int done = 0;
@@ -197,6 +197,11 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 
 			g_textbox_width = tw_bak;
 
+#if FIX_0212
+			if (answer == -1) {
+				continue;
+			}
+#endif
 			if (answer == 1) {
 				/* knock the rabies hero out */
 
@@ -259,6 +264,11 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 
 				answer = select_hero_ok(get_ttx(213)); /* "ZAUBER SPRECHEN" */
 
+#if FIX_0212
+				if (answer == -1) {
+					continue;
+				}
+#endif
 				if (answer != -1) {
 
 					hero_2 = get_hero(answer);
@@ -269,7 +279,7 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 						/* Original-Bug 49: Missing check if the hero is sufficiently skilled in the Sanftmut spell. */
 						(hero_2->typus >= HERO_TYPE_HEXE)
 #else
-						/* Fix 212 (teilweise): Zauberwert pruefen (die Meldung "beherrscht den Zauber nicht" braeuchte einen neuen Text) */
+						/* Fix 212: Zauberwert pruefen; bei ungeeignetem Helden Meldung (TEXT.LTX 560) und erneut waehlen */
 						(hero_2->typus >= HERO_TYPE_HEXE && hero_2->spells[SP_SANFTMUT] >= -5)
 #endif
 					{
@@ -317,8 +327,18 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 							sprintf(g_dtp2, get_ttx(607), hero_2->alias); /* "%s HAT NICHT GENÜGEND ASTRALENERGIE FÜR DIESEN ZAUBER." */
 							// "doesn't have enough AE"
 							GUI_output(g_dtp2);
+#if FIX_0212
+							continue;
+#endif
 						}
 					}
+#if FIX_0212
+					else {
+						sprintf(g_dtp2, get_ttx(560), hero_2->alias); /* "%s IST NICHT IN DER LAGE DIESEN ZAUBER ZU SPRECHEN!" */
+						GUI_output(g_dtp2);
+						continue;
+					}
+#endif
 #ifdef M302de_ORIGINAL_BUGFIX
 					/* Original-Bug 49: Missing message if the selected hero cannot cast the spell. */
 					else {
@@ -372,7 +392,7 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 /* Borlandified and identical */
 void init_global_buffer(void)
 {
-	dsa_trace_enter(1188, "seg120:init_global_buffer");
+	dsa_trace_enter(1190, "seg120:init_global_buffer");
 #if defined(__BORLANDC__)
 	g_global_buffer_ptr = (HugePt)schick_alloc(g_buffersize);
 #else
@@ -408,7 +428,7 @@ void init_global_buffer(void)
 /* Borlandified and identical */
 signed int init_memory(void)
 {
-	dsa_trace_enter(1189, "seg120:init_memory");
+	dsa_trace_enter(1191, "seg120:init_memory");
 	signed int error = 0;
 	uint32_t freemem;
 
@@ -515,7 +535,7 @@ signed int init_memory(void)
 /* Borlandified and identical */
 void refresh_colors(void)
 {
-	dsa_trace_enter(1190, "seg120:refresh_colors");
+	dsa_trace_enter(1192, "seg120:refresh_colors");
 	set_color((uint8_t*)g_color_black, 0);
 	set_color((uint8_t*)g_color_white, 0xff);
 	set_palette((uint8_t*)g_palette_textbox, 0xd8, 8);
@@ -530,7 +550,7 @@ void refresh_colors(void)
 /* freier Platz auf dem aktuellen Laufwerk minus 200 KB Reserve */
 int32_t get_diskspace(void)
 {
-	dsa_trace_enter(1191, "seg120:get_diskspace");
+	dsa_trace_enter(1193, "seg120:get_diskspace");
 #if defined(__BORLANDC__)
 	struct dfree df;
 	int32_t space;
@@ -548,7 +568,7 @@ int32_t get_diskspace(void)
 /* Borlandified and identical */
 void init_game_state(void)
 {
-	dsa_trace_enter(1192, "seg120:init_game_state");
+	dsa_trace_enter(1194, "seg120:init_game_state");
 	signed int i;
 
 	refresh_colors();
@@ -603,7 +623,7 @@ void init_game_state(void)
 /* Borlandified and identical */
 int err_handler(void)
 {
-	dsa_trace_enter(1193, "seg120:err_handler");
+	dsa_trace_enter(1195, "seg120:err_handler");
 #if defined(__BORLANDC__)
 	hardresume(3);
 #endif
@@ -613,7 +633,7 @@ int err_handler(void)
 /* Borlandified and nearly identical */
 void prepare_dirs(void)
 {
-	dsa_trace_enter(1194, "seg120:prepare_dirs");
+	dsa_trace_enter(1196, "seg120:prepare_dirs");
 #if defined(__BORLANDC__)
 	signed int done;
 	signed int handle;
@@ -789,7 +809,7 @@ void prepare_dirs(void)
 /* Borlandified and identical */
 void cleanup_game(void)
 {
-	dsa_trace_enter(1195, "seg120:cleanup_game");
+	dsa_trace_enter(1197, "seg120:cleanup_game");
 #if defined(__BORLANDC__)
 	struct ffblk blk;
 #endif
@@ -896,7 +916,7 @@ void cleanup_game(void)
 /* Borlandified and identical */
 void game_over_screen(void)
 {
-	dsa_trace_enter(1196, "seg120:game_over_screen");
+	dsa_trace_enter(1198, "seg120:game_over_screen");
 	signed int handle;
 
 	disable_ani();
@@ -941,7 +961,7 @@ void game_over_screen(void)
 /* Borlandified and identical */
 void call_gen(void)
 {
-	dsa_trace_enter(1197, "seg120:call_gen");
+	dsa_trace_enter(1199, "seg120:call_gen");
 #if defined(__BORLANDC__)
 	uint32_t freemem;
 	signed int retval;

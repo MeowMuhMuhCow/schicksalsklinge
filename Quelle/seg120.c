@@ -249,6 +249,11 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 
 			g_textbox_width = tw_bak;
 
+#if FIX_0212
+			if (answer == -1) {
+				continue;
+			}
+#endif
 			if (answer == 1) {
 				/* knock the rabies hero out */
 
@@ -311,6 +316,11 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 
 				answer = select_hero_ok(get_ttx(213)); /* "ZAUBER SPRECHEN" */
 
+#if FIX_0212
+				if (answer == -1) {
+					continue;
+				}
+#endif
 				if (answer != -1) {
 
 					hero_2 = get_hero(answer);
@@ -321,7 +331,7 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 						/* Original-Bug 49: Missing check if the hero is sufficiently skilled in the Sanftmut spell. */
 						(hero_2->typus >= HERO_TYPE_HEXE)
 #else
-						/* Fix 212 (teilweise): Zauberwert pruefen (die Meldung "beherrscht den Zauber nicht" braeuchte einen neuen Text) */
+						/* Fix 212: Zauberwert pruefen; bei ungeeignetem Helden Meldung (TEXT.LTX 560) und erneut waehlen */
 						(hero_2->typus >= HERO_TYPE_HEXE && hero_2->spells[SP_SANFTMUT] >= -5)
 #endif
 					{
@@ -369,8 +379,18 @@ void rabies_frenzy(struct struct_hero* hero_rabies, signed int hero_pos_rabies)
 							sprintf(g_dtp2, get_ttx(607), hero_2->alias); /* "%s HAT NICHT GENÜGEND ASTRALENERGIE FÜR DIESEN ZAUBER." */
 							// "doesn't have enough AE"
 							GUI_output(g_dtp2);
+#if FIX_0212
+							continue;
+#endif
 						}
 					}
+#if FIX_0212
+					else {
+						sprintf(g_dtp2, get_ttx(560), hero_2->alias); /* "%s IST NICHT IN DER LAGE DIESEN ZAUBER ZU SPRECHEN!" */
+						GUI_output(g_dtp2);
+						continue;
+					}
+#endif
 #ifdef M302de_ORIGINAL_BUGFIX
 					/* Original-Bug 49: Missing message if the selected hero cannot cast the spell. */
 					else {

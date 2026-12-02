@@ -681,7 +681,15 @@ void FIG_do_round(void)
 				}
 			}
 
+#if FIX_0455
+			/* Fix 455: check_hero() lehnt flags.renegade ab; ein durch Boeser Blick verhexter Held muss aber ziehen */
+			if (FIG_search_obj_on_cb(actor_id + 1, &x_coord, &y_coord) &&
+				(check_hero(hero) || (hero->flags.renegade && hero->typus && !hero->flags.asleep &&
+				!hero->flags.dead && !hero->flags.petrified && !hero->flags.unconscious &&
+				(hero->action_id != FIG_ACTION_FLEE))))
+#else
 			if (FIG_search_obj_on_cb(actor_id + 1, &x_coord, &y_coord) && check_hero(hero))
+#endif
 			{
 				if (hero->blind_timer) {
 

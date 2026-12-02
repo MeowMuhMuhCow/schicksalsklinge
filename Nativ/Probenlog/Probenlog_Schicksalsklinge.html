@@ -101,7 +101,8 @@ function plogText1721(name, w, geg) {
     return {t, typ: 'erg', ok: !!w[7]};
   }
   if (typ === 20 && w.length >= 9) {
-    const mit = ` (Seil ${w[2] ? 'ja' : 'nein'}, Strickleiter ${w[3] ? 'ja' : 'nein'})`;
+    const sl = v => v >= 11 ? `ja (Platz ${v - 10})` : (v ? 'ja' : 'nein');
+    const mit = ` (Seil ${sl(w[2])}, Strickleiter ${sl(w[3])})`;
     let t;
     if (w[1] === 1) t = `${name}: Erdrutsch, Kletterprobe misslungen (${w[8]}) → schwerer Sturz: W${w[4]} = ${w[5]} + ${w[6]} → ${w[7]} LE${mit}`;
     else if (w[1] === 2) t = `${name}: Erdrutsch, Kletterprobe misslungen (${w[8]}) → rutscht ab: W${w[4]} = ${w[5]} → ${w[7]} LE${mit}`;

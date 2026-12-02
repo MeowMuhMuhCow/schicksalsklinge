@@ -401,7 +401,20 @@ void FIG_init_enemies(void)
 
 		if (g_current_fight->enemies[i].monster_id) {
 
+#if FIX_TESTCHANCEN
+			/* Testfassung: Zwingfeste (0,1,2) DTHO05 mit Druide (Spruchbuch 1: Boeser Blick, Nr. 31)
+			 * und Priester (Spruchbuch 8: Balsam, Nr. 36) mit 60 LE / 120 AE besetzen */
+			if (g_current_fight_id == FIGHT_ID_DTHO05 && i < 2) {
+				fill_enemy_sheet(i, (i == 0) ? MONSTER_ID_DRUIDE__LVL_3 : MONSTER_ID_PRIESTER__LVL_2,
+					g_current_fight->enemies[i].round_appear);
+				g_enemy_sheets[i].le_orig = g_enemy_sheets[i].le = 60;
+				g_enemy_sheets[i].ae_orig = g_enemy_sheets[i].ae = 120;
+			} else {
+				fill_enemy_sheet(i, g_current_fight->enemies[i].monster_id, g_current_fight->enemies[i].round_appear);
+			}
+#else
 			fill_enemy_sheet(i, g_current_fight->enemies[i].monster_id, g_current_fight->enemies[i].round_appear);
+#endif
 
 			g_nr_of_enemies++;
 		}

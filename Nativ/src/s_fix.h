@@ -453,6 +453,9 @@
  * FIX_0450   alles    mittel    -       ja         Schule der Hellsicht erkennt den Fluch der Totenschiff-Truhe nicht
  * FIX_0451   alles    egal      -       ja         Symbol "Gruppen vereinen" nach Seereise oder Landreise noch vom Abfahrtsort
  * FIX_0452   wichtig  mittel    -       ja         Totenschiff (4,7,6): Falltuer schiebt Rest- und Sturzgruppe ein Feld nach Sueden
+ * FIX_0453   wichtig  mittel    -       ja         Held im Tempel entlassen (oder NSC geht): laufende Eigenschafts-Zeitgeber bleiben haengen
+ * FIX_0454   wichtig  mittel    -       ja         Illusionswand im Dungeon: 3D-Sicht bleibt nach Inventar oder Spielstand-Laden schwarz
+ * FIX_0455   wichtig  mittel    -       ja         Boeser Blick: verhexter Held greift im Kampf nie an (check_hero sperrt renegade)
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1725,10 +1728,21 @@
 #ifndef FIX_0452
 #define FIX_0452 FIX_STUFE_W
 #endif
+#ifndef FIX_0453
+#define FIX_0453 FIX_STUFE_W
+#endif
+#ifndef FIX_0454
+#define FIX_0454 FIX_STUFE_W
+#endif
+#ifndef FIX_0455
+#define FIX_0455 FIX_STUFE_W
+#endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
  * FIX_TESTCHANCEN 1: Strassenhaendler je Schritt in den vier grossen Staedten etwa 1:9 statt 1:900 (Nr. 65, 332),
- * Olvir/Treborn-Begegnung jeden Reisetag (statt 2 %), davon Treborn Kolberg 75 % (Nr. 341, 338).
+ * Olvir/Treborn-Begegnung jeden Reisetag (statt 2 %), davon Treborn Kolberg 75 % (Nr. 341, 338),
+ * Zwingfeste (0,1,2) DTHO05 mit Druide (Spruchbuch 1: Boeser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36),
+ * Sumpf Phexcaer <-> Skelellen: Olimone (114) sofort auf Meile 1 (Nr. 171).
  * Sonst nichts geaendert. Bau: Bauen/bauen.py test -> Build/BLADEM_TEST_CHANCEN.EXE */
 #ifndef FIX_TESTCHANCEN
 #define FIX_TESTCHANCEN 0
