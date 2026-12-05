@@ -279,7 +279,16 @@ void PHX_bordell(void)
 	} else if (answer == 2) {
 
 		/* increase RAHJA's estimation */
+#if FIX_PROBENLOG
+		{
+			int32_t plog_alt = gs_gods_estimation[GOD_ID_RAHJA];
+
+			gs_gods_estimation[GOD_ID_RAHJA] += 30L;
+			fix_plog_gunst(GOD_ID_RAHJA, plog_alt, 5); /* Probenlog Typ 23: Goettergunst */
+		}
+#else
 		gs_gods_estimation[GOD_ID_RAHJA] += 30L;
+#endif
 
 		timewarp_until_time_of_day(HOURS(7));
 

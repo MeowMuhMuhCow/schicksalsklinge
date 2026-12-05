@@ -319,17 +319,29 @@ signed int DNG04_handler(void)
 
 void DNG04_chest00_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(1), (int8_t*)&gs_dng04_corpse0_flag); /* "AN DER WAND LEHNT EIN IN LUMPEN GEKLEIDETES SKELETT. DIE GRÖSSE LÄS..." */
+#else
 	loot_corpse(chest, get_tx(1), (int8_t*)&gs_dng04_corpse0_flag); /* "AN DER WAND LEHNT EIN IN LUMPEN GEKLEIDETES SKELETT. DIE GRÖSSE LÄS..." */
+#endif
 }
 
 void DNG04_chest01_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(8), (int8_t*)&gs_dng04_corpse1_flag); /* "IN DER ECKE LIEGEN MEHRERE RECHT FRISCHE LEICHEN, OFFENSICHTLICH DI..." */
+#else
 	loot_corpse(chest, get_tx(8), (int8_t*)&gs_dng04_corpse1_flag); /* "IN DER ECKE LIEGEN MEHRERE RECHT FRISCHE LEICHEN, OFFENSICHTLICH DI..." */
+#endif
 }
 
 void DNG04_chest02_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(20), (int8_t*)&gs_dng04_corpse2_flag); /* "AM ENDE DES GANGES LIEGT DIE ZUSAMMENGEKRÜMMT GESTALT EINES ELFEN,..." */
+#else
 	loot_corpse(chest, get_tx(20), (int8_t*)&gs_dng04_corpse2_flag); /* "AM ENDE DES GANGES LIEGT DIE ZUSAMMENGEKRÜMMT GESTALT EINES ELFEN,..." */
+#endif
 }
 
 void DNG04_chest00_loot(struct struct_chest* chest)
@@ -430,7 +442,16 @@ signed int DNG05_handler(void)
 
 		} while (tmp == -1);
 
+#if FIX_PROBENLOG
+		{
+			int32_t plog_alt = gs_gods_estimation[GOD_ID_TRAVIA];
+
+			gs_gods_estimation[GOD_ID_TRAVIA] += (tmp == 1 ? -15 : 15);
+			fix_plog_gunst(GOD_ID_TRAVIA, plog_alt, 7); /* Probenlog Typ 23: Goettergunst */
+		}
+#else
 		gs_gods_estimation[GOD_ID_TRAVIA] += (tmp == 1 ? -15 : 15);
+#endif
 
 		GUI_output(get_tx(9)); /* "DIE SACHE ERLEDIGT SICH OHNEHIN IN JUST DIESEM MOMENT, DENN DER GOB..." */
 

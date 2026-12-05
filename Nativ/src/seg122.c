@@ -14,6 +14,6 @@
 
 void do_location_unkn1(void)
 {
-	dsa_trace_enter(1201, "seg122:do_location_unkn1");
+	dsa_trace_enter(1204, "seg122:do_location_unkn1");
 
 }

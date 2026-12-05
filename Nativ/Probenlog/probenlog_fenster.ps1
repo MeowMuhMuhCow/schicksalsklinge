@@ -86,6 +86,28 @@ function Neu17bis21([string]$name, $w) {
         $t += " → greift an: W20 = $($w[8]) gegen AT $($w[7]) → $(if ($w[9]) { 'TREFFER' } else { 'daneben' }) ($($w[10]) von 6)"
         return @($t, $(if ($w[9]) { 'Green' } else { 'Gray' }))
     }
+    if ($typ -eq 22 -and $w.Count -ge 6) {
+        $kr = Nm $KRANKHEIT $w[1]; $ev = $w[2]; $a = $w[3]; $b = $w[4]; $c = $w[5]
+        $wer = if ($name) { "${name}: " } else { "" }
+        if ($ev -eq 1) { $t = "$wer${kr}, Tag ${b}: Schaden → $a LE"; if ($c) { $t += ' (die Krankheit war heute schon beendet)' }; return @($t, 'Red') }
+        if ($ev -eq 2) { return @("$wer${kr}: Verschlimmerung zu Blauer Keuche W100 = $a, bei höchstens $b → $(if ($c) { 'JA, jetzt Blaue Keuche' } else { 'nein' })", $(if ($c) { 'Red' } else { 'Green' })) }
+        if ($ev -eq 3) { return @("$wer${kr}, Tag ${a}: Krankheitsdauer $b Tage → $(if ($c) { 'Genesung beginnt' } else { 'noch krank' })", $(if ($c) { 'Green' } else { 'Yellow' })) }
+        if ($ev -eq 4) { return @("$wer${kr}: Wurf auf das Ende W100 = $a, bei höchstens $b → $(if ($c) { 'die Krankheit endet' } else { 'noch krank' })", $(if ($c) { 'Green' } else { 'Yellow' })) }
+        if ($ev -eq 5) { return @("$wer${kr}: Todeswurf W100 = $a, bei höchstens $b → $(if ($c) { 'STIRBT' } else { 'überlebt' })", $(if ($c) { 'Red' } else { 'Green' })) }
+        if ($ev -eq 6) { return @("$wer${kr}: Wurf auf dauerhaften Schaden W100 = $a, bei höchstens $b → $(if ($c) { 'GE −1 dauerhaft' } else { 'nein' })", $(if ($c) { 'Red' } else { 'Green' })) }
+        if ($ev -eq 7) { return @("$wer${kr}: Genesung → ganz überstanden", 'Green') }
+        if ($ev -eq 8) { return @("$wer$kr endet: KK −$c und LE-Maximum −$a dauerhaft → LE −$b", $(if ($b -eq 0) { 'Yellow' } else { 'Red' })) }
+        if ($ev -eq 9) { return @("$wer${kr}: Verlust → GE −$a, KK −$b", 'Red') }
+        return @("$wer${kr}: Ereignis $ev", 'Yellow')
+    }
+    if ($typ -eq 23 -and $w.Count -ge 7) {
+        $GOTT = @('ungenutzter Eintrag 0', 'Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja', 'Swafnir', 'Ifirn')
+        $ANL = @('', 'Leiche untersucht (−20) oder Borons Segen (+20)', 'Spende im Tempel', 'Wunder erbeten (−10 je Bitte)', 'Hetmann Tronde (Kartenteile)', 'Nacht bei der Liebesdienerin', 'Totenschiff: Amulett genommen', 'Goblinhöhle: Goblin bekämpft (−15) oder verschont (+15)', 'Kultstätte des Namenlosen: Statue zerschlagen', 'Kultstätte des Namenlosen: finsterer Altar', 'Alte Zwingfeste: Opferschrein des Phex geplündert', 'tote Abenteurerin begraben', 'Orkstatue zerschlagen', 'Orkstatue stehen gelassen')
+        $alt = [long](($w[3] -band 0xFFFF) * 65536 + ($w[4] -band 0xFFFF)); if ($w[3] -band 0x8000) { $alt -= 4294967296 }
+        $neu = [long](($w[5] -band 0xFFFF) * 65536 + ($w[6] -band 0xFFFF)); if ($w[5] -band 0x8000) { $neu -= 4294967296 }
+        $d = $neu - $alt; $dt = if ($d -ge 0) { "+$d" } else { "$d" }
+        return @("Göttergunst $(Nm $GOTT $w[1]) ($(Nm $ANL $w[2])): $alt $dt → $neu", $(if ($d -ge 0) { 'Green' } else { 'Red' }))
+    }
     return @("Ereignis (Typ $typ)", 'Yellow')
 }
 $script:vor = $null
@@ -133,6 +155,8 @@ function Zeile([string]$roh) {
         if ($art -eq 6) {
             if ($rtg -eq 0) { $wer = if ($mon -lt 0) { "$name attackiert einen Helden" } else { "$name attackiert $(Gegner $mon)" }; $farbe = if ($ok) { 'Green' } else { 'Red' } }
             elseif ($rtg -eq 1) { $wer = "$(Gegner $mon) attackiert $name"; $farbe = if ($ok) { 'Red' } else { 'Green' } }
+            elseif ($rtg -eq 3) { $wer = "$name schlägt nach dem Patzer des Angreifers zurück (Gegenschlag)"; $farbe = if ($ok) { 'Green' } else { 'Red' } }
+            elseif ($rtg -eq 4) { $wer = "$(Gegner $mon) schlägt nach dem Patzer von $name zurück (Gegenschlag)"; $farbe = if ($ok) { 'Red' } else { 'Green' } }
             else { $wer = "$(Gegner $mon) attackiert einen anderen Gegner" }
         } else {
             if ($rtg -eq 0) { $wer = if ($mon -lt 0) { "$name pariert" } else { "$(Gegner $mon) pariert gegen $name" }; $farbe = if ($ok) { 'Red' } else { 'Green' } }
@@ -231,7 +255,7 @@ function Zeile([string]$roh) {
             if ($w[8] -gt 0) { $t += ", Gardianum fängt $($w[8]) ab" }
             $t += " → $($w[9]) SP am Ziel"
             $farbe = if ($w[2]) { 'Red' } else { 'Green' }
-        } elseif ($typ -ge 17 -and $typ -le 21) {
+        } elseif ($typ -ge 17 -and $typ -le 23) {
             $r = Neu17bis21 $name $w; $t = $r[0]; $farbe = $r[1]
         } else { $t = "Ereignis (Typ $typ)" }
     } elseif ($art -eq 10 -and $w.Count -ge 20) {
@@ -275,7 +299,7 @@ function Zeile([string]$roh) {
     return $null
 }
 Write-Host "Probenlog $Spiel - jede Probe erscheint hier, sobald im Spiel gewuerfelt wird."
-Write-Host "Gruen = gelungen fuer die Helden, Rot = misslungen, Violett = Patzer, Tuerkis = Stufenanstieg, Gelb = Ereignis (Gegnerzahl, Lager, Reise). Fenster schliessen beendet nur das Log."
+Write-Host "Gruen = gelungen fuer die Helden, Rot = misslungen, Violett = Patzer, Tuerkis = Stufenanstieg, Gelb = Ereignis (Gegnerzahl, Lager, Reise, Krankheit, Göttergunst). Fenster schliessen beendet nur das Log."
 Write-Host ''
 try { $enc = [System.Text.Encoding]::GetEncoding(437) } catch { $enc = [System.Text.Encoding]::GetEncoding(28591) }
 while (-not (Test-Path -LiteralPath $Datei)) { Start-Sleep -Milliseconds 500 }

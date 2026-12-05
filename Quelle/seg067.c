@@ -35,7 +35,12 @@ signed char g_town_city_event_active = 0; // ds:0x7c42, 0 = default, 1 = city ev
 /**
  * \brief   select a random city event type
  */
+#if FIX_TESTCHANCEN
+/* TESTFASSUNG: tc_nr 1..9 = dieses Ereignis ohne Wurf (Taschendieb 1, Strassenhaendler 6), 0 = wie im Spiel */
+void city_event_switch(const signed int tc_nr)
+#else
 void city_event_switch(void)
+#endif
 {
 	/* load STRASSE.LTX */
 	load_tx(ARCHIVE_FILE_STRASSE_LTX);
@@ -43,7 +48,11 @@ void city_event_switch(void)
 	/* set city flag */
 	g_town_city_event_active = 1;
 
+#if FIX_TESTCHANCEN
+	switch (tc_nr ? tc_nr : random_schick(9)) {
+#else
 	switch (random_schick(9)) {
+#endif
 		case 1: city_event_1(); break;
 		case 2: city_event_2(); break;
 		case 3: city_event_3(); break;

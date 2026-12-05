@@ -58,7 +58,7 @@ static const char g_empty_string5[1] = ""; // ds:0x5f44
  * sich selbst darf man dagegen neu waehlen. Jetzt dieselbe Meldung schon bei der Zielwahl und neue Wahl. */
 static signed int fix_kein_selbstziel(const signed int spell_id)
 {
-	dsa_trace_enter(332, "seg033:fix_kein_selbstziel");
+	dsa_trace_enter(334, "seg033:fix_kein_selbstziel");
 	switch (spell_id) {
 	case SP_BEHERRSCHUNG_BRECHEN:
 	case SP_BAND_UND_FESSEL:
@@ -85,7 +85,7 @@ static signed int fix_kein_selbstziel(const signed int spell_id)
 /* dieselbe Meldung wie im Zauber selbst (Texte aus SPELLTXT.LTX, danach wieder den Kampftext laden wie use_spell()) */
 static void fix_selbstziel_meldung(const struct struct_hero *hero)
 {
-	dsa_trace_enter(333, "seg033:fix_selbstziel_meldung");
+	dsa_trace_enter(335, "seg033:fix_selbstziel_meldung");
 	signed int tx_file_bak = g_tx_file_index;
 
 	load_tx(ARCHIVE_FILE_SPELLTXT_LTX);
@@ -116,7 +116,7 @@ static void fix_selbstziel_meldung(const struct struct_hero *hero)
  */
 void FIG_menu(struct struct_hero *hero, const signed int hero_pos, signed int x, signed int y)
 {
-	dsa_trace_enter(334, "seg033:FIG_menu");
+	dsa_trace_enter(336, "seg033:FIG_menu");
 	signed int selected;
 	signed int first_menu;
 	signed int txt_tabpos_bak;

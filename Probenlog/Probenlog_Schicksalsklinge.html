@@ -42,7 +42,7 @@ td.w{font-variant-numeric:tabular-nums;white-space:nowrap}.ok{color:var(--ok)}.b
 <div id="inhalt" hidden>
 <div class="reihe">
 <select id="f_held"><option value="">alle Helden</option></select>
-<select id="f_art"><option value="">alle Proben</option><option value="eig">Eigenschaftsproben</option><option value="tal">Talentproben</option><option value="zau">Zauber</option><option value="kampf">Kampf (AT/PA, Schaden, Zauberschaden, Krakenmolch)</option><option value="stg">Stufenanstieg</option><option value="erg">Ereignisse (Gegnerzahl, Lager, Reise)</option></select>
+<select id="f_art"><option value="">alle Proben</option><option value="eig">Eigenschaftsproben</option><option value="tal">Talentproben</option><option value="zau">Zauber</option><option value="kampf">Kampf (AT/PA, Schaden, Zauberschaden, Krakenmolch)</option><option value="stg">Stufenanstieg</option><option value="erg">Ereignisse (Gegnerzahl, Lager, Reise, Krankheit, Göttergunst)</option></select>
 <input type="search" id="f_text" placeholder="Suchen, z. B. Schlösser">
 </div>
 <div class="karten" id="karten"></div>
@@ -56,7 +56,7 @@ const D = {"EIG": ["MU", "KL", "CH", "FF", "GE", "IN", "KK", "AG", "HA", "RA", "
 const nm = (l, i) => (i >= 0 && i < l.length) ? l[i] : 'Nr. ' + i;
 const gegner = i => (i > 0 && i < D.GEGNER.length) ? D.GEGNER[i] : 'Gegner Nr. ' + i;
 const zus = z => z > 0 ? 'erschwert um ' + z : (z < 0 ? 'erleichtert um ' + (-z) : '');
-/* Probenlog Art 9, Typ 17-21 (Schaden je Treffer, Tuer, Erdrutsch, Krakenmolch) - gleiche Texte wie probenlog.py */
+/* Probenlog Art 9, Typ 17-23 (Schaden je Treffer, Tuer, Erdrutsch, Krakenmolch, Krankheit, Goettergunst) - gleiche Texte wie probenlog.py */
 const PLOG_WAFFE = {"1": "Schwert", "2": "Knüppel", "3": "Säbel", "4": "Messer", "5": "Speer", "6": "Kurzschwert", "8": "Kriegsbeil", "9": "Kurzbogen", "11": "Streitaxt", "12": "Armbrust", "14": "Dolch", "16": "Wurfbeil", "17": "Wurfstern", "18": "Zweihänder", "19": "Langbogen", "20": "Morgenstern", "21": "Vulkanglasdolch", "33": "Wurfaxt", "44": "Pike", "66": "Streitkolben", "67": "Degen", "68": "Florett", "69": "Kampfstab", "71": "Peitsche", "98": "Wurfmesser", "99": "Sichel", "100": "Sense", "101": "Kriegshammer", "102": "Dreizack", "103": "Hellebarde", "104": "Dreschflegel", "105": "Zweililien", "106": "Ochsenherde", "107": "Basiliskenzunge", "108": "Ogerfänger", "109": "Mengbilar", "110": "Schwerer Dolch", "111": "Rondrakamm", "112": "Entermesser", "113": "Bastardschwert", "114": "Tuzakmesser", "115": "Rabenschnabel", "116": "Brabakbengel", "117": "Rapier", "118": "Khunchomer", "119": "Doppelkhunchomer", "120": "Schleuder", "133": "Zauberstab", "134": "Skraja", "135": "Kriegsbeil", "136": "Orknase", "137": "Schneidzahn", "138": "Robbentöter", "139": "Wolfsmesser", "140": "Hexenbesen", "158": "Bastardschwert (magisch)", "159": "Orknase (magisch)", "160": "Kurzschwert (magisch)", "161": "Sichel (magisch)", "172": "Säbel (magisch)", "178": "Zweihänder (magisch)", "181": "Grimring", "193": "Kukrisdolch", "199": "Schwert (magisch)", "200": "Kukris-Mengbilar", "214": "Silberstreitkolben", "216": "Speer (magisch)", "218": "Wurfdolch (magisch)"};
 function plogText1721(name, w, geg) {
   const waffe = i => i <= 0 ? 'bloßer Hand' : (PLOG_WAFFE[i] || 'Gegenstand Nr. ' + i);
@@ -116,6 +116,29 @@ function plogText1721(name, w, geg) {
     if (w[3] === 2) return {t: t + ` → über Bord gerissen, W6 = ${w[4]} LE (+20 AP), Schwimmen ${erg1(w[5])} (${w[5]})` + (w[11] ? ` → W6 = ${w[6]} LE, bleibt im Wasser` : ' → zurück an Bord'), typ: 'kampf', ok: false};
     return {t: t + ` → greift an: W20 = ${w[8]} gegen AT ${w[7]} → ${w[9] ? 'TREFFER' : 'daneben'} (${w[10]} von 6)`, typ: 'kampf', ok: !!w[9]};
   }
+  if (typ === 22 && w.length >= 6) {
+    const KRK = ['keine', 'Wundfieber', 'Dumpfschädel', 'Blaue Keuche', 'Paralyse', 'Schlachtenfieber', 'Frostschäden', 'Tollwut'];
+    const kr = (w[1] >= 0 && w[1] < KRK.length) ? KRK[w[1]] : 'Nr. ' + w[1]; const [ev, a, b, c] = w.slice(2, 6);
+    const wer = name ? name + ': ' : '';
+    if (ev === 1) return {t: `${wer}${kr}, Tag ${b}: Schaden → ${a} LE` + (c ? ' (die Krankheit war heute schon beendet)' : ''), typ: 'erg', ok: false};
+    if (ev === 2) return {t: `${wer}${kr}: Verschlimmerung zu Blauer Keuche W100 = ${a}, bei höchstens ${b} → ${c ? 'JA, jetzt Blaue Keuche' : 'nein'}`, typ: 'erg', ok: !c};
+    if (ev === 3) return {t: `${wer}${kr}, Tag ${a}: Krankheitsdauer ${b} Tage → ${c ? 'Genesung beginnt' : 'noch krank'}`, typ: 'erg', ok: !!c};
+    if (ev === 4) return {t: `${wer}${kr}: Wurf auf das Ende W100 = ${a}, bei höchstens ${b} → ${c ? 'die Krankheit endet' : 'noch krank'}`, typ: 'erg', ok: !!c};
+    if (ev === 5) return {t: `${wer}${kr}: Todeswurf W100 = ${a}, bei höchstens ${b} → ${c ? 'STIRBT' : 'überlebt'}`, typ: 'erg', ok: !c};
+    if (ev === 6) return {t: `${wer}${kr}: Wurf auf dauerhaften Schaden W100 = ${a}, bei höchstens ${b} → ${c ? 'GE −1 dauerhaft' : 'nein'}`, typ: 'erg', ok: !c};
+    if (ev === 7) return {t: `${wer}${kr}: Genesung → ganz überstanden`, typ: 'erg', ok: true};
+    if (ev === 8) return {t: `${wer}${kr} endet: KK −${c} und LE-Maximum −${a} dauerhaft → LE −${b}`, typ: 'erg', ok: b === 0};
+    if (ev === 9) return {t: `${wer}${kr}: Verlust → GE −${a}, KK −${b}`, typ: 'erg', ok: false};
+    return {t: `${wer}${kr}: Ereignis ${ev}`, typ: 'erg', ok: null};
+  }
+  if (typ === 23 && w.length >= 7) {
+    const GOTT = ['ungenutzter Eintrag 0', 'Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja', 'Swafnir', 'Ifirn'];
+    const ANL = ['', 'Leiche untersucht (−20) oder Borons Segen (+20)', 'Spende im Tempel', 'Wunder erbeten (−10 je Bitte)', 'Hetmann Tronde (Kartenteile)', 'Nacht bei der Liebesdienerin', 'Totenschiff: Amulett genommen', 'Goblinhöhle: Goblin bekämpft (−15) oder verschont (+15)', 'Kultstätte des Namenlosen: Statue zerschlagen', 'Kultstätte des Namenlosen: finsterer Altar', 'Alte Zwingfeste: Opferschrein des Phex geplündert', 'tote Abenteurerin begraben', 'Orkstatue zerschlagen', 'Orkstatue stehen gelassen'];
+    const z32 = (hi, lo) => (hi & 0xFFFF) * 65536 + (lo & 0xFFFF) - ((hi & 0x8000) ? 4294967296 : 0);
+    const alt = z32(w[3], w[4]), neu = z32(w[5], w[6]); const d = neu - alt;
+    const g = (w[1] >= 0 && w[1] < GOTT.length) ? GOTT[w[1]] : 'Nr. ' + w[1]; const an = (w[2] >= 0 && w[2] < ANL.length) ? ANL[w[2]] : 'Nr. ' + w[2];
+    return {t: `Göttergunst ${g} (${an}): ${alt} ${d >= 0 ? '+' + d : d} → ${neu}`, typ: 'erg', ok: d >= 0};
+  }
   return null;
 }
 function plogZeile1721(zeit, name, w, geg) {
@@ -124,7 +147,7 @@ function plogZeile1721(zeit, name, w, geg) {
   const kopf = teile[0]; const k = kopf.lastIndexOf(': ');
   const titel = k > 0 ? kopf.slice(0, k) : kopf; const vorn = k > 0 ? kopf.slice(k + 2) : '';
   const wuerfe = [vorn].concat(teile.slice(1)).filter(Boolean).join(' → ');
-  const zusatz = ({17: 'Schaden (Held trifft)', 18: 'Schaden (Gegner trifft)', 19: 'Tür einschlagen', 20: 'Erdrutsch Ottarje–Orvil', 21: 'Krakenmolch'})[w[0]];
+  const zusatz = ({17: 'Schaden (Held trifft)', 18: 'Schaden (Gegner trifft)', 19: 'Tür einschlagen', 20: 'Erdrutsch Ottarje–Orvil', 21: 'Krakenmolch', 22: 'Krankheit', 23: 'Göttergunst'})[w[0]];
   return {zeit, held: name || '', eigen: false, typ: x.typ, titel, zusatz, wuerfe, ok: x.ok, pz: false, erg, text: x.t};
 }
 function lies(text) {
@@ -160,6 +183,8 @@ function lies(text) {
       if (art === 6) {
         if (rtg === 0) { wer = `${name} attackiert ${mon < 0 ? 'einen Helden' : gegner(mon)}`; held = name; heldOk = ok; }
         else if (rtg === 1) { wer = `${gegner(mon)} attackiert ${name}`; heldOk = !ok; }
+        else if (rtg === 3) { wer = `${name} schlägt nach dem Patzer des Angreifers zurück (Gegenschlag)`; held = name; heldOk = ok; }
+        else if (rtg === 4) { wer = `${gegner(mon)} schlägt nach dem Patzer von ${name} zurück (Gegenschlag)`; heldOk = !ok; }
         else wer = `${gegner(mon)} attackiert einen anderen Gegner`;
       } else {
         if (rtg === 0) { wer = mon < 0 ? `${name} pariert` : `${gegner(mon)} pariert gegen ${name}`; heldOk = !ok; }
@@ -179,7 +204,7 @@ function lies(text) {
       else if (typ === 6) { titel = '10 Zaubersteigerungen gegen AE'; wu = `${w[3]} (3–8)`; erg = `AE ${alt} → ${alt + w[4]}`; }
       else titel = 'Typ ' + typ;
       r = {zeit, held: name, typ: 'stg', titel, zusatz: typ === 1 || typ === 2 ? 'Steigerung beim Stufenanstieg' : 'Stufenanstieg', wuerfe: wu, ok, pz: false, erg};
-    } else if (art === 9 && w.length >= 8 && w[0] >= 17 && w[0] <= 21) {
+    } else if (art === 9 && ((w.length >= 8 && w[0] >= 17 && w[0] <= 21) || (w.length >= 6 && (w[0] === 22 || w[0] === 23)))) {
       vor = null; r = plogZeile1721(zeit, name, w, gegner);
     } else if (art === 9 && w.length >= 10 && w[0] === 16) {
       vor = null; const zp = w[2] ? nm(D.GZAUBER, w[1]) : nm(D.ZAUBER, w[1]);

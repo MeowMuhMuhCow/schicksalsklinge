@@ -73,7 +73,16 @@ void ask_miracle(void)
 			bonus += 2;
 		}
 
+#if FIX_PROBENLOG
+		{
+			int32_t plog_alt = gs_gods_estimation[g_temple_god];
+
+			gs_gods_estimation[g_temple_god] -= 10L;
+			fix_plog_gunst(g_temple_god, plog_alt, 3); /* Probenlog Typ 23: Goettergunst */
+		}
+#else
 		gs_gods_estimation[g_temple_god] -= 10L;
+#endif
 
 		if (random_schick(100) <= god_dice.a[g_temple_god] + bonus) {
 

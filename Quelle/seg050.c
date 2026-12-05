@@ -527,6 +527,15 @@ void level_up(const signed int hero_pos)
 
 	hero = get_hero(hero_pos);
 
+#if FIX_0457
+	/* Fix 457: ein nicht magiebegabter Held hat keine Zaubersteigerungen. Wechselt man bei der Erschaffung von einem
+	 * magiebegabten auf einen anderen Typ, setzt der Generator den Wert nicht zurueck; dann fragte jeder Stufenanstieg
+	 * (Fortgeschrittene) "NUR MAGIEKUNDIGEN VORBEHALTEN" und "aufsparen?". Gilt auch fuer schon betroffene Helden. */
+	if (hero->typus < HERO_TYPE_HEXE) {
+		hero->saved_spell_increases = 0;
+	}
+#endif
+
 	if (g_fading_state) {
 		refresh_colors();
 	}

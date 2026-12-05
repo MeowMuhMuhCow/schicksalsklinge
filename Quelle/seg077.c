@@ -154,7 +154,16 @@ signed int DNG01_handler(void)
 		if (GUI_bool(get_tx(7)) && give_new_item_to_group(ITEM_ID_AMULETT__FLIM_FLAM, 1, 1)) /* "ALS IHR DEN RAUM BETRETET, SCHLÄGT EUCH FAULIGER GESTANKENTGEGEN. I..." */
 		{
 			gs_dng01_amulet_taken = 1;
+#if FIX_PROBENLOG
+			{
+				int32_t plog_alt = gs_gods_estimation[GOD_ID_BORON];
+
+				gs_gods_estimation[GOD_ID_BORON] -= 100L;
+				fix_plog_gunst(GOD_ID_BORON, plog_alt, 6); /* Probenlog Typ 23: Goettergunst */
+			}
+#else
 			gs_gods_estimation[GOD_ID_BORON] -= 100L;
+#endif
 		}
 
 	} else if ((target_pos == DNG_POS(4,13,6)) && (target_pos != gs_dng_pos_bak))
@@ -354,7 +363,11 @@ void DNG01_chest05_loot(struct struct_chest* chest)
  */
 void DNG01_chest07_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(4), &gs_dng01_corpse_looted); /* "IN DER ECKE LIEGEN DIE TRAURIGEN ÜBERRESTE EINES EHEMALSSTOLZEN ABE..." */
+#else
 	loot_corpse(chest, get_tx(4), &gs_dng01_corpse_looted); /* "IN DER ECKE LIEGEN DIE TRAURIGEN ÜBERRESTE EINES EHEMALSSTOLZEN ABE..." */
+#endif
 }
 
 void DNG01_chest07_loot(struct struct_chest* chest)

@@ -831,7 +831,11 @@ void DNG02_chest05_loot(struct struct_chest* chest)
 
 void DNG02_chest06_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(
+#else
 	loot_corpse(
+#endif
 		chest,
 		get_tx(19), /* "HIER LIEGT DIE NOCH RECHT FRISCHE LEICHE EINES JUNGEN WANDERERS, DE..." */ // corpse of a wanderer, slain by zombies.
 		(int8_t*)&gs_dng02_wanderer_corpse_looted

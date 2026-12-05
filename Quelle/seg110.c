@@ -208,7 +208,11 @@ void tevent_014(void)
 		if (answer == 1)
 		{
 			/* examine the corpse */
+#if FIX_PROBENLOG
+			fix_loot_corpse(&g_tevent014_corpse, get_tx2(46), (int8_t*)&gs_tevent014_flag); /* "OFFENSICHTLICH WURDE DER UNGLÜCKLICHE WANDERER DAS OPFER VON WÖLFEN..." */
+#else
 			loot_corpse(&g_tevent014_corpse, get_tx2(46), (int8_t*)&gs_tevent014_flag); /* "OFFENSICHTLICH WURDE DER UNGLÜCKLICHE WANDERER DAS OPFER VON WÖLFEN..." */
+#endif
 		}
 	}
 }
@@ -710,7 +714,16 @@ void tevent_044(void)
 		if (answer == 2) {
 
 			/* bury her */
+#if FIX_PROBENLOG
+			{
+				int32_t plog_alt = gs_gods_estimation[GOD_ID_BORON];
+
+				gs_gods_estimation[GOD_ID_BORON] += 50L;
+				fix_plog_gunst(GOD_ID_BORON, plog_alt, 11); /* Probenlog Typ 23: Goettergunst */
+			}
+#else
 			gs_gods_estimation[GOD_ID_BORON] += 50L;
+#endif
 
 			timewarp(HOURS(1));
 

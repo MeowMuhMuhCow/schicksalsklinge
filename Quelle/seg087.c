@@ -90,7 +90,16 @@ signed int DNG14_handler(void)
 			set_party_money(p_money);
 
 			/* set gods estimation for PHEX to -100 */
+#if FIX_PROBENLOG
+			{
+				int32_t plog_alt = gs_gods_estimation[GOD_ID_PHEX];
+
+				gs_gods_estimation[GOD_ID_PHEX] = -100L;
+				fix_plog_gunst(GOD_ID_PHEX, plog_alt, 10); /* Probenlog Typ 23: Goettergunst */
+			}
+#else
 			gs_gods_estimation[GOD_ID_PHEX] = -100L;
+#endif
 
 			GUI_output(get_tx(2)); /* "ICH WEISS JA NICHT, OB ES EINE SO GUTE IDEE IST, EINEN OPFERSCHREIN..." */
 		}

@@ -100,6 +100,8 @@ signed int test_attrib(const struct struct_hero*, const signed int, const signed
 signed int test_attrib3(const struct struct_hero*, const signed int, const signed int, const signed int, signed char);
 #if FIX_PROBENLOG
 void fix_probenlog(const signed int, const char*, const signed int, const signed int*);
+void fix_plog_gunst(const signed int, const int32_t, const signed int);
+void fix_loot_corpse(struct struct_chest*, const char*, int8_t*);
 #endif
 signed int get_random_hero(void);
 int32_t get_party_money(void);

@@ -28,6 +28,11 @@
 #include "seg097.h"
 #include "seg105.h"
 
+#if FIX_PROBENLOG
+/* (seg002.h wird hier sonst nicht eingebunden) */
+void fix_plog_gunst(const signed int, const int32_t, const signed int);
+#endif
+
 signed int g_combo_mode; // ds:0xe42c, 0 = normal, 1 = tavern/inn of a combined house, 2 = change to the other part
 
 /**
@@ -68,7 +73,16 @@ void THO_hetmann(void)
 #else
 		for (i = 0; i < 14; i++) {
 #endif
+#if FIX_PROBENLOG
+			{
+				int32_t plog_alt = gs_gods_estimation[i];
+
+				gs_gods_estimation[i] += answer;
+				fix_plog_gunst(i, plog_alt, 4); /* Probenlog Typ 23: Goettergunst */
+			}
+#else
 			gs_gods_estimation[i] += answer;
+#endif
 		}
 
 		GUI_dialogbox((unsigned char*)g_dtp2, get_tx2(85), get_tx(86), 0); /* "HETMANN TRONDE" / "IHR VERABSCHIEDET EUCH, UND MACHT EUCH SCH..." */

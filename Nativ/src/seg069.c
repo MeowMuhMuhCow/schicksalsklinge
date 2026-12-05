@@ -28,6 +28,11 @@
 #include "seg097.h"
 #include "seg105.h"
 
+#if FIX_PROBENLOG
+/* (seg002.h wird hier sonst nicht eingebunden) */
+void fix_plog_gunst(const signed int, const int32_t, const signed int);
+#endif
+
 signed int g_combo_mode; // ds:0xe42c, 0 = normal, 1 = tavern/inn of a combined house, 2 = change to the other part
 
 /**
@@ -35,7 +40,7 @@ signed int g_combo_mode; // ds:0xe42c, 0 = normal, 1 = tavern/inn of a combined 
  */
 void THO_hetmann(void)
 {
-	dsa_trace_enter(563, "seg069:THO_hetmann");
+	dsa_trace_enter(564, "seg069:THO_hetmann");
 	signed int answer;
 	signed int i;
 	signed int map_parts;
@@ -69,7 +74,16 @@ void THO_hetmann(void)
 #else
 		for (i = 0; i < 14; i++) {
 #endif
+#if FIX_PROBENLOG
+			{
+				int32_t plog_alt = gs_gods_estimation[i];
+
+				gs_gods_estimation[i] += answer;
+				fix_plog_gunst(i, plog_alt, 4); /* Probenlog Typ 23: Goettergunst */
+			}
+#else
 			gs_gods_estimation[i] += answer;
+#endif
 		}
 
 		GUI_dialogbox((unsigned char*)g_dtp2, get_tx2(85), get_tx(86), 0); /* "HETMANN TRONDE" / "IHR VERABSCHIEDET EUCH, UND MACHT EUCH SCH..." */
@@ -180,7 +194,7 @@ void THO_hetmann(void)
  */
 void THO_windriders(void)
 {
-	dsa_trace_enter(564, "seg069:THO_windriders");
+	dsa_trace_enter(565, "seg069:THO_windriders");
 	const signed int answer = GUI_radio(get_tx2(20), 3, get_tx2(21), get_tx2(22), get_tx2(23)); /* "IHR STEHT VOR EINEM ETWA DREI..." / "HÖFLICH UM EINLASS BITTEN?" / "IN EINEM UNBEOBACHTETEN MOMEN..." / "VERSUCHEN, DIE TORWACHEN ZU B..." */
 
 	if (answer != -1) {
@@ -220,7 +234,7 @@ void THO_windriders(void)
  */
 void THO_tav_inn_combi(void)
 {
-	dsa_trace_enter(565, "seg069:THO_tav_inn_combi");
+	dsa_trace_enter(566, "seg069:THO_tav_inn_combi");
 	signed int answer;
 	signed int typeindex_bak;
 
@@ -299,7 +313,7 @@ void THO_tav_inn_combi(void)
  */
 void THO_stormchildren(void)
 {
-	dsa_trace_enter(566, "seg069:THO_stormchildren");
+	dsa_trace_enter(567, "seg069:THO_stormchildren");
 	const signed int answer = GUI_radio(get_tx2(29), 3, get_tx2(30), get_tx2(31), get_tx2(32)); /* "IHR STEHT VOR EINEM ETWA DREI..." / "HÖFLICH UM EINLASS BITTEN?" / "IN EINEM UNBEOBACHTETEN MOMEN..." / "VERSUCHEN, DIE TORWACHEN ZU B..." */
 
 	if (answer != -1) {
@@ -336,7 +350,7 @@ void THO_stormchildren(void)
  */
 void THO_garaldsson(void)
 {
-	dsa_trace_enter(567, "seg069:THO_garaldsson");
+	dsa_trace_enter(568, "seg069:THO_garaldsson");
 	const signed int answer = GUI_radio(get_tx2(38), 3, get_tx2(39), get_tx2(40), get_tx2(41)); /* "IHR STEHT VOR EINEM ETWA DREI..." / "HÖFLICH UM EINLASS BITTEN?" / "IN EINEM UNBEOBACHTETEN MOMEN..." / "VERSUCHEN, DIE TORWACHEN ZU B..." */
 
 	if (answer != -1) {

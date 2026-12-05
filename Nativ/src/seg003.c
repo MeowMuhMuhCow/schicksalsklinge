@@ -40,7 +40,7 @@ void dsa_platform_turn_hint(int mod, int x, int y);
 #endif
 signed int update_direction(const unsigned char mod)
 {
-	dsa_trace_enter(136, "seg003:update_direction");
+	dsa_trace_enter(138, "seg003:update_direction");
 	/* save old direction */
 	gs_viewdir_bak = gs_viewdir;
 	/* set new direction */
@@ -65,7 +65,7 @@ signed int update_direction(const unsigned char mod)
  */
 void update_visual_squares(void)
 {
-	dsa_trace_enter(137, "seg003:update_visual_squares");
+	dsa_trace_enter(139, "seg003:update_visual_squares");
 	volatile signed int boundary_flag;
 	unsigned char mapval;
 	volatile signed int i;
@@ -169,7 +169,7 @@ void update_visual_squares(void)
  */
 void door_frame(const signed int no, signed int x, signed int y, const signed int frame)
 {
-	dsa_trace_enter(138, "seg003:door_frame");
+	dsa_trace_enter(140, "seg003:door_frame");
 	signed int width;
 	signed int height;
 	signed int src_width; /* hiess l1 */
@@ -236,7 +236,7 @@ void door_frame(const signed int no, signed int x, signed int y, const signed in
  */
 void loot_corpse(struct struct_chest* chest_ptr, const char *text, int8_t *flag)
 {
-	dsa_trace_enter(139, "seg003:loot_corpse");
+	dsa_trace_enter(141, "seg003:loot_corpse");
 	signed int answer;
 
 	sprintf(g_text_output_buf, (char*)(!(*flag) ? get_ttx(523) : get_ttx(527)), text); /* "%s@WOLLT IHR" / "%s IHR KÖNNT NICHTS ENTDECKEN, WAS FÜR EUC..." */
@@ -281,6 +281,6 @@ void loot_corpse(struct struct_chest* chest_ptr, const char *text, int8_t *flag)
 /* "IN DIESE RICHTUNG GEHT ES NICHT WEITER." */
 void no_way(void)
 {
-	dsa_trace_enter(140, "seg003:no_way");
+	dsa_trace_enter(142, "seg003:no_way");
 	GUI_output(g_noway_string);
 }

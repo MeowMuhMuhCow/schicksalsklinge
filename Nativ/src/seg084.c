@@ -60,7 +60,7 @@ struct struct_chest g_dng09_specialchests[8] = {
  */
 signed int DNG09_handler(void)
 {
-	dsa_trace_enter(695, "seg084:DNG09_handler");
+	dsa_trace_enter(696, "seg084:DNG09_handler");
 	signed int target_pos;
 	signed int i;
 	signed int l3;
@@ -378,7 +378,16 @@ signed int DNG09_handler(void)
 #else
 			for (i = 0; i < 14; i++) {
 #endif
+#if FIX_PROBENLOG
+				{
+					int32_t plog_alt = gs_gods_estimation[i];
+
+					gs_gods_estimation[i] += 100L;
+					fix_plog_gunst(i, plog_alt, 9); /* Probenlog Typ 23: Goettergunst */
+				}
+#else
 				gs_gods_estimation[i] += 100L;
+#endif
 			}
 
 			/* mark quest as done */
@@ -493,7 +502,7 @@ signed int DNG09_handler(void)
  */
 void DNG09_fight_intro(const signed int fight_id)
 {
-	dsa_trace_enter(696, "seg084:DNG09_fight_intro");
+	dsa_trace_enter(697, "seg084:DNG09_fight_intro");
 	if (fight_id == FIGHT_ID_F126_08)
 	{
 		GUI_output(get_tx(13)); /* "ENTLANG DER WAND DES GANGES SITZEN EIN HALBES DUTZEND IN KUTTEN GEK..." */
@@ -502,7 +511,7 @@ void DNG09_fight_intro(const signed int fight_id)
 
 void DNG09_chest00_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(697, "seg084:DNG09_chest00_loot");
+	dsa_trace_enter(698, "seg084:DNG09_chest00_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng09_chest0;
@@ -514,7 +523,7 @@ void DNG09_chest00_loot(struct struct_chest* chest)
 
 void DNG09_chest01_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(698, "seg084:DNG09_chest01_loot");
+	dsa_trace_enter(699, "seg084:DNG09_chest01_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng09_chest1;
@@ -526,7 +535,7 @@ void DNG09_chest01_loot(struct struct_chest* chest)
 
 void DNG09_chest02_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(699, "seg084:DNG09_chest02_loot");
+	dsa_trace_enter(700, "seg084:DNG09_chest02_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng09_chest2;
@@ -538,7 +547,7 @@ void DNG09_chest02_loot(struct struct_chest* chest)
 
 void DNG09_chest03_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(700, "seg084:DNG09_chest03_loot");
+	dsa_trace_enter(701, "seg084:DNG09_chest03_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng09_chest3;
@@ -554,7 +563,7 @@ void DNG09_chest03_loot(struct struct_chest* chest)
  */
 void DNG09_chest04_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(701, "seg084:DNG09_chest04_loot");
+	dsa_trace_enter(702, "seg084:DNG09_chest04_loot");
 	signed int answer;
 	struct struct_hero *hero;
 
@@ -630,7 +639,7 @@ void DNG09_chest04_loot(struct struct_chest* chest)
 
 void DNG09_chest05_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(702, "seg084:DNG09_chest05_loot");
+	dsa_trace_enter(703, "seg084:DNG09_chest05_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng09_chest5;
@@ -642,7 +651,7 @@ void DNG09_chest05_loot(struct struct_chest* chest)
 
 void DNG09_chest06_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(703, "seg084:DNG09_chest06_loot");
+	dsa_trace_enter(704, "seg084:DNG09_chest06_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng09_chest6;
@@ -657,7 +666,7 @@ void DNG09_chest06_loot(struct struct_chest* chest)
  */
 void DNG09_chest04_trap(void)
 {
-	dsa_trace_enter(704, "seg084:DNG09_chest04_trap");
+	dsa_trace_enter(705, "seg084:DNG09_chest04_trap");
 	g_fig_escape_position[NORTH] = g_fig_escape_position[EAST] = g_fig_escape_position[SOUTH] = g_fig_escape_position[WEST] = DNG_POS_DIR(1,10,11,SOUTH);
 
 	do_fight(FIGHT_ID_F126_22);

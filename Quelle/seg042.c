@@ -384,6 +384,35 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 
 					g_fig_critical_fail_backfire_1 = 1;
 
+#if FIX_PROBENLOG
+					/* Probenlog: Zeile Art 6 fuer den freien Gegenschlag nach dem Patzer (Rueckgabe 3 = Held schlaegt
+					 * zurueck, 4 = Gegner schlaegt zurueck). Hier zeigt sich Fix 31: ohne Fix zieht der AT-Wert des
+					 * angegriffenen Helden die Ruestungsbehinderung des Angreifers ab. Wuerfe unveraendert. */
+					{
+						signed int w[4];
+
+						w[1] = random_schick(20);
+						if (target_is_hero != 0) {
+							w[0] = target_hero_at_val;
+							w[2] = -1;
+							w[3] = 3;
+							fix_probenlog(6, p_target_hero->alias, 4, w);
+						} else {
+							w[0] = p_target_enemy->at;
+							w[2] = p_target_enemy->monster_id;
+							w[3] = 4;
+							fix_probenlog(6, hero->alias, 4, w);
+						}
+
+						if (w[1] <= w[0]) {
+							if (target_is_hero != 0) {
+								damage = FIG_get_hero_weapon_attack_damage(p_target_hero, hero, 1);
+							} else {
+								damage = FIG_get_enemy_attack_damage(p_target_enemy, (struct enemy_sheet*)hero, 0);
+							}
+						}
+					}
+#else
 					if (target_is_hero != 0) {
 
 						if (random_schick(20) <= target_hero_at_val) {
@@ -397,6 +426,7 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 							damage = FIG_get_enemy_attack_damage(p_target_enemy, (struct enemy_sheet*)hero, 0);
 						}
 					}
+#endif
 
 					if (damage > 0) {
 

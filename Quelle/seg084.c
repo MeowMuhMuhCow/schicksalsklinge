@@ -377,7 +377,16 @@ signed int DNG09_handler(void)
 #else
 			for (i = 0; i < 14; i++) {
 #endif
+#if FIX_PROBENLOG
+				{
+					int32_t plog_alt = gs_gods_estimation[i];
+
+					gs_gods_estimation[i] += 100L;
+					fix_plog_gunst(i, plog_alt, 9); /* Probenlog Typ 23: Goettergunst */
+				}
+#else
 				gs_gods_estimation[i] += 100L;
+#endif
 			}
 
 			/* mark quest as done */

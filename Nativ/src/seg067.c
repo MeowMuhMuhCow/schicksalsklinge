@@ -35,16 +35,24 @@ signed char g_town_city_event_active = 0; // ds:0x7c42, 0 = default, 1 = city ev
 /**
  * \brief   select a random city event type
  */
+#if FIX_TESTCHANCEN
+/* TESTFASSUNG: tc_nr 1..9 = dieses Ereignis ohne Wurf (Taschendieb 1, Strassenhaendler 6), 0 = wie im Spiel */
+void city_event_switch(const signed int tc_nr)
+#else
 void city_event_switch(void)
+#endif
 {
-	dsa_trace_enter(538, "seg067:city_event_switch");
 	/* load STRASSE.LTX */
 	load_tx(ARCHIVE_FILE_STRASSE_LTX);
 
 	/* set city flag */
 	g_town_city_event_active = 1;
 
+#if FIX_TESTCHANCEN
+	switch (tc_nr ? tc_nr : random_schick(9)) {
+#else
 	switch (random_schick(9)) {
+#endif
 		case 1: city_event_1(); break;
 		case 2: city_event_2(); break;
 		case 3: city_event_3(); break;
@@ -72,7 +80,7 @@ void city_event_switch(void)
  */
 void city_event_1(void)
 {
-	dsa_trace_enter(539, "seg067:city_event_1");
+	dsa_trace_enter(540, "seg067:city_event_1");
 	signed int randval;
 	signed int answer;
 	struct struct_hero *hero;
@@ -140,7 +148,7 @@ void city_event_1(void)
  */
 void city_event_2(void)
 {
-	dsa_trace_enter(540, "seg067:city_event_2");
+	dsa_trace_enter(541, "seg067:city_event_2");
 	signed int answer;
 	struct struct_hero *hero;
 
@@ -181,7 +189,7 @@ void city_event_2(void)
  */
 void city_event_3(void)
 {
-	dsa_trace_enter(541, "seg067:city_event_3");
+	dsa_trace_enter(542, "seg067:city_event_3");
 	signed int answer;
 	int32_t money;
 
@@ -208,7 +216,7 @@ void city_event_3(void)
  */
 void city_event_4(void)
 {
-	dsa_trace_enter(542, "seg067:city_event_4");
+	dsa_trace_enter(543, "seg067:city_event_4");
 	signed int answer;
 	int32_t money;
 
@@ -242,7 +250,7 @@ void city_event_4(void)
  */
 void city_event_5(void)
 {
-	dsa_trace_enter(543, "seg067:city_event_5");
+	dsa_trace_enter(544, "seg067:city_event_5");
 	signed int randval;
 	signed int tw_bak;
 	struct struct_hero* hero;
@@ -273,7 +281,7 @@ void city_event_5(void)
  */
 void city_event_6(void)
 {
-	dsa_trace_enter(544, "seg067:city_event_6");
+	dsa_trace_enter(545, "seg067:city_event_6");
 	signed int answer;
 	signed int loc_bak;
 #if FIX_0065
@@ -327,7 +335,7 @@ void city_event_6(void)
  */
 void city_event_7(void)
 {
-	dsa_trace_enter(545, "seg067:city_event_7");
+	dsa_trace_enter(546, "seg067:city_event_7");
 	signed int randval;
 	struct struct_hero *hero;
 
@@ -375,7 +383,7 @@ void city_event_7(void)
  */
 void city_event_8(void)
 {
-	dsa_trace_enter(546, "seg067:city_event_8");
+	dsa_trace_enter(547, "seg067:city_event_8");
 	signed int randval;
 	struct struct_hero *hero;
 
@@ -410,7 +418,7 @@ void city_event_8(void)
  */
 void city_event_9(void)
 {
-	dsa_trace_enter(547, "seg067:city_event_9");
+	dsa_trace_enter(548, "seg067:city_event_9");
 	signed int randval = random_schick(4) - 1;
 
 	if (!randval) {

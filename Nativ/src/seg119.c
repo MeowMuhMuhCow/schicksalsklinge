@@ -17,6 +17,8 @@
  *            (Bug 48; der BE-Fix nutzt log_3, das nur den voruebergehenden Abzug
  *            anzeigt). Frostschaeden gehen nie von selbst in die Genesung ueber.
  *            Dumpfschaedel: "5 %" sind 4 %. Tollwut ruft rabies_frenzy() (seg120).
+ *            Probenlog: Typ 22 (Verlauf: Schaden, Verschlimmerung, Dauer, Genesung) und Typ 9 (Ansteckung der
+ *            Gefaehrten), nur Lesen der Wuerfe, Reihenfolge der Zufallsaufrufe unveraendert.
  *
  * Uebersetzen: BCC.EXE -mlarge -O- -c -1 -Yo seg119.c
  */
@@ -43,17 +45,62 @@
  * Byte 1 means:	The number of days since the infection or the healing. Depends on Byte 0.
  */
 
+#if FIX_PROBENLOG
+/* Probenlog Art 9, Typ 22: Krankheitsverlauf am Tag (Werte: Typ, Krankheit, Ereignis, a, b, c)
+ * Ereignis 1 Schaden (a = LE-Verlust, b = Krankheitstage, c = 1: Krankheit heute schon beendet)
+ *          2 Verschlimmerung zu Blauer Keuche (a = W100, b = hoechstens, c = ja/nein)
+ *          3 Dauer (a = Krankheitstage, b = Grenze, c = Genesung beginnt ja/nein)
+ *          4 Wurf auf das Ende der Blauen Keuche (a = W100, b = hoechstens, c = ja/nein)
+ *          5 Todeswurf Schlachtfeldfieber (a = W100, b = hoechstens, c = ja/nein)
+ *          6 Wurf auf dauerhaften Schaden durch Frost (a = W100, b = hoechstens, c = ja/nein)
+ *          7 Krankheit ganz ueberstanden
+ *          8 Dauerschaden am Genesungstag der Blauen Keuche (a = LE-Maximum weniger, b = LE weniger, c = KK weniger)
+ *          9 Paralyse: Verlust (a = GE weniger, b = KK weniger) */
+static void fix_plog_krank(const struct struct_hero *hero, const signed int krankheit, const signed int ereignis,
+				const signed int a, const signed int b, const signed int c)
+{
+	dsa_trace_enter(1189, "seg119:fix_plog_krank");
+	signed int w[6];
+
+	w[0] = 22;
+	w[1] = krankheit;
+	w[2] = ereignis;
+	w[3] = a;
+	w[4] = b;
+	w[5] = c;
+	fix_probenlog(9, hero->alias, 6, w);
+}
+
+/* Ansteckung eines Gefaehrten wie bei hero_disease_test(): Art 9, Typ 9 (Krankheit, W100, hoechstens, angesteckt) */
+static void fix_plog_anst(const struct struct_hero *hero, const signed int krankheit, const signed int wurf,
+				const signed int grenze)
+{
+	dsa_trace_enter(1190, "seg119:fix_plog_anst");
+	signed int w[5];
+
+	w[0] = 9;
+	w[1] = krankheit;
+	w[2] = wurf;
+	w[3] = grenze;
+	w[4] = (wurf <= grenze) ? 1 : 0;
+	fix_probenlog(9, hero->alias, 5, w);
+}
+#endif
+
 /**
  * \brief   Effects of diseases
  */
 void disease_effect(void)
 {
-	dsa_trace_enter(1188, "seg119:disease_effect");
+	dsa_trace_enter(1191, "seg119:disease_effect");
 	signed int hero_pos;
 	signed int j; /* multi use: hero_pos (Ansteckung), Waffentalent-Index, Zufallswert, disease_id */
 	struct struct_hero *hero;
 	struct struct_hero *hero2;
 	struct hero_affliction *disease_ptr;
+#if FIX_PROBENLOG
+	signed int plog_v;
+#endif
 
 	g_check_disease = 0;
 
@@ -71,6 +118,9 @@ void disease_effect(void)
 				if (disease_ptr->time_counter > 13) {
 					/* Hero feels better after more than 13 days (time_counter > 13) */
 
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_WUNDFIEBER, 3, disease_ptr->time_counter, 13, 1);
+#endif
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_RECOVER;
 
@@ -81,7 +131,13 @@ void disease_effect(void)
 				} else {
 					/* LE loss of 2D6 + 1 - (number of days the hero is diseased) */
 					/* so the effect is worst at the beginning and gets better over time */
+#if FIX_PROBENLOG
+					j = dice_roll(2, 6, -(disease_ptr->time_counter - 1));
+					fix_plog_krank(hero, DISEASE_ID_WUNDFIEBER, 1, j, disease_ptr->time_counter, 0);
+					sub_hero_le(hero, j);
+#else
 					sub_hero_le(hero, dice_roll(2, 6, -(disease_ptr->time_counter - 1)));
+#endif
 
 					/* Strength is fading, but only to 1 */
 					/* (berichtigt: geprueft wird != 0, KK sinkt also bis 0; dann stirbt der Held
@@ -105,6 +161,9 @@ void disease_effect(void)
 					/* regeneration complete */
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_HEALTHY;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_WUNDFIEBER, 7, 0, 0, 0);
+#endif
 				} else {
 					sprintf(g_dtp2, get_ttx(573), hero->alias); /* "LANGSAM SCHAFFT ES %s WIEDER, KRAFT ZU SCHÖPFEN." */
 					// "hero regains some KK"
@@ -145,6 +204,20 @@ void disease_effect(void)
 					hero2 = get_hero(0);
 
 					for (j = 0; j <= 6; j++, hero2++) {
+#if FIX_PROBENLOG
+						if ((hero2->typus != HERO_TYPE_NONE) &&
+							(hero2->group_id == gs_active_group_id) &&
+							!hero2->flags.dead &&
+							(hero2 != hero))
+						{
+							signed int plog_r = random_schick(100);
+
+							fix_plog_anst(hero2, DISEASE_ID_DUMPFSCHAEDEL, plog_r, 20);
+							if (plog_r <= 20) {
+								hero_gets_diseased(hero2, DISEASE_ID_DUMPFSCHAEDEL);
+							}
+						}
+#else
 						if ((hero2->typus != HERO_TYPE_NONE) &&
 							(hero2->group_id == gs_active_group_id) &&
 							!hero2->flags.dead &&
@@ -153,10 +226,15 @@ void disease_effect(void)
 						{
 							hero_gets_diseased(hero2, DISEASE_ID_DUMPFSCHAEDEL);
 						}
+#endif
 					}
 				}
 
-#if FIX_0265
+#if FIX_PROBENLOG
+				j = random_schick(100);
+				fix_plog_krank(hero, DISEASE_ID_DUMPFSCHAEDEL, 2, j, FIX_0265 ? 5 : 4, (j <= (FIX_0265 ? 5 : 4)) ? 1 : 0);
+				if (j <= (FIX_0265 ? 5 : 4)) {
+#elif FIX_0265
 				/* Fix 265: 5 % wie vorgesehen */
 				if (random_schick(100) <= 5) {
 #else
@@ -193,12 +271,29 @@ void disease_effect(void)
 				if (disease_ptr->status != DISEASE_STATUS_DISEASED) {
 				} else
 #endif
+#if FIX_PROBENLOG
+				{
+					/* Probenlog: Dauer und Schaden; Schaden mit c = 1, wenn der Dumpfschaedel heute schon in die
+					 * Blaue Keuche uebergegangen ist (ohne Fix 266) */
+					j = dice_roll(1, 3, 4);
+					fix_plog_krank(hero, DISEASE_ID_DUMPFSCHAEDEL, 3, disease_ptr->time_counter, j, (disease_ptr->time_counter > j) ? 1 : 0);
+					if (disease_ptr->time_counter > j) {
+						disease_ptr->status = DISEASE_STATUS_RECOVER;
+					} else {
+						j = dice_roll(1, 6, -1);
+						fix_plog_krank(hero, DISEASE_ID_DUMPFSCHAEDEL, 1, j, disease_ptr->time_counter,
+								(disease_ptr->status != DISEASE_STATUS_DISEASED) ? 1 : 0);
+						sub_hero_le(hero, j);
+					}
+				}
+#else
 				if (disease_ptr->time_counter > dice_roll(1, 3, 4)) { /* number of days infected > D3 + 4 */
 					// Original-Bug? forgot? disease_ptr->time_counter = 0; -- harmlos: der Genesungsblock direkt darunter setzt time_counter = 0
 					disease_ptr->status = DISEASE_STATUS_RECOVER;
 				} else {
 					sub_hero_le(hero, dice_roll(1, 6, -1)); /* LE loss of D6 - 1 */
 				}
+#endif
 			}
 
 			/* NUMBSKULL / DUMPFSCHAEDEL: get better */
@@ -221,6 +316,9 @@ void disease_effect(void)
 				}
 
 				/* regeneration complete */
+#if FIX_PROBENLOG
+				fix_plog_krank(hero, DISEASE_ID_DUMPFSCHAEDEL, 7, 0, 0, 0);
+#endif
 				sprintf(g_dtp2, get_ttx(575), hero->alias); /* "%sS KOPF WIRD LANGSAM WIEDER KLARER." */
 				// "hero's head feals clearer"
 				GUI_output(g_dtp2);
@@ -253,12 +351,39 @@ void disease_effect(void)
 
 				}
 
+#if FIX_PROBENLOG
+				j = 0;
+				if (disease_ptr->time_counter > 3) {
+					j = random_schick(100);
+					fix_plog_krank(hero, DISEASE_ID_BLAUE_KEUCHE, 4, j, 25, (j <= 25) ? 1 : 0);
+				}
+				if ((disease_ptr->time_counter > 3) && (j <= 25)) {
+#else
 				if ((disease_ptr->time_counter > 3) && (random_schick(100) <= 25)) {
+#endif
 
 					hero->attrib[ATTRIB_KK].normal--;
 					hero->attrib[ATTRIB_KK].current--;
 					hero->le_max -= disease_ptr->time_counter / 3;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_BLAUE_KEUCHE, 8, disease_ptr->time_counter / 3,
+#if FIX_0456
+							(hero->le > hero->le_max) ? hero->le - hero->le_max : 0,
+#else
+							disease_ptr->time_counter / 3,
+#endif
+							1);
+#endif
+#if FIX_0456
+					/* Fix 456: die Krankheit endet heute ("HAT DIE KRANKHEIT UEBERWUNDEN ..."); der dauerhafte Verlust senkt
+					 * nur das LE-Maximum. Im Original zog das Spiel dieselben Punkte zusaetzlich als Schaden ab, was einen
+					 * geschwaechten Helden direkt vor der Genesungsmeldung toeten konnte (gemeldet von Andrean). */
+					if ((hero->le > hero->le_max) && (hero->le_max > 0)) {
+						hero->le = hero->le_max;
+					}
+#else
 					sub_hero_le(hero, disease_ptr->time_counter / 3);
+#endif
 					// Original-Bug? forgot? disease_ptr->time_counter = 0; -- harmlos: der Genesungsblock direkt darunter setzt time_counter = 0
 					disease_ptr->status = DISEASE_STATUS_RECOVER;
 
@@ -267,14 +392,33 @@ void disease_effect(void)
 					hero2 = get_hero(0);
 
 					for (j = 0; j <= 6; j++, hero2++) {
+#if FIX_PROBENLOG
+						if ((hero2->typus != HERO_TYPE_NONE) &&	(hero2->group_id == gs_active_group_id) &&
+							!hero2->flags.dead && (hero2 != hero))
+						{
+							signed int plog_r = random_schick(100);
+
+							fix_plog_anst(hero2, DISEASE_ID_BLAUE_KEUCHE, plog_r, 20);
+							if (plog_r <= 20) {
+								hero_gets_diseased(hero2, DISEASE_ID_BLAUE_KEUCHE);
+							}
+						}
+#else
 						if ((hero2->typus != HERO_TYPE_NONE) &&	(hero2->group_id == gs_active_group_id) &&
 							!hero2->flags.dead && (hero2 != hero) && (random_schick(100) <= 20))
 						{
 							hero_gets_diseased(hero2, DISEASE_ID_BLAUE_KEUCHE);
 						}
+#endif
 					}
 
+#if FIX_PROBENLOG
+					j = dice_roll(1, 6, 2);
+					fix_plog_krank(hero, DISEASE_ID_BLAUE_KEUCHE, 1, j, disease_ptr->time_counter, 0);
+					sub_hero_le(hero, j);
+#else
 					sub_hero_le(hero, dice_roll(1, 6, 2));
+#endif
 				}
 			}
 
@@ -296,6 +440,9 @@ void disease_effect(void)
 
 				disease_ptr->time_counter = 0;
 				disease_ptr->status = DISEASE_STATUS_HEALTHY;
+#if FIX_PROBENLOG
+				fix_plog_krank(hero, DISEASE_ID_BLAUE_KEUCHE, 7, 0, 0, 0);
+#endif
 
 				if (disease_ptr->log_3 != 0) {
 					/* permanent attribute loss happened. */
@@ -338,17 +485,29 @@ void disease_effect(void)
 			/* PARALYSIS / PARALYSE: get worse */
 			if (disease_ptr->status == DISEASE_STATUS_DISEASED) {
 
+#if FIX_PROBENLOG
+				j = dice_roll(1, 3, 4);
+				fix_plog_krank(hero, DISEASE_ID_PARALYSE, 3, disease_ptr->time_counter, j, (disease_ptr->time_counter > j) ? 1 : 0);
+				if (disease_ptr->time_counter > j) {
+#else
 				if (disease_ptr->time_counter > dice_roll(1, 3, 4)) {
+#endif
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_RECOVER;
 				} else {
 					j = random_schick(6);
 					disease_ptr->log_2 += j;
 					hero->attrib[ATTRIB_GE].current -= j;
+#if FIX_PROBENLOG
+					plog_v = j;
+#endif
 
 					j = random_schick(6);
 					disease_ptr->log_1 += j;
 					hero->attrib[ATTRIB_KK].current -= j;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_PARALYSE, 9, plog_v, j, 0);
+#endif
 
 					sprintf(g_dtp2, get_ttx(579), hero->alias); /* "DIE PARALYSE BEI %s NIMMT IMMER GRÖSSERE AUSMASSE AN." */
 					// "hero's paralysis is worsening"
@@ -363,6 +522,9 @@ void disease_effect(void)
 
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_HEALTHY;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_PARALYSE, 7, 0, 0, 0);
+#endif
 
 				} else {
 
@@ -415,7 +577,14 @@ void disease_effect(void)
 				if (disease_ptr->time_counter > 7) {
 
 					/* 30 % for elves, 20% for the all other types */
+#if FIX_PROBENLOG
+					j = random_schick(100);
+					fix_plog_krank(hero, DISEASE_ID_SCHLACHTENFIEBER, 5, j, (hero->typus >= HERO_TYPE_AUELF ? 30 : 20),
+							(j <= (hero->typus >= HERO_TYPE_AUELF ? 30 : 20)) ? 1 : 0);
+					if (j <= (hero->typus >= HERO_TYPE_AUELF ? 30 : 20)) {
+#else
 					if (random_schick(100) <= (hero->typus >= HERO_TYPE_AUELF ? 30 : 20)) {
+#endif
 
 						sprintf(g_dtp2, get_ttx(580), hero->alias); /* "%s ERLIEGT DEN FOLGEN DES SCHLACHTFELDFIEBERS." */
 						// "hero dies"
@@ -448,14 +617,33 @@ void disease_effect(void)
 
 							hero2 = get_hero(j);
 
+#if FIX_PROBENLOG
+							if ((hero2->typus != HERO_TYPE_NONE) &&	(hero2->group_id == gs_active_group_id) &&
+								!hero2->flags.dead && (hero2 != hero))
+							{
+								signed int plog_r = random_schick(100);
+
+								fix_plog_anst(hero2, DISEASE_ID_SCHLACHTENFIEBER, plog_r, 5);
+								if (plog_r <= 5) {
+									hero_gets_diseased(hero2, DISEASE_ID_SCHLACHTENFIEBER);
+								}
+							}
+#else
 							if ((hero2->typus != HERO_TYPE_NONE) &&	(hero2->group_id == gs_active_group_id) &&
 								!hero2->flags.dead && (hero2 != hero) && (random_schick(100) <= 5))
 							{
 								hero_gets_diseased(hero2, DISEASE_ID_SCHLACHTENFIEBER);
 							}
+#endif
 						}
 
+#if FIX_PROBENLOG
+						j = dice_roll(hero->typus >= HERO_TYPE_AUELF ? 2 : 1, 6, disease_ptr->time_counter - 1);
+						fix_plog_krank(hero, DISEASE_ID_SCHLACHTENFIEBER, 1, j, disease_ptr->time_counter, 0);
+						sub_hero_le(hero, j);
+#else
 						sub_hero_le(hero, dice_roll(hero->typus >= HERO_TYPE_AUELF ? 2 : 1, 6, disease_ptr->time_counter - 1));
+#endif
 					}
 				}
 			}
@@ -484,6 +672,9 @@ void disease_effect(void)
 				} else {
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_HEALTHY;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_SCHLACHTENFIEBER, 7, 0, 0, 0);
+#endif
 					sprintf(g_dtp2, get_ttx(582), hero->alias); /* "DIE GELBLICHE FÄRBUNG VON %sS LIPPEN GEHT ZURÜCK." */
 					// "hero's lips do not look yellow any more"
 					GUI_output(g_dtp2);
@@ -500,7 +691,13 @@ void disease_effect(void)
 
 				/* (number of days * 5)% chance for *permanent* GE-1 (berichtigt, kein "+ 1") */
 				/* Frostschaeden gehen nie von selbst in die Genesung ueber, nur durch Heilung. */
+#if FIX_PROBENLOG
+				plog_v = random_schick(100);
+				fix_plog_krank(hero, DISEASE_ID_FROSTSCHAEDEN, 6, plog_v, disease_ptr->time_counter * 5, (plog_v <= disease_ptr->time_counter * 5) ? 1 : 0);
+				if (plog_v <= disease_ptr->time_counter * 5) {
+#else
 				if (random_schick(100) <= disease_ptr->time_counter * 5) {
+#endif
 
 					hero->attrib[ATTRIB_GE].current--;
 					hero->attrib[ATTRIB_GE].normal--;
@@ -512,7 +709,13 @@ void disease_effect(void)
 					GUI_output(g_dtp2);
 				}
 
+#if FIX_PROBENLOG
+				plog_v = dice_roll(1, 6, 0);
+				fix_plog_krank(hero, DISEASE_ID_FROSTSCHAEDEN, 1, plog_v, disease_ptr->time_counter, 0);
+				sub_hero_le(hero, plog_v);
+#else
 				sub_hero_le(hero, dice_roll(1, 6, 0));
+#endif
 
 				if (hero->attrib[ATTRIB_KK].current != 0) {
 
@@ -540,6 +743,9 @@ void disease_effect(void)
 				if (!disease_ptr->log_1 && !disease_ptr->log_2) {
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_HEALTHY;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_FROSTSCHAEDEN, 7, 0, 0, 0);
+#endif
 				} else {
 					if
 #if !FIX_0269
@@ -586,7 +792,13 @@ void disease_effect(void)
 			/* RABIES / TOLLWUT: get worse */
 			if (disease_ptr->status == DISEASE_STATUS_DISEASED) {
 
+#if FIX_PROBENLOG
+				j = dice_roll(1, 6, 6);
+				fix_plog_krank(hero, DISEASE_ID_TOLLWUT, 3, disease_ptr->time_counter, j, (disease_ptr->time_counter > j) ? 1 : 0);
+				if (disease_ptr->time_counter > j) {
+#else
 				if (disease_ptr->time_counter > dice_roll(1, 6, 6)) {
+#endif
 
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_RECOVER;
@@ -598,6 +810,20 @@ void disease_effect(void)
 					for (j = 0; j <= 6; j++, hero2++) {
 
 
+#if FIX_PROBENLOG
+						if ((hero2->typus != HERO_TYPE_NONE) &&
+							(hero2->group_id == gs_active_group_id) &&
+							!hero2->flags.dead &&
+							(hero2 != hero))
+						{
+							signed int plog_r = random_schick(100);
+
+							fix_plog_anst(hero2, DISEASE_ID_TOLLWUT, plog_r, 10);
+							if (plog_r <= 10) {
+								hero_gets_diseased(hero2, DISEASE_ID_TOLLWUT);
+							}
+						}
+#else
 						if ((hero2->typus != HERO_TYPE_NONE) &&
 							(hero2->group_id == gs_active_group_id) &&
 							!hero2->flags.dead &&
@@ -606,9 +832,16 @@ void disease_effect(void)
 						{
 							hero_gets_diseased(hero2, DISEASE_ID_TOLLWUT);
 						}
+#endif
 					}
 
+#if FIX_PROBENLOG
+					j = dice_roll((disease_ptr->time_counter > 3 ? 3 : disease_ptr->time_counter), 6, 0);
+					fix_plog_krank(hero, DISEASE_ID_TOLLWUT, 1, j, disease_ptr->time_counter, 0);
+					sub_hero_le(hero, j);
+#else
 					sub_hero_le(hero, dice_roll((disease_ptr->time_counter > 3 ? 3 : disease_ptr->time_counter), 6, 0));
+#endif
 
 					disease_ptr->log_1 += 2;
 					hero->attrib[ATTRIB_KK].current -= 2;
@@ -633,6 +866,9 @@ void disease_effect(void)
 
 					disease_ptr->time_counter = 0;
 					disease_ptr->status = DISEASE_STATUS_HEALTHY;
+#if FIX_PROBENLOG
+					fix_plog_krank(hero, DISEASE_ID_TOLLWUT, 7, 0, 0, 0);
+#endif
 
 				} else {
 					sprintf(g_dtp2, get_ttx(573), hero->alias); /* "LANGSAM SCHAFFT ES %s WIEDER, KRAFT ZU SCHÖPFEN." */

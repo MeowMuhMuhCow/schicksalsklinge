@@ -64,7 +64,7 @@ signed int g_fig_critical_fail_backfire_2;	// ds:0xe3ac
  * auch wenn die Daten (Curians Stab bf 5) oder der alte Fehler (bf++ bei -99) anderes sagen (Osterpatch NRS 2016) */
 static void fix_set_unbreakable(struct inventory *item)
 {
-	dsa_trace_enter(388, "seg042:fix_set_unbreakable");
+	dsa_trace_enter(390, "seg042:fix_set_unbreakable");
 	if ((item->item_id == ITEM_ID_ZAUBERSTAB) || (item->item_id == ITEM_ID_HEXENBESEN) ||
 		(item->item_id == ITEM_ID_ORKNASE__MAGIC) || (item->item_id == ITEM_ID_KURZSCHWERT__MAGIC) ||
 		(item->item_id == ITEM_ID_DAS_SCHWERT_GRIMRING))
@@ -82,7 +82,7 @@ static void fix_set_unbreakable(struct inventory *item)
  */
 void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 {
-	dsa_trace_enter(389, "seg042:FIG_do_hero_action");
+	dsa_trace_enter(391, "seg042:FIG_do_hero_action");
 	signed int damage;
 	struct enemy_sheet *p_target_enemy;
 	struct struct_hero *p_target_hero;
@@ -386,6 +386,35 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 
 					g_fig_critical_fail_backfire_1 = 1;
 
+#if FIX_PROBENLOG
+					/* Probenlog: Zeile Art 6 fuer den freien Gegenschlag nach dem Patzer (Rueckgabe 3 = Held schlaegt
+					 * zurueck, 4 = Gegner schlaegt zurueck). Hier zeigt sich Fix 31: ohne Fix zieht der AT-Wert des
+					 * angegriffenen Helden die Ruestungsbehinderung des Angreifers ab. Wuerfe unveraendert. */
+					{
+						signed int w[4];
+
+						w[1] = random_schick(20);
+						if (target_is_hero != 0) {
+							w[0] = target_hero_at_val;
+							w[2] = -1;
+							w[3] = 3;
+							fix_probenlog(6, p_target_hero->alias, 4, w);
+						} else {
+							w[0] = p_target_enemy->at;
+							w[2] = p_target_enemy->monster_id;
+							w[3] = 4;
+							fix_probenlog(6, hero->alias, 4, w);
+						}
+
+						if (w[1] <= w[0]) {
+							if (target_is_hero != 0) {
+								damage = FIG_get_hero_weapon_attack_damage(p_target_hero, hero, 1);
+							} else {
+								damage = FIG_get_enemy_attack_damage(p_target_enemy, (struct enemy_sheet*)hero, 0);
+							}
+						}
+					}
+#else
 					if (target_is_hero != 0) {
 
 						if (random_schick(20) <= target_hero_at_val) {
@@ -399,6 +428,7 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 							damage = FIG_get_enemy_attack_damage(p_target_enemy, (struct enemy_sheet*)hero, 0);
 						}
 					}
+#endif
 
 					if (damage > 0) {
 

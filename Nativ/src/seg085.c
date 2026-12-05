@@ -56,7 +56,7 @@ struct struct_chest g_dng10_specialchests[6] = {
  */
 signed int DNG10_handler(void)
 {
-	dsa_trace_enter(705, "seg085:DNG10_handler");
+	dsa_trace_enter(706, "seg085:DNG10_handler");
 	signed int target_pos;
 	signed int answer;
 	signed int result;
@@ -540,13 +540,17 @@ signed int DNG10_handler(void)
  */
 void DNG10_chest00_open(struct struct_chest* chest)
 {
-	dsa_trace_enter(706, "seg085:DNG10_chest00_open");
+	dsa_trace_enter(707, "seg085:DNG10_chest00_open");
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(3), (int8_t*)&gs_dng10_corpse_flag); /* "VOR EUCH LIEGT DIE LEICHE EINES TOTEN ZWERGES. ES SIND KEINE VERLET..." */
+#else
 	loot_corpse(chest, get_tx(3), (int8_t*)&gs_dng10_corpse_flag); /* "VOR EUCH LIEGT DIE LEICHE EINES TOTEN ZWERGES. ES SIND KEINE VERLET..." */
+#endif
 }
 
 void DNG10_chest00_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(707, "seg085:DNG10_chest00_loot");
+	dsa_trace_enter(708, "seg085:DNG10_chest00_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng10_chest0_content;
@@ -558,7 +562,7 @@ void DNG10_chest00_loot(struct struct_chest* chest)
 
 void DNG10_chest01_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(708, "seg085:DNG10_chest01_loot");
+	dsa_trace_enter(709, "seg085:DNG10_chest01_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng10_chest1_content;
@@ -570,7 +574,7 @@ void DNG10_chest01_loot(struct struct_chest* chest)
 
 void DNG10_chest02_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(709, "seg085:DNG10_chest02_loot");
+	dsa_trace_enter(710, "seg085:DNG10_chest02_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng10_chest2_content;
@@ -582,7 +586,7 @@ void DNG10_chest02_loot(struct struct_chest* chest)
 
 void DNG10_chest03_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(710, "seg085:DNG10_chest03_loot");
+	dsa_trace_enter(711, "seg085:DNG10_chest03_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng10_chest3_content;
@@ -594,7 +598,7 @@ void DNG10_chest03_loot(struct struct_chest* chest)
 
 void DNG10_chest04_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(711, "seg085:DNG10_chest04_loot");
+	dsa_trace_enter(712, "seg085:DNG10_chest04_loot");
 	uint8_t* ptr_bak = chest->loot.content;
 
 	chest->loot.content = gs_dng10_chest4_content;

@@ -48,6 +48,9 @@
 
 #include "seg001.h"
 #include "seg002.h"
+#if FIX_PROBENLOG
+#include "seg003.h"
+#endif
 #include "seg004.h"
 #include "seg006.h"
 #include "seg007.h"
@@ -5600,6 +5603,36 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
 	write(fd, z, p - z);
 	close(fd);
 }
+
+/* Probenlog Art 9, Typ 23: Goettergunst geaendert. Nach der Aenderung aufrufen, mit dem Wert davor und dem Anlass.
+ * Werte: Typ, Gott (0..14), Anlass, alt (hoch, niedrig), neu (hoch, niedrig); 32 Bit als zwei 16-Bit-Zahlen. */
+void fix_plog_gunst(const signed int gott, const int32_t alt, const signed int anlass)
+{
+	dsa_trace_enter(113, "seg002:fix_plog_gunst");
+	signed int w[7];
+
+	w[0] = 23;
+	w[1] = gott;
+	w[2] = anlass;
+	w[3] = (signed int)(alt >> 16);
+	w[4] = (signed int)alt;
+	w[5] = (signed int)(gs_gods_estimation[gott] >> 16);
+	w[6] = (signed int)gs_gods_estimation[gott];
+	fix_probenlog(9, NULL, 7, w);
+}
+
+/* loot_corpse() (residentes SEG003, bleibt unveraendert) mit Probenlog-Zeile, wenn sich Borons Gunst aendert
+ * (Leiche untersuchen -20, Borons Segen +20) */
+void fix_loot_corpse(struct struct_chest *chest_ptr, const char *text, int8_t *flag)
+{
+	dsa_trace_enter(114, "seg002:fix_loot_corpse");
+	int32_t alt = gs_gods_estimation[GOD_ID_BORON];
+
+	loot_corpse(chest_ptr, text, flag);
+	if (gs_gods_estimation[GOD_ID_BORON] != alt) {
+		fix_plog_gunst(GOD_ID_BORON, alt, 1);
+	}
+}
 #endif
 
 /**
@@ -5612,7 +5645,7 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
  */
 signed int test_attrib(const struct struct_hero* hero, const signed int attrib_id, const signed int handicap)
 {
-	dsa_trace_enter(113, "seg002:test_attrib");
+	dsa_trace_enter(115, "seg002:test_attrib");
 #if FIX_PROBENLOG
 	/* Probenlog: dieselbe Probe (gleich viele Wuerfe, gleiches Ergebnis), dazu eine Zeile Art 1:
 	 * Eigenschaft, Eigenschaftswert, Zuschlag, W20, Ergebnis */
@@ -5671,7 +5704,7 @@ signed int test_attrib(const struct struct_hero* hero, const signed int attrib_i
 
 signed int test_attrib3(const struct struct_hero* hero, const signed int attrib_id_1, const signed int attrib_id_2, const signed int attrib_id_3, signed char handicap)
 {
-	dsa_trace_enter(114, "seg002:test_attrib3");
+	dsa_trace_enter(116, "seg002:test_attrib3");
 #ifndef M302de_FEATURE_MOD
 	/* Feature mod 6: The implementation of the talent test logic differs from the original DSA2/3 rules.
 	 * It is sometimes called the 'pool' variant, where '3W20 + handicap' is compared to the sum of the attributes.
@@ -5872,7 +5905,7 @@ signed int get_random_hero_unused(void)
 	number of heroes in the group */
 signed int get_random_hero(void)
 {
-	dsa_trace_enter(115, "seg002:get_random_hero");
+	dsa_trace_enter(117, "seg002:get_random_hero");
 #if FIX_0235
 	/* Fix 235: alle 7 Plaetze wuerfeln (auch den NSC); ohne lebenden Helden der Gruppe keine Endlosschleife */
 	signed int cur_hero;
@@ -5929,7 +5962,7 @@ signed int get_random_hero(void)
  */
 int32_t get_party_money(void)
 {
-	dsa_trace_enter(116, "seg002:get_party_money");
+	dsa_trace_enter(118, "seg002:get_party_money");
 	signed int i;
 	int32_t sum = 0;
 	struct struct_hero *hero = get_hero(0);
@@ -5955,7 +5988,7 @@ int32_t get_party_money(void)
  */
 void set_party_money(int32_t money)
 {
-	dsa_trace_enter(117, "seg002:set_party_money");
+	dsa_trace_enter(119, "seg002:set_party_money");
 	signed int heroes = 0;
 	signed int i;
 	int32_t hero_money;
@@ -6023,7 +6056,7 @@ void set_party_money(int32_t money)
  */
 void add_party_money(const int32_t money)
 {
-	dsa_trace_enter(118, "seg002:add_party_money");
+	dsa_trace_enter(120, "seg002:add_party_money");
 	set_party_money(get_party_money() + money);
 }
 
@@ -6035,7 +6068,7 @@ void add_party_money(const int32_t money)
  */
 void add_hero_ap(struct struct_hero *hero, const int32_t ap)
 {
-	dsa_trace_enter(119, "seg002:add_hero_ap");
+	dsa_trace_enter(121, "seg002:add_hero_ap");
 	hero->ap += ap;
 }
 
@@ -6046,7 +6079,7 @@ void add_hero_ap(struct struct_hero *hero, const int32_t ap)
  */
 void add_group_ap(int32_t ap)
 {
-	dsa_trace_enter(120, "seg002:add_group_ap");
+	dsa_trace_enter(122, "seg002:add_group_ap");
 	signed int i;
 	struct struct_hero *hero;
 
@@ -6074,7 +6107,7 @@ void add_group_ap(int32_t ap)
  */
 void add_hero_ap_all(const signed int ap)
 {
-	dsa_trace_enter(121, "seg002:add_hero_ap_all");
+	dsa_trace_enter(123, "seg002:add_hero_ap_all");
 	struct struct_hero *hero;
 	signed int i;
 
@@ -6102,7 +6135,7 @@ void add_hero_ap_all(const signed int ap)
  */
 void sub_hero_ap_all(const signed int ap)
 {
-	dsa_trace_enter(122, "seg002:sub_hero_ap_all");
+	dsa_trace_enter(124, "seg002:sub_hero_ap_all");
 	signed int i;
 	struct struct_hero *hero;
 
@@ -6137,7 +6170,7 @@ void sub_hero_ap_all(const signed int ap)
  */
 signed int get_hero_pos(const struct struct_hero *hero)
 {
-	dsa_trace_enter(123, "seg002:get_hero_pos");
+	dsa_trace_enter(125, "seg002:get_hero_pos");
 	signed int i = 0;
 	struct struct_hero *p;
 
@@ -6160,7 +6193,7 @@ signed int get_hero_pos(const struct struct_hero *hero)
  */
 signed int inv_slot_of_item(const struct struct_hero *hero, const signed int item_id)
 {
-	dsa_trace_enter(124, "seg002:inv_slot_of_item");
+	dsa_trace_enter(126, "seg002:inv_slot_of_item");
 	signed int i;
 
 	for (i = 0; i < NR_HERO_INVENTORY_SLOTS; i++) {
@@ -6180,7 +6213,7 @@ signed int inv_slot_of_item(const struct struct_hero *hero, const signed int ite
  */
 signed int get_first_hero_with_item(const signed int item_id)
 {
-	dsa_trace_enter(125, "seg002:get_first_hero_with_item");
+	dsa_trace_enter(127, "seg002:get_first_hero_with_item");
 	signed int j;
 	signed int i;
 	struct struct_hero *hero_i = get_hero(0);
@@ -6210,7 +6243,7 @@ signed int get_first_hero_with_item(const signed int item_id)
  */
 signed int get_first_hero_with_item_in_group(const signed int item_id, const signed int group_id)
 {
-	dsa_trace_enter(126, "seg002:get_first_hero_with_item_in_group");
+	dsa_trace_enter(128, "seg002:get_first_hero_with_item_in_group");
 	signed int j;
 	signed int i;
 	struct struct_hero *hero_i = get_hero(0);
@@ -6239,7 +6272,7 @@ signed int get_first_hero_with_item_in_group(const signed int item_id, const sig
  */
 void sub_group_le(const signed int le)
 {
-	dsa_trace_enter(127, "seg002:sub_group_le");
+	dsa_trace_enter(129, "seg002:sub_group_le");
 	signed int i;
 
 	for (i = 0; i <= 6; i++) {
@@ -6260,7 +6293,7 @@ void sub_group_le(const signed int le)
  */
 struct struct_hero* get_first_hero_available_in_group(void)
 {
-	dsa_trace_enter(128, "seg002:get_first_hero_available_in_group");
+	dsa_trace_enter(130, "seg002:get_first_hero_available_in_group");
 	signed int i;
 	struct struct_hero *hero_i = get_hero(0);
 
@@ -6284,7 +6317,7 @@ struct struct_hero* get_first_hero_available_in_group(void)
  */
 struct struct_hero* get_second_hero_available_in_group(void)
 {
-	dsa_trace_enter(129, "seg002:get_second_hero_available_in_group");
+	dsa_trace_enter(131, "seg002:get_second_hero_available_in_group");
 	signed int i;
 	signed int tmp;
 	struct struct_hero *hero_i = get_hero(0);
@@ -6312,7 +6345,7 @@ struct struct_hero* get_second_hero_available_in_group(void)
  */
 signed int count_heroes_available(void)
 {
-	dsa_trace_enter(130, "seg002:count_heroes_available");
+	dsa_trace_enter(132, "seg002:count_heroes_available");
 	signed int i;
 	signed int retval = 0;
 	struct struct_hero *hero = get_hero(0);
@@ -6334,7 +6367,7 @@ signed int count_heroes_available(void)
 /* this function allows a cleaner fix for Original-Bug 15 */
 signed int count_heroes_available_ignore_npc(void)
 {
-	dsa_trace_enter(131, "seg002:count_heroes_available_ignore_npc");
+	dsa_trace_enter(133, "seg002:count_heroes_available_ignore_npc");
 	signed int i;
 	signed int retval = 0;
 	struct struct_hero *hero = get_hero(0);
@@ -6358,7 +6391,7 @@ signed int count_heroes_available_ignore_npc(void)
  */
 signed int count_heroes_available_in_group(void)
 {
-	dsa_trace_enter(132, "seg002:count_heroes_available_in_group");
+	dsa_trace_enter(134, "seg002:count_heroes_available_in_group");
 	signed int heroes = 0;
 	signed int i;
 	struct struct_hero *hero = get_hero(0);
@@ -6378,7 +6411,7 @@ signed int count_heroes_available_in_group(void)
 /* this function allows cleaner fixes for Original-Bug 12, 13, 14 and 15 */
 signed int count_heroes_available_in_group_ignore_npc(void)
 {
-	dsa_trace_enter(133, "seg002:count_heroes_available_in_group_ignore_npc");
+	dsa_trace_enter(135, "seg002:count_heroes_available_in_group_ignore_npc");
 	signed int heroes = 0;
 	signed int i;
 	struct struct_hero *hero = get_hero(0);
@@ -8247,7 +8280,7 @@ static void schick_format_crash_state(char *buf, int buf_size)
 
 int main(int argc, char** argv)
 {
-	dsa_trace_enter(134, "seg002:main");
+	dsa_trace_enter(136, "seg002:main");
 	signed int argv1_len;
 	signed int answer;
 	int32_t diskspace;
@@ -8514,7 +8547,7 @@ uint8_t* schick_alloc(uint32_t size)
  * 1 = richtig beantwortet */
 static signed int copy_protection(void)
 {
-	dsa_trace_enter(135, "seg002:copy_protection");
+	dsa_trace_enter(137, "seg002:copy_protection");
 #if !defined(__BORLANDC__)
 	if (g_skip_copy_protection) {
 		return 1;

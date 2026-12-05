@@ -42,6 +42,13 @@ GEGNER = ["", "Oger", "Ork", "Goblin", "Heshthot", "Säbelzahntiger", "Skelett",
 MONAT = ["", "Praios", "Rondra", "Efferd", "Travia", "Boron", "Hesinde", "Firun", "Tsa", "Phex", "Peraine",
          "Ingerimm", "Rahja", "Namenlose Tage"]
 KRANKHEIT = ["keine", "Wundfieber", "Dumpfschädel", "Blaue Keuche", "Paralyse", "Schlachtenfieber", "Frostschäden", "Tollwut"]
+GOTT = ["ungenutzter Eintrag 0", "Praios", "Rondra", "Efferd", "Travia", "Boron", "Hesinde", "Firun", "Tsa", "Phex",
+        "Peraine", "Ingerimm", "Rahja", "Swafnir", "Ifirn"]
+GUNST_ANLASS = ["", "Leiche untersucht (−20) oder Borons Segen (+20)", "Spende im Tempel", "Wunder erbeten (−10 je Bitte)",
+                "Hetmann Tronde (Kartenteile)", "Nacht bei der Liebesdienerin", "Totenschiff: Amulett genommen",
+                "Goblinhöhle: Goblin bekämpft (−15) oder verschont (+15)", "Kultstätte des Namenlosen: Statue zerschlagen",
+                "Kultstätte des Namenlosen: finsterer Altar", "Alte Zwingfeste: Opferschrein des Phex geplündert",
+                "tote Abenteurerin begraben", "Orkstatue zerschlagen", "Orkstatue stehen gelassen"]
 BEGEGNUNG = ["Kampf WILD1 (2 bis 7 Goblins)", "Kampf WILD2 (1 bis 3 Oger)", "Karenjagd",
              "Kampf WILD3 (1 bis 2 Säbelzahntiger)", "Kvillotter", "Kampf WILD4 (2 bis 7 Grimwölfe)",
              "Kampf WILD4 (4 bis 6 Grimwölfe)", "Kampf WILD5 (2 bis 3 Steppenhunde)", "Nashornjagd",
@@ -163,7 +170,47 @@ def ereignis(name, w):
         return erdrutsch(name, w)
     if typ == 21 and len(w) >= 12:
         return krake(name, w)
+    if typ == 22 and len(w) >= 6:
+        return krankheit(name, w)
+    if typ == 23 and len(w) >= 7:
+        return gunst(w)
     return f'Ereignis (Typ {typ})'
+
+
+def krankheit(name, w):
+    """Art 9, Typ 22: Krankheitsverlauf am Tag (seg119)"""
+    kr, ev, a, b, c = nm(KRANKHEIT, w[1]), w[2], w[3], w[4], w[5]
+    wer = f'{name}: ' if name else ''
+    if ev == 1:
+        return f'{wer}{kr}, Tag {b}: Schaden → {a} LE' + (' (die Krankheit war heute schon beendet)' if c else '')
+    if ev == 2:
+        return f'{wer}{kr}: Verschlimmerung zu Blauer Keuche W100 = {a}, bei höchstens {b} → {"JA, jetzt Blaue Keuche" if c else "nein"}'
+    if ev == 3:
+        return f'{wer}{kr}, Tag {a}: Krankheitsdauer {b} Tage → {"Genesung beginnt" if c else "noch krank"}'
+    if ev == 4:
+        return f'{wer}{kr}: Wurf auf das Ende W100 = {a}, bei höchstens {b} → {"die Krankheit endet" if c else "noch krank"}'
+    if ev == 5:
+        return f'{wer}{kr}: Todeswurf W100 = {a}, bei höchstens {b} → {"STIRBT" if c else "überlebt"}'
+    if ev == 6:
+        return f'{wer}{kr}: Wurf auf dauerhaften Schaden W100 = {a}, bei höchstens {b} → {"GE −1 dauerhaft" if c else "nein"}'
+    if ev == 7:
+        return f'{wer}{kr}: Genesung → ganz überstanden'
+    if ev == 8:
+        return f'{wer}{kr} endet: KK −{c} und LE-Maximum −{a} dauerhaft → LE −{b}'
+    if ev == 9:
+        return f'{wer}{kr}: Verlust → GE −{a}, KK −{b}'
+    return f'{wer}{kr}: Ereignis {ev}'
+
+
+def zahl32(hi, lo):
+    v = ((hi & 0xFFFF) << 16) | (lo & 0xFFFF)
+    return v - (1 << 32) if v >= (1 << 31) else v
+
+
+def gunst(w):
+    """Art 9, Typ 23: Göttergunst geändert (Gott, Anlass, alt, neu)"""
+    alt, neu = zahl32(w[3], w[4]), zahl32(w[5], w[6])
+    return f'Göttergunst {nm(GOTT, w[1])} ({nm(GUNST_ANLASS, w[2])}): {alt} {neu - alt:+d} → {neu}'
 
 
 def zauberschaden(name, w):
@@ -373,6 +420,8 @@ class Leser:
             if art == 6:
                 if rtg == 0: wer = f'{name} attackiert {"einen Helden" if mon < 0 else gegner(mon)}'
                 elif rtg == 1: wer = f'{gegner(mon)} attackiert {name}'
+                elif rtg == 3: wer = f'{name} schlägt nach dem Patzer des Angreifers zurück (Gegenschlag)'
+                elif rtg == 4: wer = f'{gegner(mon)} schlägt nach dem Patzer von {name} zurück (Gegenschlag)'
                 else: wer = f'{gegner(mon)} attackiert einen anderen Gegner'
             else:
                 if rtg == 0: wer = f'{name} pariert' if mon < 0 else f'{gegner(mon)} pariert gegen {name}'

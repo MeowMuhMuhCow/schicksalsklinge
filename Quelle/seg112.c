@@ -261,7 +261,16 @@ void tevent_071(void)
 
 						/* REWARD: get gods estimation + 500 for each god */
 						for (i = 1; i <= 14; i++) {
+#if FIX_PROBENLOG
+							{
+								int32_t plog_alt = gs_gods_estimation[i];
+
+								gs_gods_estimation[i] += 500L;
+								fix_plog_gunst(i, plog_alt, 12); /* Probenlog Typ 23: Goettergunst */
+							}
+#else
 							gs_gods_estimation[i] += 500L;
+#endif
 						}
 
 						/* mark the statuette as destroyed => has effects in fights */
@@ -274,7 +283,16 @@ void tevent_071(void)
 
 						/* PUNISHMENT: set gods estimation to 0 for each god */
 						for (i = 1; i <= 14; i++) {
+#if FIX_PROBENLOG
+							{
+								int32_t plog_alt = gs_gods_estimation[i];
+
+								gs_gods_estimation[i] = 0L;
+								fix_plog_gunst(i, plog_alt, 13); /* Probenlog Typ 23: Goettergunst */
+							}
+#else
 							gs_gods_estimation[i] = 0L;
+#endif
 						}
 					}
 

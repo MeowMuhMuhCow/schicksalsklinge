@@ -96,7 +96,7 @@ signed int g_temple_god; // ds:0xe3f8, id of current temple's god
  */
 void do_temple(void)
 {
-	dsa_trace_enter(483, "seg061:do_temple");
+	dsa_trace_enter(485, "seg061:do_temple");
 	signed int god_id;
 	signed int answer;
 	signed int input;
@@ -283,10 +283,28 @@ void do_temple(void)
 
 						if (10 * donation >= money) {
 							/* donate all money */
+#if FIX_PROBENLOG
+							{
+								int32_t plog_alt = gs_gods_estimation[g_temple_god];
+
+								gs_gods_estimation[g_temple_god] += money / 10L;
+								fix_plog_gunst(g_temple_god, plog_alt, 2); /* Probenlog Typ 23: Goettergunst */
+							}
+#else
 							gs_gods_estimation[g_temple_god] += money / 10L;
+#endif
 							money = 0;
 						} else {
+#if FIX_PROBENLOG
+							{
+								int32_t plog_alt = gs_gods_estimation[g_temple_god];
+
+								gs_gods_estimation[g_temple_god] += donation;
+								fix_plog_gunst(g_temple_god, plog_alt, 2); /* Probenlog Typ 23: Goettergunst */
+							}
+#else
 							gs_gods_estimation[g_temple_god] += donation;
+#endif
 							money -= 10 * donation;
 						}
 
@@ -311,7 +329,7 @@ void do_temple(void)
  */
 void char_add(const signed int temple_id)
 {
-	dsa_trace_enter(484, "seg061:char_add");
+	dsa_trace_enter(486, "seg061:char_add");
 	signed int position;
 	signed int entries;
 	signed int i;
@@ -380,7 +398,7 @@ void char_add(const signed int temple_id)
 /* Fix 453: beim Entlassen eines Helden laufende Eigenschafts-Zeitgeber sofort zuruecknehmen */
 static void fix_undo_hero_mod_timers(struct struct_hero *hero)
 {
-	dsa_trace_enter(485, "seg061:fix_undo_hero_mod_timers");
+	dsa_trace_enter(487, "seg061:fix_undo_hero_mod_timers");
 	signed int j;
 	HugePt mp;
 	struct struct_modification_timer *sp;
@@ -405,7 +423,7 @@ static void fix_undo_hero_mod_timers(struct struct_hero *hero)
 
 void char_letgo(const signed int temple_id)
 {
-	dsa_trace_enter(486, "seg061:char_letgo");
+	dsa_trace_enter(488, "seg061:char_letgo");
 	if (!gs_total_hero_counter || !gs_group_member_counts[gs_active_group_id]) {
 
 		GUI_output(get_ttx(232)); /* "ES BEFINDET SICH LEIDER KEIN HELD IN DIESER GRUPPE!" */
@@ -466,7 +484,7 @@ void char_letgo(const signed int temple_id)
  */
 signed int char_erase(void)
 {
-	dsa_trace_enter(487, "seg061:char_erase");
+	dsa_trace_enter(489, "seg061:char_erase");
 	signed int position;
 	signed int entries;
 	signed int unlink_ret;
@@ -532,7 +550,7 @@ signed int char_erase(void)
  */
 void miracle_heal_hero(signed int le_in, const char *str)
 {
-	dsa_trace_enter(488, "seg061:miracle_heal_hero");
+	dsa_trace_enter(490, "seg061:miracle_heal_hero");
 	signed int i;
 	signed int le = 0;
 	signed int hero_pos = -1;
@@ -580,7 +598,7 @@ void miracle_heal_hero(signed int le_in, const char *str)
  */
 void miracle_resurrect(const char *str)
 {
-	dsa_trace_enter(489, "seg061:miracle_resurrect");
+	dsa_trace_enter(491, "seg061:miracle_resurrect");
 	signed int i;
 
 	for (i = 0; i <= 6; i++) {
@@ -615,7 +633,7 @@ void miracle_resurrect(const char *str)
  */
 void miracle_modify(const unsigned int offset, const int32_t timer_value, const signed int mod)
 {
-	dsa_trace_enter(490, "seg061:miracle_modify");
+	dsa_trace_enter(492, "seg061:miracle_modify");
 	signed int i;
 	signed int mod_slot;
 	HugePt ptr;
@@ -643,7 +661,7 @@ void miracle_modify(const unsigned int offset, const int32_t timer_value, const 
  */
 void miracle_weapon(const char *str, const signed int mode)
 {
-	dsa_trace_enter(491, "seg061:miracle_weapon");
+	dsa_trace_enter(493, "seg061:miracle_weapon");
 	signed int i;
 	signed int j;
 	signed int done;

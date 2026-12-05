@@ -37,7 +37,7 @@
  */
 void PHX_fuhrhaus(void)
 {
-	dsa_trace_enter(568, "seg070:PHX_fuhrhaus");
+	dsa_trace_enter(569, "seg070:PHX_fuhrhaus");
 	signed int answer;
 
 	load_in_head(42);
@@ -81,7 +81,7 @@ void PHX_fuhrhaus(void)
  */
 void PHX_stadthaus(void)
 {
-	dsa_trace_enter(569, "seg070:PHX_stadthaus");
+	dsa_trace_enter(570, "seg070:PHX_stadthaus");
 	signed int answer;
 	int32_t money;
 
@@ -142,7 +142,7 @@ void PHX_stadthaus(void)
  */
 void PHX_spielhaus(void)
 {
-	dsa_trace_enter(570, "seg070:PHX_spielhaus");
+	dsa_trace_enter(571, "seg070:PHX_spielhaus");
 	signed int answer;
 	signed int num_passed;
 	signed int pos; /* multi use: hero position, then the amount won or lost in D */
@@ -243,7 +243,7 @@ void PHX_spielhaus(void)
  */
 void PHX_villa_gremob(void)
 {
-	dsa_trace_enter(571, "seg070:PHX_villa_gremob");
+	dsa_trace_enter(572, "seg070:PHX_villa_gremob");
 	GUI_output(!gs_gremob_invited ? get_tx2(40) : get_tx2(39)); /* "DIE PROTZIGE VILLA DES EKTOR GREMOB WIRD V..." / "VOR DER PRACHTVOLLEN VILLA STEHEN VIER BEW..." */
 
 	if (gs_gremob_invited) {
@@ -256,7 +256,7 @@ void PHX_villa_gremob(void)
  */
 void PHX_bordell(void)
 {
-	dsa_trace_enter(572, "seg070:PHX_bordell");
+	dsa_trace_enter(573, "seg070:PHX_bordell");
 	signed int answer;
 
 	load_ani(24);
@@ -284,7 +284,16 @@ void PHX_bordell(void)
 	} else if (answer == 2) {
 
 		/* increase RAHJA's estimation */
+#if FIX_PROBENLOG
+		{
+			int32_t plog_alt = gs_gods_estimation[GOD_ID_RAHJA];
+
+			gs_gods_estimation[GOD_ID_RAHJA] += 30L;
+			fix_plog_gunst(GOD_ID_RAHJA, plog_alt, 5); /* Probenlog Typ 23: Goettergunst */
+		}
+#else
 		gs_gods_estimation[GOD_ID_RAHJA] += 30L;
+#endif
 
 		timewarp_until_time_of_day(HOURS(7));
 
@@ -303,7 +312,7 @@ void PHX_bordell(void)
  */
 void PHX_apotheke(void)
 {
-	dsa_trace_enter(573, "seg070:PHX_apotheke");
+	dsa_trace_enter(574, "seg070:PHX_apotheke");
 	signed int answer;
 	signed int options;
 	int32_t money;
@@ -439,7 +448,7 @@ void PHX_apotheke(void)
  */
 void PHX_healer(void)
 {
-	dsa_trace_enter(574, "seg070:PHX_healer");
+	dsa_trace_enter(575, "seg070:PHX_healer");
 	signed int answer;
 	int32_t money;
 

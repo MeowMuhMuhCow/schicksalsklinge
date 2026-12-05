@@ -456,6 +456,8 @@
  * FIX_0453   wichtig  mittel    -       ja         Held im Tempel entlassen (oder NSC geht): laufende Eigenschafts-Zeitgeber bleiben haengen
  * FIX_0454   wichtig  mittel    -       ja         Illusionswand im Dungeon: 3D-Sicht bleibt nach Inventar oder Spielstand-Laden schwarz
  * FIX_0455   wichtig  mittel    -       ja         Boeser Blick: verhexter Held greift im Kampf nie an (check_hero sperrt renegade)
+ * FIX_0456   alles    mittel    -       ja         Blaue Keuche: Dauerschaden am Genesungstag kann toeten, danach "KRANKHEIT UEBERWUNDEN"
+ * FIX_0457   alles    egal      -       ja         Stufenanstieg: nicht magiebegabter Held mit aufgesparten Zaubersteigerungen (Typwechsel bei der Erschaffung)
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1737,9 +1739,16 @@
 #ifndef FIX_0455
 #define FIX_0455 FIX_STUFE_W
 #endif
+#ifndef FIX_0456
+#define FIX_0456 FIX_STUFE_A
+#endif
+#ifndef FIX_0457
+#define FIX_0457 FIX_STUFE_A
+#endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
  * FIX_TESTCHANCEN 1: Strassenhaendler je Schritt in den vier grossen Staedten etwa 1:9 statt 1:900 (Nr. 65, 332),
+ * ebenso Taschendieb (Stadtereignis 1) etwa 1:9 je Schritt (Nr. 64, ab 1.5q),
  * Olvir/Treborn-Begegnung jeden Reisetag (statt 2 %), davon Treborn Kolberg 75 % (Nr. 341, 338),
  * Zwingfeste (0,1,2) DTHO05 mit Druide (Spruchbuch 1: Boeser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36),
  * Sumpf Phexcaer <-> Skelellen: Olimone (114) sofort auf Meile 1 (Nr. 171).

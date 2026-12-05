@@ -48,6 +48,9 @@
 
 #include "seg001.h"
 #include "seg002.h"
+#if FIX_PROBENLOG
+#include "seg003.h"
+#endif
 #include "seg004.h"
 #include "seg006.h"
 #include "seg007.h"
@@ -5226,6 +5229,34 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
 	lseek(fd, 0L, SEEK_END);
 	write(fd, z, p - z);
 	close(fd);
+}
+
+/* Probenlog Art 9, Typ 23: Goettergunst geaendert. Nach der Aenderung aufrufen, mit dem Wert davor und dem Anlass.
+ * Werte: Typ, Gott (0..14), Anlass, alt (hoch, niedrig), neu (hoch, niedrig); 32 Bit als zwei 16-Bit-Zahlen. */
+void fix_plog_gunst(const signed int gott, const int32_t alt, const signed int anlass)
+{
+	signed int w[7];
+
+	w[0] = 23;
+	w[1] = gott;
+	w[2] = anlass;
+	w[3] = (signed int)(alt >> 16);
+	w[4] = (signed int)alt;
+	w[5] = (signed int)(gs_gods_estimation[gott] >> 16);
+	w[6] = (signed int)gs_gods_estimation[gott];
+	fix_probenlog(9, NULL, 7, w);
+}
+
+/* loot_corpse() (residentes SEG003, bleibt unveraendert) mit Probenlog-Zeile, wenn sich Borons Gunst aendert
+ * (Leiche untersuchen -20, Borons Segen +20) */
+void fix_loot_corpse(struct struct_chest *chest_ptr, const char *text, int8_t *flag)
+{
+	int32_t alt = gs_gods_estimation[GOD_ID_BORON];
+
+	loot_corpse(chest_ptr, text, flag);
+	if (gs_gods_estimation[GOD_ID_BORON] != alt) {
+		fix_plog_gunst(GOD_ID_BORON, alt, 1);
+	}
 }
 #endif
 

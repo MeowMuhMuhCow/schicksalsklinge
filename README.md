@@ -1,8 +1,10 @@
 # Die Schicksalsklinge – Quelltext im Attic-Stil
 
-## 301 Fehler behoben – 34 Jahre nach Release
+## 303 Fehler behoben – 34 Jahre nach Release
 
 **Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
+
+**Neu in Version 1.5q: Testspielstände, Probenlog für Göttergunst und Krankheiten, Blaue Keuche, Stufenanstieg.** In den Testspielständen fehlte Held JOERG unter DOSBox (Name mit Ö) – repariert. Das Probenlog zeigt jetzt jede Änderung der Göttergunst mit Anlass (Nr. 70 prüfbar), den täglichen Krankheitsverlauf (Nr. 266) und den freien Gegenschlag nach einem Patzer (Nr. 31). Der Dauerschaden am Genesungstag der Blauen Keuche tötet nicht mehr (Nr. 456), nicht magiebegabte Helden werden beim Stufenanstieg nicht mehr nach Zaubersteigerungen gefragt (Nr. 457). Testfassung mit häufigem Taschendieb (Nr. 64), neuer Testspielstand `KRANK2`, berichtigte Prüfhinweise u. a. zu Nr. 187.
 
 **Neu in Version 1.5p: Erdrutsch, Illusionswand, Böser Blick im Kampf, Zeitgeber beim Entlassen, Tollwut, Testhilfen.** Beim Erdrutsch zwischen Ottarje und Orvil zählen tote und versteinerte Helden nicht mehr als Seil-/Strickleiterträger, und das Probenlog nennt den Trägerplatz (Nr. 158). Laufende Eigenschafts-/Talent-Zeitgeber werden beim Entlassen im Tempel oder beim Weggang eines NSCs sofort zurückgenommen, damit kein Abzug dauerhaft hängenbleibt (Nr. 453). Auf Illusionswänden bleibt die 3D-Ansicht nach Inventar, Speichern oder Laden nicht mehr trotz Lichtquelle schwarz (Nr. 454, auch in der Liste von NRS 2016). Ein mit „Böser Blick“ verhexter Held kommt im Kampf wieder zum Zug (Nr. 455), und bei Tollwut erscheint bei einem Helden ohne ausreichenden Sanftmut-Wert die Spielmeldung statt sofortigem Tobsuchtsanfall (Nr. 212). Dazu neue Testhilfen in `BLADEM_TEST_CHANCEN_STARTEN.bat` (Druide/Priester in Zwingfeste `DTHO05`, Olimone bei Meile 1) und berichtigte Prüfhinweise (Dank an Andrean und Lippens die Ente).
 
@@ -66,7 +68,7 @@ Documentation is in German.*
 
 Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von GOG, sonst nichts: kein Python, kein Compiler. (Linux: siehe unten.)
 
-1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5p.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
+1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5q.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
 2. **`PATCHEN.bat`** doppelklicken. Es findet den GOG-Spielordner (oder fragt danach), prüft per Prüfsumme, ob die
    eigene EXE genau die passende ist, und erzeugt daraus `Build\BLADEM_FIX_WICHTIG.EXE` und `Build\BLADEM_FIX_ALLES.EXE`.
    **Die Original-EXE wird nicht verändert**, das Spiel bleibt wie es ist.

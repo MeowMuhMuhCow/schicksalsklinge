@@ -539,7 +539,11 @@ signed int DNG10_handler(void)
  */
 void DNG10_chest00_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(3), (int8_t*)&gs_dng10_corpse_flag); /* "VOR EUCH LIEGT DIE LEICHE EINES TOTEN ZWERGES. ES SIND KEINE VERLET..." */
+#else
 	loot_corpse(chest, get_tx(3), (int8_t*)&gs_dng10_corpse_flag); /* "VOR EUCH LIEGT DIE LEICHE EINES TOTEN ZWERGES. ES SIND KEINE VERLET..." */
+#endif
 }
 
 void DNG10_chest00_loot(struct struct_chest* chest)

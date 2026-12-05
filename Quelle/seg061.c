@@ -278,10 +278,28 @@ void do_temple(void)
 
 						if (10 * donation >= money) {
 							/* donate all money */
+#if FIX_PROBENLOG
+							{
+								int32_t plog_alt = gs_gods_estimation[g_temple_god];
+
+								gs_gods_estimation[g_temple_god] += money / 10L;
+								fix_plog_gunst(g_temple_god, plog_alt, 2); /* Probenlog Typ 23: Goettergunst */
+							}
+#else
 							gs_gods_estimation[g_temple_god] += money / 10L;
+#endif
 							money = 0;
 						} else {
+#if FIX_PROBENLOG
+							{
+								int32_t plog_alt = gs_gods_estimation[g_temple_god];
+
+								gs_gods_estimation[g_temple_god] += donation;
+								fix_plog_gunst(g_temple_god, plog_alt, 2); /* Probenlog Typ 23: Goettergunst */
+							}
+#else
 							gs_gods_estimation[g_temple_god] += donation;
+#endif
 							money -= 10 * donation;
 						}
 

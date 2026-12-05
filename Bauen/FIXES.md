@@ -17,7 +17,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
 | wichtig (kritisch + mittel) | 148 | 6 | 29 | - |
-| alles (zusaetzlich egal) | 138 | 9 | 78 | - |
+| alles (zusaetzlich egal) | 140 | 9 | 78 | - |
 | - (laut Raster kein Fehler) | - | - | - | 36 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
@@ -291,7 +291,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 263 | Textdatei wird bei totem Patienten nicht zurückgeladen | egal | nein | alles | ja | Textdatei auch bei nicht heilbarem Patienten zurueckladen | SEG104.C |
 | 264 | Verschwundener NSC: Datei und Timer um eins verschoben | mittel | nein | wichtig | ja | Datei und Timer des NSC selbst (npc_id 1..6, wie add_npc()/remove_npc()) | SEG113.C |
 | 265 | Verschlimmerung zu Blauer Keuche mit 4 statt 5 % | egal | nein | alles | ja | 5 % wie vorgesehen | SEG119.C |
-| 266 | Nach dem Wechsel zu Blauer Keuche noch Dumpfschädel-Schaden am selben Tag | egal | nein | alles | ja | nach der Verschlimmerung keinen Dumpfschaedel-Schaden mehr | SEG119.C |
+| 266 | Nach dem Wechsel zu Blauer Keuche noch Dumpfschädel-Schaden am selben Tag | egal | nein | alles | ja | nach der Verschlimmerung keinen Dumpfschaedel-Schaden mehr (der Schaden der Blauen Keuche 1W6+2 bleibt; seit 1.5q im Probenlog Typ 22 sichtbar) | SEG119.C |
 | 267 | „Original-Bug? forgot? time_counter = 0“ | egal | nein | - | kein Fehler | laut Raster kein Fehler |  |
 | 268 | Blaue Keuche: „DAS LEBEN WIRD WOHL NIE WIEDER SEIN“ immer | egal | nein | alles | nein | braucht einen eigenen Merker im Heldendatensatz (Spielstand) und der Bright-Eyes-Fix einen neuen Text |  |
 | 269 | Paralyse und Frostschäden: Erholung mit umgekehrter Bedingung | mittel | nein | wichtig | ja | FIX_0269 = 1 dreht die Bedingung um (Verlust vorhanden -> zurueckgeben) | SEG119.C |
@@ -470,3 +470,5 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 453 | Laufende Eigenschafts-/Talent-Zeitgeber bleiben beim Entlassen eines Helden fuer immer haengen | mittel | nein | wichtig | ja | beim Entlassen im Tempel (char_letgo) und beim Weggang eines NSCs (remove_npc) alle laufenden gs_hero_mod_timers dieses Helden sofort zuruecknehmen und den Zeitgeber freigeben, bevor die CHR-Datei geschrieben wird; sonst laeuft der Zeitgeber ins Leere und der Abzug (z. B. MU -2) bleibt dauerhaft stehen (gemeldet von Andrean im Crystals-Forum (30.11.2026)) | SEG061.C SEG095.C |
 | 454 | Illusionswand: nach Inventar, Speichern oder Laden bleibt das Sichtfeld schwarz | mittel | nein | wichtig | ja | DNG_lights() klammerte Feldtyp 11 (DNG_TILE_SEMIPERMEABLE_WALL) aus, sodass g_dng_light_direction nach Inventar oder Laden dunkel blieb; Feldtyp 11 mitberechnen und als unbeleuchtet behandeln (Bit 0 ist bei Feldtyp 11 ein Richtungsbit, kein Raumlicht-Bit; Beleg: Osterpatch NRS 2016, gemeldet von Andrean im Crystals-Forum (29.11.2026)) | SEG075.C |
 | 455 | Mit „Boeser Blick“ verhexter Held kommt im Kampf nie zum Zug | mittel | nein | wichtig | ja | FIG_do_round() pruefte den Heldenzug mit check_hero(), das renegade == 1 abweist, obwohl direkt darunter Attics Computerkampf-Zweig fuer renegade-Helden (AFIG_hero_turn) steht; verhexte handlungsfaehige Helden zum Zug zulassen (gemeldet von Andrean im Crystals-Forum (29.11.2026)) | SEG032.C |
+| 456 | Blaue Keuche: Dauerschaden am Genesungstag kann toeten, danach "KRANKHEIT UEBERWUNDEN" | mittel | nein | alles | ja | im 25-%-Endzweig der Blauen Keuche (disease_effect) nur das LE-Maximum senken und die LE hoechstens auf das neue Maximum kappen statt dieselben Punkte zusaetzlich mit sub_hero_le() abzuziehen (konnte direkt vor der Genesungsmeldung toeten; gemeldet von Andrean im Crystals-Forum (03.12.2026)) | SEG119.C |
+| 457 | Stufenanstieg: nicht magiebegabter Held mit aufgesparten Zaubersteigerungen | egal | nein | alles | ja | der Generator setzt spell_incs beim Wechsel von einem magiebegabten auf einen anderen Typ nicht zurueck; level_up() setzt bei typus < HEXE saved_spell_increases = 0, sonst fragte jeder Stufenanstieg (Fortgeschrittene) "NUR MAGIEKUNDIGEN VORBEHALTEN" und "aufsparen?" (gemeldet von Andrean im Crystals-Forum (03.12.2026)) | SEG050.C |

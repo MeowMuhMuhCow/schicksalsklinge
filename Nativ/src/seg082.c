@@ -47,7 +47,7 @@ struct struct_chest g_dng07_specialchests[2] = {
  */
 signed int DNG07_handler(void)
 {
-	dsa_trace_enter(681, "seg082:DNG07_handler");
+	dsa_trace_enter(682, "seg082:DNG07_handler");
 	signed int target_pos;
 	signed int i;
 	signed int tw_bak;
@@ -338,7 +338,7 @@ signed int DNG07_handler(void)
  */
 void DNG09_statues(const signed int prob, const signed int bonus)
 {
-	dsa_trace_enter(682, "seg082:DNG09_statues");
+	dsa_trace_enter(683, "seg082:DNG09_statues");
 	signed int i;
 	signed int randval;
 	struct struct_hero *hero;
@@ -400,7 +400,16 @@ void DNG09_statues(const signed int prob, const signed int bonus)
 #else
 			for (i = 0; i < 14; i++) {
 #endif
+#if FIX_PROBENLOG
+				{
+					int32_t plog_alt = gs_gods_estimation[i];
+
+					gs_gods_estimation[i] += bonus;
+					fix_plog_gunst(i, plog_alt, 8); /* Probenlog Typ 23: Goettergunst */
+				}
+#else
 				gs_gods_estimation[i] += bonus;
+#endif
 			}
 
 			hero = get_hero(0);

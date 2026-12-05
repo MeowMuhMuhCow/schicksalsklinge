@@ -233,7 +233,11 @@ void DNG13_unblock_passage(char* text, uint8_t* flag)
  */
 void DNG13_chest00_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(9), &gs_dng13_corpse0_flag); /* "HIER LIEGT DIE BIS AUF DIE KNOCHEN ABGENAGTE LEICHE EINES ABENTEURE..." */
+#else
 	loot_corpse(chest, get_tx(9), &gs_dng13_corpse0_flag); /* "HIER LIEGT DIE BIS AUF DIE KNOCHEN ABGENAGTE LEICHE EINES ABENTEURE..." */
+#endif
 }
 
 void DNG13_chest00_loot(struct struct_chest* chest)
@@ -252,7 +256,11 @@ void DNG13_chest00_loot(struct struct_chest* chest)
  */
 void DNG13_chest01_open(struct struct_chest* chest)
 {
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(14), &gs_dng13_corpse1_flag); /* "HIER LIEGT DIE MUMIFIZIERTE LEICHE EINES ABENTEURERS, DER ANSCHEINE..." */
+#else
 	loot_corpse(chest, get_tx(14), &gs_dng13_corpse1_flag); /* "HIER LIEGT DIE MUMIFIZIERTE LEICHE EINES ABENTEURERS, DER ANSCHEINE..." */
+#endif
 }
 
 void DNG13_chest01_loot(struct struct_chest* chest)

@@ -41,7 +41,7 @@ static struct int8_t_15 g_temple_miracle_dice = { 0, 9, 9, 10, 17, 6, 10, 10, 18
  */
 void ask_miracle(void)
 {
-	dsa_trace_enter(492, "seg062:ask_miracle");
+	dsa_trace_enter(494, "seg062:ask_miracle");
 	signed int miracle_dice_roll;
 	signed int j;
 	struct struct_hero *hero;
@@ -74,7 +74,16 @@ void ask_miracle(void)
 			bonus += 2;
 		}
 
+#if FIX_PROBENLOG
+		{
+			int32_t plog_alt = gs_gods_estimation[g_temple_god];
+
+			gs_gods_estimation[g_temple_god] -= 10L;
+			fix_plog_gunst(g_temple_god, plog_alt, 3); /* Probenlog Typ 23: Goettergunst */
+		}
+#else
 		gs_gods_estimation[g_temple_god] -= 10L;
+#endif
 
 		if (random_schick(100) <= god_dice.a[g_temple_god] + bonus) {
 

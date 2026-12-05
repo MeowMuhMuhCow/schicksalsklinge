@@ -1932,16 +1932,22 @@ signed int town_step(void)
 		{
 
 #if FIX_TESTCHANCEN
-			/* TESTFASSUNG: Strassenhaendler (Stadtereignis 6) etwa 1:9 je Schritt, danach wie im Spiel */
-			if ((random_schick(9) == 1) && (gs_day_timer > HOURS(8)) && (gs_day_timer < HOURS(20)))
+			/* TESTFASSUNG: je Schritt etwa 1:9 Strassenhaendler (Stadtereignis 6, Nr. 65/332) und 1:9 Taschendieb
+			 * (Stadtereignis 1, Nr. 64), danach wie im Spiel. Ablauf ueber city_event_switch() (laedt STRASSE.LTX;
+			 * bis 1.5p rief die Testfassung city_event_6() direkt auf, ohne STRASSE.LTX -> falsche Texte). */
+			if (((bi = random_schick(9)) <= 2) && (gs_day_timer > HOURS(8)) && (gs_day_timer < HOURS(20)))
 			{
-				city_event_6();
+				city_event_switch(bi == 1 ? 6 : 1);
 			} else
 #endif
 		       	/* 1% chance only between 8:00 and 20:00 o'clock */
 			if ((random_schick(100) <= 1) && (gs_day_timer > HOURS(8)) && (gs_day_timer < HOURS(20)))
 			{
+#if FIX_TESTCHANCEN
+				city_event_switch(0);
+#else
 				city_event_switch();
+#endif
 			}
 		}
 

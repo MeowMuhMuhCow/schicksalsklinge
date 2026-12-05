@@ -46,7 +46,7 @@ struct struct_chest g_dng13_specialchests[3] = {
  */
 signed int DNG13_handler(void)
 {
-	dsa_trace_enter(757, "seg091:DNG13_handler");
+	dsa_trace_enter(758, "seg091:DNG13_handler");
 	signed int target_pos;
 	signed int tw_bak;
 	int32_t p_money;
@@ -191,7 +191,7 @@ signed int DNG13_handler(void)
  */
 void DNG13_unblock_passage(char* text, uint8_t* flag)
 {
-	dsa_trace_enter(758, "seg091:DNG13_unblock_passage");
+	dsa_trace_enter(759, "seg091:DNG13_unblock_passage");
 	signed int has_items;
 
 	/* check if passage is blocked */
@@ -235,13 +235,17 @@ void DNG13_unblock_passage(char* text, uint8_t* flag)
  */
 void DNG13_chest00_open(struct struct_chest* chest)
 {
-	dsa_trace_enter(759, "seg091:DNG13_chest00_open");
+	dsa_trace_enter(760, "seg091:DNG13_chest00_open");
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(9), &gs_dng13_corpse0_flag); /* "HIER LIEGT DIE BIS AUF DIE KNOCHEN ABGENAGTE LEICHE EINES ABENTEURE..." */
+#else
 	loot_corpse(chest, get_tx(9), &gs_dng13_corpse0_flag); /* "HIER LIEGT DIE BIS AUF DIE KNOCHEN ABGENAGTE LEICHE EINES ABENTEURE..." */
+#endif
 }
 
 void DNG13_chest00_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(760, "seg091:DNG13_chest00_loot");
+	dsa_trace_enter(761, "seg091:DNG13_chest00_loot");
 	uint8_t* bak = chest->loot.content;
 
 	chest->loot.content = gs_dng13_chest0_content;
@@ -256,13 +260,17 @@ void DNG13_chest00_loot(struct struct_chest* chest)
  */
 void DNG13_chest01_open(struct struct_chest* chest)
 {
-	dsa_trace_enter(761, "seg091:DNG13_chest01_open");
+	dsa_trace_enter(762, "seg091:DNG13_chest01_open");
+#if FIX_PROBENLOG
+	fix_loot_corpse(chest, get_tx(14), &gs_dng13_corpse1_flag); /* "HIER LIEGT DIE MUMIFIZIERTE LEICHE EINES ABENTEURERS, DER ANSCHEINE..." */
+#else
 	loot_corpse(chest, get_tx(14), &gs_dng13_corpse1_flag); /* "HIER LIEGT DIE MUMIFIZIERTE LEICHE EINES ABENTEURERS, DER ANSCHEINE..." */
+#endif
 }
 
 void DNG13_chest01_loot(struct struct_chest* chest)
 {
-	dsa_trace_enter(762, "seg091:DNG13_chest01_loot");
+	dsa_trace_enter(763, "seg091:DNG13_chest01_loot");
 	uint8_t* bak = chest->loot.content;
 
 	chest->loot.content = gs_dng13_chest1_content;
@@ -279,7 +287,7 @@ void DNG13_chest01_loot(struct struct_chest* chest)
  */
 void DNG13_fight_intro(const signed int fight_id)
 {
-	dsa_trace_enter(763, "seg091:DNG13_fight_intro");
+	dsa_trace_enter(764, "seg091:DNG13_fight_intro");
 	if (fight_id == FIGHT_ID_DPRE10_1)
 	{
 		GUI_output(get_tx(13)); /* "DER RAUM, DEN IHR BETRETET IST EIN EINZIGES CHAOS. OFFENSICHTLICH D..." */
@@ -293,7 +301,7 @@ void DNG13_fight_intro(const signed int fight_id)
  */
 void DNG13_collapsing_ceiling(void)
 {
-	dsa_trace_enter(764, "seg091:DNG13_collapsing_ceiling");
+	dsa_trace_enter(765, "seg091:DNG13_collapsing_ceiling");
 	signed int i;
 	signed int fails;
 	signed int has_items;
@@ -354,7 +362,7 @@ void DNG13_collapsing_ceiling(void)
  */
 void DNG13_collapsing_ceiling_hard(void)
 {
-	dsa_trace_enter(765, "seg091:DNG13_collapsing_ceiling_hard");
+	dsa_trace_enter(766, "seg091:DNG13_collapsing_ceiling_hard");
 	signed int i;
 	signed int fails;
 	signed int has_items;

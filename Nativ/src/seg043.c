@@ -52,7 +52,7 @@ static void fix_plog_enemy_ranged(const struct enemy_sheet *p_enemy, const signe
 	const signed int sum, const signed int after80, const signed int rs, const signed int zielart,
 	const signed int ziel, const signed int damage, const char *name)
 {
-	dsa_trace_enter(390, "seg043:fix_plog_enemy_ranged");
+	dsa_trace_enter(392, "seg043:fix_plog_enemy_ranged");
 	signed int w[17];
 	signed int i;
 
@@ -82,7 +82,7 @@ static void fix_plog_enemy_ranged(const struct enemy_sheet *p_enemy, const signe
 /* Fix 390: unzerbrechliche Gegenstaende (wie in seg042) auch bei der Parade gegen Gegner auf bf -99 setzen (Curians Stab) */
 static void fix_set_unbreakable_pa(struct inventory *item)
 {
-	dsa_trace_enter(391, "seg043:fix_set_unbreakable_pa");
+	dsa_trace_enter(393, "seg043:fix_set_unbreakable_pa");
 	if ((item->item_id == ITEM_ID_ZAUBERSTAB) || (item->item_id == ITEM_ID_HEXENBESEN) ||
 		(item->item_id == ITEM_ID_ORKNASE__MAGIC) || (item->item_id == ITEM_ID_KURZSCHWERT__MAGIC) ||
 		(item->item_id == ITEM_ID_DAS_SCHWERT_GRIMRING))
@@ -94,7 +94,7 @@ static void fix_set_unbreakable_pa(struct inventory *item)
 
 void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 {
-	dsa_trace_enter(392, "seg043:FIG_do_enemy_action");
+	dsa_trace_enter(394, "seg043:FIG_do_enemy_action");
 	signed int damage;
 	struct struct_hero *hero;
 	struct enemy_sheet *target_enemy;
@@ -996,7 +996,7 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
  */
 void FIG_use_item(struct struct_hero *hero, struct enemy_sheet *target_enemy, struct struct_hero *target_hero, const signed int target_is_hero, const signed int hero_pos)
 {
-	dsa_trace_enter(393, "seg043:FIG_use_item");
+	dsa_trace_enter(395, "seg043:FIG_use_item");
 	enum {
 		USE_CASE_NOT_USABLE = 0,
 		USE_CASE_HERB_OR_POTION = 1,

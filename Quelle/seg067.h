@@ -17,7 +17,11 @@ void city_event_9(void);
 /* 0x48 */
 void city_event_6(void);
 /* 0x4d */
+#if FIX_TESTCHANCEN
+void city_event_switch(const signed int);
+#else
 void city_event_switch(void);
+#endif
 /* 0x52 */
 char* waffinfo_weapons(void);
 /* 0x57 */

@@ -9,7 +9,8 @@ rem    Reisetag (ab dem 4. Monat), davon 3 von 4 Treborn Kolberg (Nr. 338, 341),
 rem    in der Alten Zwingfeste Ebene 1 Feld (1,2) Kampf DTHO05 mit Druide
 rem    (Spruchbuch 1: Boeser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam,
 rem    Nr. 36) sowie auf der Route Phexcaer-Skelellen die Olimone-Begegnung
-rem    sofort bei Meile 1 (Nr. 171).
+rem    sofort bei Meile 1 (Nr. 171), dazu (ab 1.5q) der Taschendieb in den vier
+rem    grossen Staedten etwa 1:9 je Schritt (Nr. 64).
 rem  NUR ZUM PRUEFEN, NICHT ZUM NORMALEN SPIELEN. Das Probenlog ist immer an.
 rem  Spielstaende landen in Build\Testspielstaende_Test_Chancen. Beim Start
 rem  kommen die Spielstaende der ALLES-Fassung dazu (nur fehlende Dateien),

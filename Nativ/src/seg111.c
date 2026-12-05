@@ -40,7 +40,7 @@ struct struct_chest g_tevent064_chest_descr = {0, 12, use_lockpicks_on_chest, ch
 /* (Beschreibung zufaellig aus FEATURE.LTX 11..15, siehe TRV_found_camp_place()) */
 void tevent_053(void)
 {
-	dsa_trace_enter(1070, "seg111:tevent_053");
+	dsa_trace_enter(1071, "seg111:tevent_053");
 	if ((test_talent(get_first_hero_available_in_group(), TA_WILDNISLEBEN, 1) > 0 && !gs_tevent053_flag) ||
 		gs_tevent053_flag != 0)
 	{
@@ -52,7 +52,7 @@ void tevent_053(void)
 /* Prem <-> Skjal: inn "Langschiff" */
 void tevent_054(void)
 {
-	dsa_trace_enter(1071, "seg111:tevent_054");
+	dsa_trace_enter(1072, "seg111:tevent_054");
 	TRV_found_inn(TOWN_ID_BRENDHIL, 68); /* 47 = FEATURE.LTX "LANGSCHIFF" */
 }
 
@@ -60,7 +60,7 @@ void tevent_054(void)
 /* Prem <-> Kord: im Fruehling und Herbst schlammiger Bergpfad, 3 Stunden Verzoegerung */
 void tevent_055(void)
 {
-	dsa_trace_enter(1072, "seg111:tevent_055");
+	dsa_trace_enter(1073, "seg111:tevent_055");
 	signed int season;
 
 	season = get_current_season();
@@ -78,7 +78,7 @@ void tevent_055(void)
 /* Prem <-> Kord: Herberge "Adlerfels" */
 void tevent_056(void)
 {
-	dsa_trace_enter(1073, "seg111:tevent_056");
+	dsa_trace_enter(1074, "seg111:tevent_056");
 	TRV_found_inn(TOWN_ID_MANRIN, 69); /* 48 = FEATURE.LTX "ADLERFELS" */
 }
 
@@ -86,7 +86,7 @@ void tevent_056(void)
 /* Fix 158: tote oder versteinerte Helden koennen am Erdrutsch weder Seil noch Strickleiter halten */
 static signed int fix_erster_lebend_mit(const signed int item_id)
 {
-	dsa_trace_enter(1074, "seg111:fix_erster_lebend_mit");
+	dsa_trace_enter(1075, "seg111:fix_erster_lebend_mit");
 	signed int i;
 	signed int j;
 	struct struct_hero *hero_i = get_hero(0);
@@ -114,7 +114,7 @@ static signed int fix_erster_lebend_mit(const signed int item_id)
 static void fix_plog_erdrutsch(signed int *w, const struct struct_hero *hero, const signed int art,
 	const signed int seiten, const signed int wurf, const signed int zuschlag, const signed int probe)
 {
-	dsa_trace_enter(1075, "seg111:fix_plog_erdrutsch");
+	dsa_trace_enter(1076, "seg111:fix_plog_erdrutsch");
 	signed int p_seil;
 	signed int p_leiter;
 
@@ -141,7 +141,7 @@ static void fix_plog_erdrutsch(signed int *w, const struct struct_hero *hero, co
 /* Ottarje <-> Orvil: Erdrutsch (ueberklettern oder umgehen) */
 void tevent_057(void)
 {
-	dsa_trace_enter(1076, "seg111:tevent_057");
+	dsa_trace_enter(1077, "seg111:tevent_057");
 	signed int i;
 #if FIX_PROBENLOG
 	signed int plog_w[9];
@@ -242,7 +242,7 @@ void tevent_057(void)
 /* Ottarje <-> Orvil: Nahrungsplatz */
 void tevent_058(void)
 {
-	dsa_trace_enter(1077, "seg111:tevent_058");
+	dsa_trace_enter(1078, "seg111:tevent_058");
 	if ((test_talent(get_first_hero_available_in_group(), TA_WILDNISLEBEN, 2) > 0 && !gs_tevent058_flag) || gs_tevent058_flag)
 	{
 		TRV_found_replenish_place(0);
@@ -254,7 +254,7 @@ void tevent_058(void)
 /* Ottarje <-> Orvil: Berghuette mit grummelndem Jaeger */
 void tevent_059(void)
 {
-	dsa_trace_enter(1078, "seg111:tevent_059");
+	dsa_trace_enter(1079, "seg111:tevent_059");
 	signed int answer;
 
 	if (TRV_enter_hut_question())
@@ -308,7 +308,7 @@ void tevent_059(void)
 /* Ottarje <-> Orvil: Pass mit Abstieg in eine Klamm (rechter/linker Pfad, Abseilen) */
 void tevent_060(void)
 {
-	dsa_trace_enter(1079, "seg111:tevent_060");
+	dsa_trace_enter(1080, "seg111:tevent_060");
 	signed int answer;
 	signed int i;
 	signed int done;
@@ -458,7 +458,7 @@ void tevent_060(void)
 /* Ottarje <-> Orvil: entrance to the dungeon "wolf cave" */
 void tevent_061(void)
 {
-	dsa_trace_enter(1080, "seg111:tevent_061");
+	dsa_trace_enter(1081, "seg111:tevent_061");
 	signed int answer;
 
 	/* TODO: not needed here */
@@ -510,7 +510,7 @@ void tevent_061(void)
 /* (steht auch auf Ottarje <-> Orvil; im Original leer) */
 void tevent_062(void)
 {
-	dsa_trace_enter(1081, "seg111:tevent_062");
+	dsa_trace_enter(1082, "seg111:tevent_062");
 #if !defined(__BORLANDC__)
 	D1_INFO("Reiseevent %d ist nicht implementiert\n", 62);
 #endif
@@ -519,7 +519,7 @@ void tevent_062(void)
 /* Orvil <-> Skjal: dead animal (auch Ottarje <-> Orvil) */
 void tevent_063(void)
 {
-	dsa_trace_enter(1082, "seg111:tevent_063");
+	dsa_trace_enter(1083, "seg111:tevent_063");
 	signed int i; /* multiple use: hero_pos, mod_slot */
 	signed int max; /* kleinstes bisheriges MU-Ergebnis (Startwert 9999) */
 	signed int proof;
@@ -568,7 +568,7 @@ void tevent_063(void)
 /* Ottarje <-> Orvil (Meile 58) und Skjal <-> Orvil (Meile 61): nur mit Umbriks Auftrag */
 void tevent_064(void)
 {
-	dsa_trace_enter(1083, "seg111:tevent_064");
+	dsa_trace_enter(1084, "seg111:tevent_064");
 	signed int answer;
 	signed int result;
 	signed int i;
@@ -774,14 +774,14 @@ void tevent_064(void)
 
 void tevent_064_chest(struct struct_chest* chest)
 {
-	dsa_trace_enter(1084, "seg111:tevent_064_chest");
+	dsa_trace_enter(1085, "seg111:tevent_064_chest");
 	loot_multi_chest(gs_tevent064_chest, get_tx2(74)); /* "IN DER TRUHE FINDET IHR FOLGENDES:" */
 }
 
 /* Orvil <-> Ala: rider */
 void tevent_065(void)
 {
-	dsa_trace_enter(1085, "seg111:tevent_065");
+	dsa_trace_enter(1086, "seg111:tevent_065");
 	signed int answer;
 
 	/* load dialog head */
@@ -813,7 +813,7 @@ void tevent_065(void)
 /* Orvil <-> Ala: Nahrungsplatz, danach evtl. Spur wilder Hunde (Kampf F066) */
 void tevent_066(void)
 {
-	dsa_trace_enter(1086, "seg111:tevent_066");
+	dsa_trace_enter(1087, "seg111:tevent_066");
 	signed int answer;
 	signed int i;
 	signed int count;

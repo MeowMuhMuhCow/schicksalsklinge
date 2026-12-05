@@ -398,7 +398,16 @@ void DNG09_statues(const signed int prob, const signed int bonus)
 #else
 			for (i = 0; i < 14; i++) {
 #endif
+#if FIX_PROBENLOG
+				{
+					int32_t plog_alt = gs_gods_estimation[i];
+
+					gs_gods_estimation[i] += bonus;
+					fix_plog_gunst(i, plog_alt, 8); /* Probenlog Typ 23: Goettergunst */
+				}
+#else
 				gs_gods_estimation[i] += bonus;
+#endif
 			}
 
 			hero = get_hero(0);
