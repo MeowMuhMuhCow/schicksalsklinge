@@ -51,7 +51,7 @@ Doppelklick auf **`BAUEN.bat`**. Dauer etwa eine halbe bis zwei Minuten, vier Sc
 
 `BAUEN.bat wichtig` bzw. `BAUEN.bat alles` baut nach dem normalen Bau zusätzlich eine EXE mit eingeschalteten
 Fehlerbehebungen (Schalter `FIX_nnnn` in `Quelle\s_fix.h`, Liste mit Gründen in `FIXES.md`). Dauer etwa so lang wie
-ein zweiter Bau. **Alle Behebungen sind im Spiel ungetestet – Tester willkommen.**
+ein zweiter Bau. **Teststand: im Spiel getestet** – von Andrean im Crystals-Forum, die übrigen prüfbaren von uns im Port bzw. unter DOS nachgestellt, einige im Spiel nicht gezielt prüfbar; alle Nummern in `BUGFIXES.md` (Abschnitt Teststand).
 
 | Aufruf | Ergebnis | Inhalt |
 |---|---|---|

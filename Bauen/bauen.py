@@ -23,7 +23,7 @@ probenlog: das Original ohne jede Behebung (FIX_BUGS=0), nur mit Probenlog (FIX_
 BLADEM.EXE -> Build\\BLADEM_ORIGINAL_PROBENLOG.EXE (Start: BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat).
 test: TESTFASSUNG, Grundlage ALLES mit erhoehten Ereignischancen (FIX_TESTCHANCEN=1: Strassenhaendler etwa 1:9,
 Olvir/Treborn jeden Reisetag, Treborn 75 %) -> Build\\BLADEM_TEST_CHANCEN.EXE (Start: BLADEM_TEST_CHANCEN_STARTEN.bat).
-ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET (siehe Bauen\\FIXES.md)."""
+Teststand: im Spiel getestet (Andrean im Crystals-Forum, Rest von uns nachgeprueft), siehe BUGFIXES.md."""
 import os, sys, re, shutil, stat, hashlib, subprocess, time, argparse, tempfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -286,7 +286,7 @@ def fix_bau(projekt, root, dosbox, sichtbar, flags, name, exename=None):
     shutil.copyfile(exe, ziel)
     shutil.copyfile(finde_ci(fix, 'BLADEM.MAP'), os.path.join(projekt, 'Build', f'{exename}.MAP'))
     say(f'      {pfad("Build", f"{exename}.EXE")}  {os.path.getsize(ziel)} Byte  MD5 {md5(ziel)}')
-    say(f'      ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET - Rueckmeldungen willkommen ({pfad("Bauen", "FIXES.md")})')
+    say(f'      Teststand: im Spiel getestet, alle Nummern in BUGFIXES.md (Abschnitt Teststand); Liste: {pfad("Bauen", "FIXES.md")}')
     return ziel
 
 

@@ -8,8 +8,8 @@ rem  kopiert (DOS kennt nur 8.3-Namen). Spielstaende landen in
 rem  Build\Testspielstaende_Fix_Wichtig, getrennt von den echten
 rem  Spielstaenden und von den Tests der anderen Fassungen.
 rem  Gebaut wird sie mit Bauen\BAUEN.bat wichtig.
-rem  ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET - Tester willkommen
-rem  (Liste: Bauen\FIXES.md).
+rem  TESTSTAND: im Spiel getestet (Andrean im Crystals-Forum, Rest von uns
+rem  nachgeprueft) - BUGFIXES.md, Abschnitt Teststand (Liste: Bauen\FIXES.md).
 rem  Den Spielordner findet SPIELPFAD_SUCHEN.cmd (oder fragt nach).
 rem ============================================================
 
@@ -81,7 +81,7 @@ if exist "%GOG%\game.inst" >>"%CONF%" echo imgmount D "%GOG%\game.inst" -t iso
 >>"%CONF%" echo intro
 >>"%CONF%" echo E:\BLADEM.EXE
 >>"%CONF%" echo echo.
->>"%CONF%" echo echo BLADEM_FIX_WICHTIG.EXE (Fix-Fassung, im Spiel ungetestet) wurde beendet. Taste druecken zum Schliessen.
+>>"%CONF%" echo echo BLADEM_FIX_WICHTIG.EXE (Fix-Fassung, im Spiel getestet) wurde beendet. Taste druecken zum Schliessen.
 >>"%CONF%" echo pause
 >>"%CONF%" echo exit
 

@@ -1,6 +1,6 @@
 # Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge
 
-**ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET.** Sie sind am Quelltext entworfen, uebersetzt, statisch geprueft (Datensegment, Lage der residenten Segmente, Overlay-Einspruenge: `Werkzeuge/fixcheck.py`) und starten in DOSBox, sind aber noch in keinem Spiel ausprobiert worden. **Tester willkommen** - Rueckmeldungen bitte mit Nummer.
+**Teststand (Endstand 1.5r):** Die Behebungen sind am Quelltext entworfen, uebersetzt, statisch geprueft (Datensegment, Lage der residenten Segmente, Overlay-Einspruenge: `Werkzeuge/fixcheck.py`) und im Spiel getestet: von Andrean im Crystals-Forum, die uebrigen pruefbaren von uns im Port bzw. unter DOS nachgestellt; einige sind im Spiel nicht gezielt pruefbar. Alle Nummern: `BUGFIXES.md`, Abschnitt Teststand.
 
 Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus `Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.
 
@@ -17,7 +17,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
 | wichtig (kritisch + mittel) | 148 | 6 | 29 | - |
-| alles (zusaetzlich egal) | 140 | 9 | 78 | - |
+| alles (zusaetzlich egal) | 141 | 9 | 78 | - |
 | - (laut Raster kein Fehler) | - | - | - | 36 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
@@ -472,3 +472,4 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 455 | Mit „Boeser Blick“ verhexter Held kommt im Kampf nie zum Zug | mittel | nein | wichtig | ja | FIG_do_round() pruefte den Heldenzug mit check_hero(), das renegade == 1 abweist, obwohl direkt darunter Attics Computerkampf-Zweig fuer renegade-Helden (AFIG_hero_turn) steht; verhexte handlungsfaehige Helden zum Zug zulassen (gemeldet von Andrean im Crystals-Forum (29.11.2026)) | SEG032.C |
 | 456 | Blaue Keuche: Dauerschaden am Genesungstag kann toeten, danach "KRANKHEIT UEBERWUNDEN" | mittel | nein | alles | ja | im 25-%-Endzweig der Blauen Keuche (disease_effect) nur das LE-Maximum senken und die LE hoechstens auf das neue Maximum kappen statt dieselben Punkte zusaetzlich mit sub_hero_le() abzuziehen (konnte direkt vor der Genesungsmeldung toeten; gemeldet von Andrean im Crystals-Forum (03.12.2026)) | SEG119.C |
 | 457 | Stufenanstieg: nicht magiebegabter Held mit aufgesparten Zaubersteigerungen | egal | nein | alles | ja | der Generator setzt spell_incs beim Wechsel von einem magiebegabten auf einen anderen Typ nicht zurueck; level_up() setzt bei typus < HEXE saved_spell_increases = 0, sonst fragte jeder Stufenanstieg (Fortgeschrittene) "NUR MAGIEKUNDIGEN VORBEHALTEN" und "aufsparen?" (gemeldet von Andrean im Crystals-Forum (03.12.2026)) | SEG050.C |
+| 458 | Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein | egal | ja | alles | ja | DNG13_collapsing_ceiling() und _hard() verlangen fails > 1; bei nur einem geprueften Helden genuegt jetzt sein Misserfolg (Gruppen ab zwei Helden unveraendert, gleiche Proben in gleicher Reihenfolge). Ein Einzelheld kam sonst immer gefahrlos durch und sammelte Deckenfelder fuer den AP-Bonus am Ausgang (vgl. Nr. 359) (gemeldet von Andrean im Crystals-Forum (06.12.2026)) | SEG091.C |

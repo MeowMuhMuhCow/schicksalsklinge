@@ -99,7 +99,8 @@ def main():
     # C-Header
     L = ['/* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)',
          ' *',
-         ' * ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET. Tester willkommen (siehe Bauen/FIXES.md).',
+         ' * TESTSTAND (Endstand 1.5r): im Spiel getestet von Andrean (Crystals-Forum), der Rest von uns im Port bzw. unter DOS',
+         ' * nachgeprueft oder im Spiel nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.',
          ' *',
          ' * Stufenschalter (BCC -D..., Vorgabe: Original):',
          ' *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)',
@@ -175,9 +176,10 @@ def main():
     def zelle(t):
         return (t or '').replace('|', '/').replace('\n', ' ')
     M = ['# Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge', '',
-         '**ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET.** Sie sind am Quelltext entworfen, uebersetzt, statisch geprueft '
-         '(Datensegment, Lage der residenten Segmente, Overlay-Einspruenge: `Werkzeuge/fixcheck.py`) und starten in DOSBox, '
-         'sind aber noch in keinem Spiel ausprobiert worden. **Tester willkommen** - Rueckmeldungen bitte mit Nummer.', '',
+         '**Teststand (Endstand 1.5r):** Die Behebungen sind am Quelltext entworfen, uebersetzt, statisch geprueft (Datensegment, '
+         'Lage der residenten Segmente, Overlay-Einspruenge: `Werkzeuge/fixcheck.py`) und im Spiel getestet: von Andrean im '
+         'Crystals-Forum, die uebrigen pruefbaren von uns im Port bzw. unter DOS nachgestellt; einige sind im Spiel nicht gezielt '
+         'pruefbar. Alle Nummern: `BUGFIXES.md`, Abschnitt Teststand.', '',
          'Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus '
          '`Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.', '',
          '**Stufen:** `FIX_BUGS=1` ("wichtig") schaltet alle Behebungen der Kategorien *kritisch* und *mittel* ein, '

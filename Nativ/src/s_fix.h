@@ -1,6 +1,7 @@
 /* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)
  *
- * ALLE BEHEBUNGEN SIND IM SPIEL UNGETESTET. Tester willkommen (siehe Bauen/FIXES.md).
+ * TESTSTAND (Endstand 1.5r): im Spiel getestet von Andrean (Crystals-Forum), der Rest von uns im Port bzw. unter DOS
+ * nachgeprueft oder im Spiel nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
  *
  * Stufenschalter (BCC -D..., Vorgabe: Original):
  *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)
@@ -458,6 +459,7 @@
  * FIX_0455   wichtig  mittel    -       ja         Boeser Blick: verhexter Held greift im Kampf nie an (check_hero sperrt renegade)
  * FIX_0456   alles    mittel    -       ja         Blaue Keuche: Dauerschaden am Genesungstag kann toeten, danach "KRANKHEIT UEBERWUNDEN"
  * FIX_0457   alles    egal      -       ja         Stufenanstieg: nicht magiebegabter Held mit aufgesparten Zaubersteigerungen (Typwechsel bei der Erschaffung)
+ * FIX_0458   alles    egal      ja      ja         Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein (erst ab zwei Misserfolgen)
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1745,6 +1747,9 @@
 #ifndef FIX_0457
 #define FIX_0457 FIX_STUFE_A
 #endif
+#ifndef FIX_0458
+#define FIX_0458 FIX_STUFE_AX
+#endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
  * FIX_TESTCHANCEN 1: Strassenhaendler je Schritt in den vier grossen Staedten etwa 1:9 statt 1:900 (Nr. 65, 332),
@@ -1752,6 +1757,7 @@
  * Olvir/Treborn-Begegnung jeden Reisetag (statt 2 %), davon Treborn Kolberg 75 % (Nr. 341, 338),
  * Zwingfeste (0,1,2) DTHO05 mit Druide (Spruchbuch 1: Boeser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36),
  * Sumpf Phexcaer <-> Skelellen: Olimone (114) sofort auf Meile 1 (Nr. 171).
+ * Zwingfeste (0,7,6) Speisekammer (Blick Nord): zuerst eine Testtruhe ueber loot_chest() mit langen Namen (Nr. 216, ab 1.5r).
  * Sonst nichts geaendert. Bau: Bauen/bauen.py test -> Build/BLADEM_TEST_CHANCEN.EXE */
 #ifndef FIX_TESTCHANCEN
 #define FIX_TESTCHANCEN 0

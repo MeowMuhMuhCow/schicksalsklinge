@@ -81,4 +81,4 @@ bash Linux/starten.sh quelltext              # die selbst gebaute EXE starten
 
 Mit DOSBox Staging geht beim Bauen kurz ein Fenster auf, das ist normal. Mehr in `Bauen/BAUEN.md` (Abschnitt Linux).
 
-Alle Behebungen sind im Spiel noch ungetestet. Rückmeldungen sind willkommen.
+Teststand: Die Behebungen sind im Spiel getestet – von Andrean im Crystals-Forum, die übrigen prüfbaren von uns im Port bzw. unter DOS nachgestellt, einige im Spiel nicht gezielt prüfbar. Alle Nummern in `BUGFIXES.md` (Abschnitt Teststand).

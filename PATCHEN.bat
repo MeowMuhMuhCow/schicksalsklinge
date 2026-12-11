@@ -38,7 +38,7 @@ echo Jetzt spielen: BLADEM_FIX_WICHTIG_STARTEN.bat (kritische + mittlere Fehler 
 echo          oder: BLADEM_FIX_ALLES_STARTEN.bat   (alle behebbaren Fehler)
 echo          oder: BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat (Original, nur mit Probenlog)
 if exist "%~dp0Build\BLADEM_TEST_CHANCEN.EXE" echo          oder: BLADEM_TEST_CHANCEN_STARTEN.bat (TESTFASSUNG: Strassenhaendler/Treborn haeufiger)
-echo Alle Behebungen sind im Spiel noch ungetestet - Rueckmeldungen willkommen.
+echo Teststand: im Spiel getestet (Andrean im Crystals-Forum, Rest von uns nachgeprueft) - siehe BUGFIXES.md.
 echo.
 pause
 exit /b 0

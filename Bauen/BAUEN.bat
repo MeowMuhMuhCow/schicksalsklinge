@@ -4,7 +4,7 @@ rem Sucht Python und startet bauen.py. Ergebnis: ..\Build\BLADEM.EXE und ..\Buil
 rem   BAUEN.bat wichtig   zusaetzlich ..\Build\BLADEM_FIX_WICHTIG.EXE (Fehlerbehebungen kritisch + mittel)
 rem   BAUEN.bat alles     zusaetzlich ..\Build\BLADEM_FIX_ALLES.EXE   (alle Fehlerbehebungen)
 rem   BAUEN.bat probenlog zusaetzlich ..\Build\BLADEM_ORIGINAL_PROBENLOG.EXE (Original ohne Behebungen, nur Probenlog)
-rem   (alle Behebungen sind im Spiel ungetestet, siehe FIXES.md)
+rem   (Teststand: im Spiel getestet, siehe BUGFIXES.md, Abschnitt Teststand; Liste: FIXES.md)
 setlocal
 cd /d "%~dp0"
 title Schicksalsklinge - Bau von BLADEM.EXE %1

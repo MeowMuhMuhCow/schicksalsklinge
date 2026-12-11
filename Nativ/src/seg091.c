@@ -306,10 +306,14 @@ void DNG13_collapsing_ceiling(void)
 	signed int fails;
 	signed int has_items;
 	struct struct_hero *hero;
+#if FIX_0458
+	signed int tested;
+#endif
 
 	gs_dng13_collapsecount++;
 
 	hero = get_hero(0);
+#if !FIX_0458
 	for (i = fails = 0; i <= 6; i++, hero++)
 	{
 		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) &&
@@ -319,7 +323,27 @@ void DNG13_collapsing_ceiling(void)
 		}
 	}
 
+	/* Original-Bug: erst ab zwei Misserfolgen stuerzt die Decke ein; ein einzelner Held kommt
+	 * so immer gefahrlos durch (und sammelt beliebig oft Deckenfelder fuer den AP-Bonus am Ausgang). */
 	if (fails > 1)
+#else
+	/* Fix 458: gleiche Proben in gleicher Reihenfolge; zusaetzlich zaehlen, wie viele Helden gewuerfelt haben.
+	 * Bei nur einem geprueften Helden genuegt sein Misserfolg (Gruppen ab zwei Helden wie im Original). */
+	for (i = fails = tested = 0; i <= 6; i++, hero++)
+	{
+		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) &&
+			!hero->flags.dead)
+		{
+			tested++;
+			if (test_talent(hero, TA_SCHLEICHEN, -4) <= 0)
+			{
+				fails++;
+			}
+		}
+	}
+
+	if ((fails > 1) || ((fails == 1) && (tested == 1)))
+#endif
 	{
 		/* at least two heroes failed in the talent test */
 		GUI_output(get_tx(19)); /* "UNTER LAUTEM GETÖSE STÜRZT ÜBER EUCH PLÖTZLICH DIE DECKE EIN UND BE..." */
@@ -367,10 +391,14 @@ void DNG13_collapsing_ceiling_hard(void)
 	signed int fails;
 	signed int has_items;
 	struct struct_hero *hero;
+#if FIX_0458
+	signed int tested;
+#endif
 
 	gs_dng13_collapsecount++;
 
 	hero = get_hero(0);
+#if !FIX_0458
 	for (i = fails = 0; i <= 6; i++, hero++)
 	{
 		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) &&
@@ -380,7 +408,27 @@ void DNG13_collapsing_ceiling_hard(void)
 		}
 	}
 
+	/* Original-Bug: erst ab zwei Misserfolgen stuerzt die Decke ein; ein einzelner Held kommt
+	 * so immer gefahrlos durch (und sammelt beliebig oft Deckenfelder fuer den AP-Bonus am Ausgang). */
 	if (fails > 1)
+#else
+	/* Fix 458: gleiche Proben in gleicher Reihenfolge; zusaetzlich zaehlen, wie viele Helden gewuerfelt haben.
+	 * Bei nur einem geprueften Helden genuegt sein Misserfolg (Gruppen ab zwei Helden wie im Original). */
+	for (i = fails = tested = 0; i <= 6; i++, hero++)
+	{
+		if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id) &&
+			!hero->flags.dead)
+		{
+			tested++;
+			if (test_talent(hero, TA_SCHLEICHEN, -1) <= 0)
+			{
+				fails++;
+			}
+		}
+	}
+
+	if ((fails > 1) || ((fails == 1) && (tested == 1)))
+#endif
 	{
 		/* at least two heroes failed in the talent test */
 		GUI_output(get_tx(19)); /* "UNTER LAUTEM GETÖSE STÜRZT ÜBER EUCH PLÖTZLICH DIE DECKE EIN UND BE..." */

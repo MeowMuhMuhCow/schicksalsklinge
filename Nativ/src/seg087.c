@@ -122,6 +122,26 @@ signed int DNG14_handler(void)
 
 	} else if (target_pos == DNG_POS(0,7,6) && target_pos != gs_dng_pos_bak && gs_viewdir == NORTH) {
 
+#if FIX_TESTCHANCEN
+		/* TESTFASSUNG (Nr. 216): zuerst eine Testtruhe ueber loot_chest() mit Gegenstaenden, deren Namen 20 Zeichen
+		 * und mehr haben (im Spiel kommt so etwas in keiner Truhe mit Auswahlliste vor). Der Inhalt liegt auf dem
+		 * Stapel und ist bei jedem Betreten wieder voll; keine neuen Texte, kein Datensegment. */
+		{
+			struct struct_chest tc_chest;
+			uint8_t tc_content[7];
+
+			tc_content[0] = ITEM_ID_MAGISCHER_BROTBEUTEL;		/* 20 Zeichen */
+			tc_content[1] = ITEM_ID_DOLCH;
+			tc_content[2] = ITEM_ID_REZEPT_FUER_STARKEN_HEILTRANK;	/* 28 Zeichen */
+			tc_content[3] = ITEM_ID_SCHWERT;
+			tc_content[4] = ITEM_ID_EITRIGER_KROETENSCHEMEL;	/* 22 Zeichen */
+			tc_content[5] = ITEM_ID_MAGISCHER_WASSERSCHLAUCH;	/* 24 Zeichen */
+			tc_content[6] = 0xff;
+			memset(&tc_chest, 0, sizeof(tc_chest));
+			tc_chest.loot.content = tc_content;
+			loot_chest(&tc_chest, get_tx(4), get_tx(4)); /* Text der Speisekammer */
+		}
+#endif
 		loot_multi_chest(gs_dng14_chest_pantry, get_tx(4)); /* "DIES MUSS DIE SPEISEKAMMER SEIN, DEM ZEUG NACH ZU URTEILEN, DAS HIE..." */
 
 	} else if (target_pos == DNG_POS(0,6,11) && target_pos != gs_dng_pos_bak && gs_viewdir == EAST) {

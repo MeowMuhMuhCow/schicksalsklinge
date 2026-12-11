@@ -39,6 +39,42 @@ WDIR = Path(
 TRUN = WDIR / "test_run"
 EXE = WDIR / "SCHICK_PORT.EXE"
 
+# Seit 1.5r (K111): Die Replay-Spielstaende SPIEL_4B.GAM (aus etappe2b_create_buy_save.rep) und KAP_END_.GAM liegen
+# dauerhaft im Projektordner unter work/etappe4_spielstaende/ (der Testordner unter C:\Windows\Temp kann geleert werden).
+# Fehlen sie im Testordner, kopiert ergaenze_spielstaende() sie von dort hinein (anderer Vorrat: SCHICK_E4_SPIELSTAENDE).
+# SCHICK_E4_GAMEDIR = Spielordner (z. B. GOG), dann nur lesend (--gamedir, DSA_FORCE_READONLY_GAMEDIR=1); der Port
+# leitet Spielstaende dann nach WDIR/Spielstaende um, das ist in diesem Fall der Testordner.
+_PROJEKT_DIR = PORT_DIR.parent if (PORT_DIR.parent / "Quelle").exists() else PORT_DIR.parent.parent
+VORRAT = Path(os.environ.get("SCHICK_E4_SPIELSTAENDE", str(_PROJEKT_DIR / "work" / "etappe4_spielstaende")))
+GAMEDIR = os.environ.get("SCHICK_E4_GAMEDIR", "")
+if GAMEDIR:
+    TRUN = WDIR / "Spielstaende"
+
+
+def win_pfad(p: Path) -> str:
+    """WSL-Pfad /mnt/<laufwerk>/... -> <LAUFWERK>:/... (fuer die Windows-EXE), sonst unveraendert mit /."""
+    s = str(p)
+    if s.startswith("/mnt/") and len(s) > 6 and s[6] == "/":
+        return s[5].upper() + ":" + s[6:]
+    return s.replace("\\", "/")
+
+
+WIN_WDIR = win_pfad(WDIR)
+
+
+def ergaenze_spielstaende() -> None:
+    """Kopiert fehlende Replay-Spielstaende aus dem dauerhaften Vorrat in den Testordner."""
+    TRUN.mkdir(parents=True, exist_ok=True)
+    for name in ("SPIEL_4B.GAM", "KAP_END_.GAM"):
+        ziel = TRUN / name
+        quelle = VORRAT / name
+        if not ziel.exists():
+            if quelle.exists():
+                shutil.copy2(quelle, ziel)
+                print(f"  [Spielstand] {name} fehlte im Testordner -> aus {VORRAT} kopiert")
+            else:
+                print(f"  [Spielstand] {name} fehlt im Testordner und im Vorrat {VORRAT}")
+
 
 def make_gam(
     base_bytes: bytes,
@@ -212,17 +248,17 @@ def run_single_scenario(
 
     env = os.environ.copy()
     env["DSA_WATCHDOG_MS"] = "25000"
-    win_rep = "C:/Windows/Temp/schick_port_build/" + rep_out.name
+    win_rep = WIN_WDIR + "/" + rep_out.name
     shutil.copy2(rep_out, WDIR / rep_out.name)
+    if GAMEDIR:
+        env["DSA_FORCE_READONLY_GAMEDIR"] = "1"
+        args = [str(EXE), "--gamedir", GAMEDIR, "--fast-replay", "--coverage", "--replay", win_rep]
+    else:
+        args = [str(EXE), "--fast-replay", "--coverage", "--replay", win_rep, win_pfad(TRUN)]
+    if os.name != "nt":
+        env["WSLENV"] = ":".join(k for k in ("DSA_WATCHDOG_MS", "DSA_FORCE_READONLY_GAMEDIR") if k in env)
     res = subprocess.run(
-        [
-            str(EXE),
-            "--fast-replay",
-            "--coverage",
-            "--replay",
-            win_rep,
-            "C:/Windows/Temp/schick_port_build/test_run",
-        ],
+        args,
         cwd=str(TRUN),
         env=env,
         stdin=subprocess.DEVNULL,
@@ -239,6 +275,7 @@ def run_single_scenario(
 def main() -> int:
     TESTS_DIR.mkdir(parents=True, exist_ok=True)
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
+    ergaenze_spielstaende()
     base_gam = (TRUN / "SPIEL_4B.GAM").read_bytes()
     kap_end_gam = (TRUN / "KAP_END_.GAM").read_bytes()
 
@@ -448,7 +485,7 @@ def main() -> int:
             "K +10 1C0D",
             "K +55 1C0D",
             "K +55 1C0D",
-            "S +250 C:/Windows/Temp/schick_port_build/etappe4_endkampf_duell.png",
+            f"S +250 {WIN_WDIR}/etappe4_endkampf_duell.png",
             # Runde 0..2 gegen den Orkchampion (mit Grimring -> 360 AP Sieg)
             "K +10 5000",
             "K +10 1C0D",
@@ -465,24 +502,24 @@ def main() -> int:
             "K +10 4800",
             "K +10 1C0D",
             "K +10 1C0D",
-            "S +350 C:/Windows/Temp/schick_port_build/etappe4_endkampf_sieg_360ap.png",
+            f"S +350 {WIN_WDIR}/etappe4_endkampf_sieg_360ap.png",
             "K +20 1C0D",
             "K +50 1C0D",
-            "S +50 C:/Windows/Temp/schick_port_build/etappe4_abspann_outro1.png",
+            f"S +50 {WIN_WDIR}/etappe4_abspann_outro1.png",
             "K +20 1C0D",
-            "K +50 1C0D",
-            "K +70 1C0D",
             "K +50 1C0D",
             "K +70 1C0D",
             "K +50 1C0D",
+            "K +70 1C0D",
+            "K +50 1C0D",
             "K +20 1C0D",
             "K +20 1C0D",
-            "S +30 C:/Windows/Temp/schick_port_build/etappe4_abspann_outro3_pottwal.png",
+            f"S +30 {WIN_WDIR}/etappe4_abspann_outro3_pottwal.png",
             "K +20 1C0D",
             "K +20 1C0D",
             "K +20 1C0D",
             "K +20 1C0D",
-            "S +50 C:/Windows/Temp/schick_port_build/etappe4_spielende_speichern.png",
+            f"S +50 {WIN_WDIR}/etappe4_spielende_speichern.png",
             "K +20 011B",
         ],
         rep_4a,
