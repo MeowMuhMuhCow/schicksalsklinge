@@ -151,6 +151,13 @@ void do_wildcamp(void)
 		}
 
 		if (g_action_id == ACTION_ID_ICON_1) {
+#if FIX_0459
+			/* Fix 459: ESC verwirft die ganze neue Wacheneinteilung; alte Wachen bleiben erhalten */
+			signed char guards_bak[3];
+			signed char guardstatus_bak[8];
+			memcpy(guards_bak, g_wildcamp_guards, sizeof(guards_bak));
+			memcpy(guardstatus_bak, g_wildcamp_guardstatus, sizeof(guardstatus_bak));
+#endif
 
 			answer = -1;
 
@@ -174,6 +181,9 @@ void do_wildcamp(void)
 
 					do {
 						answer = select_hero_ok(g_dtp2);
+#if FIX_0459
+						if (answer == -1) break;
+#endif
 
 						/* Original-Bug: not checked answer for following options */
 						/* With answer == -1 (ESC) g_wildcamp_herbstatus[-1] == g_wildcamp_guards[2] (still -1)
@@ -203,11 +213,21 @@ void do_wildcamp(void)
 						}
 
 					} while (answer == -1);
+#if FIX_0459
+					if (answer == -1) break;
+#endif
 
 					g_wildcamp_guardstatus[answer]++;
 					g_wildcamp_guards[i] = answer;
 				}
 			}
+
+#if FIX_0459
+			if (answer == -1) {
+				memcpy(g_wildcamp_guards, guards_bak, sizeof(guards_bak));
+				memcpy(g_wildcamp_guardstatus, guardstatus_bak, sizeof(guardstatus_bak));
+			}
+#endif
 
 		} else if (g_action_id == ACTION_ID_ICON_2) {
 

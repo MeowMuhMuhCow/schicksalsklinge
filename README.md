@@ -1,10 +1,10 @@
 # Die Schicksalsklinge – Quelltext im Attic-Stil
 
-## 304 Fehler behoben – 34 Jahre nach Release
+## 306 Fehler behoben – 34 Jahre nach Release
 
 **Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
 
-**Neu in Version 1.5r: Abschluss der Testrunde.** Andrean hat die Schicksalsklinge mit der Bugfix-Fassung durchgespielt und 268 der 304 Korrekturen im Spiel getestet; die übrigen prüfbaren haben wir selbst nachgestellt, 29 sind im Spiel nicht gezielt prüfbar. Diese 36 sind noch nicht von einem Menschen im Spiel getestet und gelten als offen. Der genaue [Teststand](BUGFIXES.md#teststand) steht in der Änderungsliste. Neu behoben: In der verlassenen Mine in Prem stürzt die einsturzgefährdete Decke jetzt auch bei einem einzelnen Helden ein (Nr. 458). Die Testfassung hat in der Alten Zwingfeste eine Testtruhe mit langen Gegenstandsnamen (Nr. 216), und mehrere Prüfanleitungen sind genauer (Nr. 9, 45, 425).
+**Neu in Version 1.5s:** Lagerwachen lassen sich mit ESC abbrechen (Nr. 459); Harikas Abschied gibt jedem berechtigten Helden bis zu drei eigene Schleichen-Steigerungsversuche (Nr. 460). Beide nur in ALLES. Andrean hat 271 von 306 Korrekturen im Spiel bestätigt, 35 bleiben offen. Neu bestätigt sind 458, 45, 216 und 425; 196 war irrtümlich als getestet geführt. Der genaue [Teststand](BUGFIXES.md#teststand) steht in der Änderungsliste. Das Linux-Paket 1.0.1 enthält alle Bibliotheken und die neue Spiellogik.
 
 **Neu in Version 1.5q: Testspielstände, Probenlog für Göttergunst und Krankheiten, Blaue Keuche, Stufenanstieg.** In den Testspielständen fehlte Held JOERG unter DOSBox (Name mit Ö) – repariert. Das Probenlog zeigt jetzt jede Änderung der Göttergunst mit Anlass (Nr. 70 prüfbar), den täglichen Krankheitsverlauf (Nr. 266) und den freien Gegenschlag nach einem Patzer (Nr. 31). Der Dauerschaden am Genesungstag der Blauen Keuche tötet nicht mehr (Nr. 456), nicht magiebegabte Helden werden beim Stufenanstieg nicht mehr nach Zaubersteigerungen gefragt (Nr. 457). Testfassung mit häufigem Taschendieb (Nr. 64), neuer Testspielstand `KRANK2`, berichtigte Prüfhinweise u. a. zu Nr. 187.
 
@@ -16,9 +16,9 @@
 
 **Neu in Version 1.5m: Tempelseiten, Wasserfass, Zauber auf Tote, Probenlog.** In Sichtweite eines Tempels erscheint wieder eine Tempelseite statt mehrerer schmaler Tempelbilder nebeneinander (Fehler aus 1.5l, Nr. 439). Ein leerer Wasserschlauch kostet am Fass 2 Einheiten statt 1 (Nr. 447). Ein Zauber auf einen gefallenen Gegner oder Helden wird wie ein Angriff abgewiesen, außer Skelettarius (Nr. 446). Das Probenlog zeigt jetzt auch die Regeneration im Schlaf, Wundfieber nach misslungener Wundheilung und das Treffen mit Olvir oder Treborn Kolberg auf Reisen. Alles gemeldet bzw. gewünscht von Andrean.
 
-**Neu in Version 1.5l: Hauswände links wieder wie im Original.** Das Umdrehen der linken Hauswände (Nr. 438, 443) sah im Spiel schlechter aus als Attics Zeichnung und ist zurückgenommen (auf Wunsch von MiauKuh); die Tempelseiten (Nr. 439) bleiben.
+**Neu in Version 1.5l: Hauswände links wieder wie im Original.** Das Umdrehen der linken Hauswände (Nr. 438, 443) sah im Spiel schlechter aus als Attics Zeichnung und ist zurückgenommen (auf Wunsch von MooMoo); die Tempelseiten (Nr. 439) bleiben.
 
-**Neu in Version 1.5k: Heilungszauber im Kampf, Axxeleratus, „Alte Optionen“, Hauswand links.** Balsam Salabunde, Hexenspeichel, Klarum Purum und Tiere besprechen lassen sich im Kampf jetzt wählen, wie es die Zaubertabelle vorsieht (Nr. 444). „Alte Optionen“ mit einer Fernwaffe ohne Munition kostet nicht mehr die Runde, es kommt die Meldung und man wählt neu (Nr. 445). Die zweite Aktion durch Axxeleratus greift nur noch an, wenn das Ziel erreichbar ist, sonst wartet der Held (Nr. 379, gemeldet von Andrean). Und auch die Hauswand direkt neben der Gruppe steht auf der linken Straßenseite richtig herum, bei Haus 1 erst das Bootsgerüst, dann der Schornstein (Nr. 443, entdeckt von MiauKuh; in 1.5l zurückgenommen). Neu ist außerdem die [Talentliste](Analyse/Talentliste.md): alle 52 Talente mit jeder Stelle, an der das Spiel sie prüft. Die [Zauberliste](Analyse/Zauberliste.md) ist ergänzt.
+**Neu in Version 1.5k: Heilungszauber im Kampf, Axxeleratus, „Alte Optionen“, Hauswand links.** Balsam Salabunde, Hexenspeichel, Klarum Purum und Tiere besprechen lassen sich im Kampf jetzt wählen, wie es die Zaubertabelle vorsieht (Nr. 444). „Alte Optionen“ mit einer Fernwaffe ohne Munition kostet nicht mehr die Runde, es kommt die Meldung und man wählt neu (Nr. 445). Die zweite Aktion durch Axxeleratus greift nur noch an, wenn das Ziel erreichbar ist, sonst wartet der Held (Nr. 379, gemeldet von Andrean). Und auch die Hauswand direkt neben der Gruppe steht auf der linken Straßenseite richtig herum, bei Haus 1 erst das Bootsgerüst, dann der Schornstein (Nr. 443, entdeckt von MooMoo; in 1.5l zurückgenommen). Neu ist außerdem die [Talentliste](Analyse/Talentliste.md): alle 52 Talente mit jeder Stelle, an der das Spiel sie prüft. Die [Zauberliste](Analyse/Zauberliste.md) ist ergänzt.
 
 **Neu in Version 1.5j: Stürze und Zufallsbegegnungen im Probenlog, Symbol „Gruppen vereinen“ nach dem Laden.** Das Probenlog zeigt jetzt bei Stürzen in Fallgruben und durch Falltüren je gestürztem Held den Wurf auf die Zahl der Stürzenden (im Dunkeln ohne Wurf für die ganze Gruppe) und den Schaden, sowie auf Landreisen die Art der Zufallsbegegnung (Landschaftstyp, Begegnungs-W100, Begegnung und bei Kämpfen den Kampfwurf W100 ≤ 33, auf Wunsch von Andrean). Außerdem stimmt das Symbol „Gruppen vereinen“ sofort nach dem Laden eines Spielstands (Nr. 442, gemeldet von Andrean).
 
@@ -70,7 +70,7 @@ Documentation is in German.*
 
 Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von GOG, sonst nichts: kein Python, kein Compiler. (Linux: siehe unten.)
 
-1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5r.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
+1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5s.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
 2. **`PATCHEN.bat`** doppelklicken. Es findet den GOG-Spielordner (oder fragt danach), prüft per Prüfsumme, ob die
    eigene EXE genau die passende ist, und erzeugt daraus `Build\BLADEM_FIX_WICHTIG.EXE` und `Build\BLADEM_FIX_ALLES.EXE`.
    **Die Original-EXE wird nicht verändert**, das Spiel bleibt wie es ist.
@@ -139,7 +139,7 @@ sich per Schalter beheben.
 | Spielstände | **kompatibel**, das Speicherformat ist unverändert |
 | Bauen | `Bauen\BAUEN.bat wichtig` oder `Bauen\BAUEN.bat alles` (Linux: `python3 Bauen/bauen.py wichtig`) → `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `BLADEM_FIX_ALLES.EXE` |
 | Spielen | `BLADEM_FIX_WICHTIG_STARTEN.bat` bzw. `BLADEM_FIX_ALLES_STARTEN.bat` (eigene Spielstand-Ordner) |
-| Stand | statisch vollständig geprüft, in DOSBox gestartet, **268 von 304 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 36 offen (7 von uns nachgestellt, 29 nicht gezielt prüfbar; [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
+| Stand | statisch vollständig geprüft, in DOSBox gestartet, **271 von 306 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 35 offen (3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt prüfbar; [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
 
 Welcher Fehler wie behoben ist und was bewusst nicht geändert wurde: [Bauen/FIXES.md](Bauen/FIXES.md).
 

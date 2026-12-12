@@ -23,6 +23,9 @@
 #include "common.h"
 
 #include "seg002.h"
+#if FIX_0460
+#include "seg007.h"
+#endif
 #include "seg026.h"
 #include "seg028.h"
 #include "seg029.h"
@@ -134,7 +137,37 @@ void npc_farewell(void)
 							char ta_rise_bak = hero_i->saved_talent_increases;
 #endif
 							/* All non-dead heroes in the same group get a chance to increase TA_SCHLEICHEN */
+#if FIX_0460
+							/* Fix 460: Harikas Geschenk hat eigene, je Held auf drei begrenzte Versuche.
+							 * Der Stufenanstiegszaehler zeigt sonst auf den wiederverwendeten Grafikpuffer;
+							 * alte Fehlversuche brechen zu frueh ab oder laufen bis zum Byte-Ueberlauf. */
+							{
+								signed int attempt;
+								signed int randval;
+								for (attempt = 0; attempt < 3 && hero_i->talents[TA_SCHLEICHEN] < 18; attempt++) {
+									hero_i->saved_talent_increases--;
+#ifndef M302de_FEATURE_MOD
+									randval = hero_i->talents[TA_SCHLEICHEN] >= 11 ? random_interval(3, 18) : random_interval(2, 12);
+#else
+									randval = hero_i->talents[TA_SCHLEICHEN] >= 10 ? dice_roll(3, 6, 0) : dice_roll(2, 6, 0);
+#endif
+#if FIX_PROBENLOG
+									{
+										signed int w[5];
+										w[0] = 1; w[1] = TA_SCHLEICHEN; w[2] = hero_i->talents[TA_SCHLEICHEN];
+										w[3] = randval; w[4] = hero_i->talents[TA_SCHLEICHEN] < randval;
+										fix_probenlog(8, hero_i->alias, 5, w);
+									}
+#endif
+									if (hero_i->talents[TA_SCHLEICHEN] < randval) {
+										hero_i->talents[TA_SCHLEICHEN]++;
+										break;
+									}
+								}
+							}
+#else
 							inc_talent_novice(hero_i, TA_SCHLEICHEN);
+#endif
 #if FIX_0255
 							/* The unwanted reduction is done within the function inc_talent_novice(). We revert it. */
 							hero_i->saved_talent_increases = ta_rise_bak;

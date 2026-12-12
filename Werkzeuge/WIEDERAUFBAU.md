@@ -5,7 +5,7 @@ Die Werkbank (DOSBox mit Messfühlern, Compiler-Kopie, Werkzeuge) wird in jeder 
 
 ## Was MooMoo tut
 
-1. Neuen Chat in der Claude-Desktop-App auf dem Rechner **miaukuh** starten.
+1. Neuen Chat in der Claude-Desktop-App auf dem Rechner **MooMoo** starten.
 2. Über „+“ → „Add folder“ freigeben: `…\Q 005 DSA Schicksalsklinge` (und für Spieltests den GOG-Ordner `Realms of Arkania`).
 3. Diesen Satz schicken:
 

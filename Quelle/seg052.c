@@ -15,6 +15,7 @@
  * Uebersetzen: BCC.EXE -mlarge -O- -c -1 -Yo seg052.c
  */
 #include <stdio.h>
+#include <string.h>
 
 #include "v302de.h"
 #include "common.h"
@@ -110,6 +111,13 @@ void do_area_camp(void)
 		}
 
 		if (g_action_id == ACTION_ID_ICON_1) {
+#if FIX_0459
+			/* Fix 459: ESC verwirft die ganze neue Wacheneinteilung; alte Wachen bleiben erhalten */
+			signed char guards_bak[3];
+			signed char guardstatus_bak[8];
+			memcpy(guards_bak, g_area_camp_guards, sizeof(guards_bak));
+			memcpy(guardstatus_bak, g_area_camp_guardstatus, sizeof(guardstatus_bak));
+#endif
 
 			answer = -1;
 
@@ -132,6 +140,9 @@ void do_area_camp(void)
 					do {
 
 						answer = select_hero_ok(g_dtp2);
+#if FIX_0459
+						if (answer == -1) break;
+#endif
 
 						if (answer != -1 && g_area_camp_magicstatus[answer] != 0) {
 							GUI_output(get_ttx(331)); /* "DU KANNST DOCH AUCH KEINE ZWEI DINGE GLEICHZEITIG MACHEN!" */
@@ -144,11 +155,21 @@ void do_area_camp(void)
 						}
 
 					} while (answer == -1);
+#if FIX_0459
+					if (answer == -1) break;
+#endif
 
 					g_area_camp_guardstatus[answer]++;
 					g_area_camp_guards[l_si] = answer;
 				}
 			}
+
+#if FIX_0459
+			if (answer == -1) {
+				memcpy(g_area_camp_guards, guards_bak, sizeof(guards_bak));
+				memcpy(g_area_camp_guardstatus, guardstatus_bak, sizeof(guardstatus_bak));
+			}
+#endif
 
 		} else if (g_action_id == ACTION_ID_ICON_2) {
 

@@ -158,7 +158,9 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 435	ja	Beleg: Osterpatch NRS 2016 (Version 1.2)
 436	nein	Puffergrenze; braucht eine andere Aufteilung der Textpuffer (Speicherplan)
 437	ja	gemeldet von siebenstreich im Crystals-Forum (05.11.2026)
-438	ja	entdeckt von MiauKuh (05.11.2026); Grafik nicht neu, Spalten der vorhandenen Bilder umgeordnet
-439	ja	entdeckt von MiauKuh (05.11.2026); Seitenansicht aus der vorhandenen Tempelfront erzeugt
+438	ja	entdeckt von MooMoo (05.11.2026); Grafik nicht neu, Spalten der vorhandenen Bilder umgeordnet
+439	ja	entdeckt von MooMoo (05.11.2026); Seitenansicht aus der vorhandenen Tempelfront erzeugt
 440	ja	gemeldet von Andrean im Crystals-Forum (11.2026)
 441	ja	gemeldet von Andrean im Crystals-Forum (20.11.2026)
+459	ja	ESC an jeder der drei Auswahlen bricht die neue Einteilung ab und stellt alle bisherigen Wachen und Wachstatus wieder her.
+460	ja	Je lebendem Held der aktiven Gruppe hoechstens drei eigene Schleichen-Steigerungsversuche; Ende nach einem Erfolg oder ab Wert 18. Kein Zugriff auf den Stufenanstiegszaehler. Fix 255 erhaelt wie bisher den Vorrat.

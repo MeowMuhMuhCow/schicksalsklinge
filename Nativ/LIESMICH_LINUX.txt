@@ -13,7 +13,8 @@ NEU IN 1.0.1
   Ubuntu 22.04 oder Debian 12) und startete ohne sie nicht.
 - Frisch und einheitlich aus dem veroeffentlichten Quelltext gebaut
   (Repo schicksalsklinge, Ordner Nativ, Anleitung BAUEN_LINUX.md).
-- Spielinhalt und Fehlerbehebungen unveraendert (Stand Bugfix 1.5r).
+- Spiellogik aktualisiert auf Bugfix 1.5s: Lagerwachen mit ESC abbrechen und
+  Harikas eigene Steigerungsversuche (beide nur ALLES).
 
 1. VORAUSSETZUNGEN
 ------------------

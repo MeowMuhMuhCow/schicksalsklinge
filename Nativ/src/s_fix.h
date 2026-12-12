@@ -1,7 +1,7 @@
 /* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)
  *
- * TESTSTAND (Endstand 1.5r): im Spiel getestet von Andrean (Crystals-Forum), der Rest von uns im Port bzw. unter DOS
- * nachgeprueft oder im Spiel nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
+ * TESTSTAND (1.5s): 271 von 306 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 35 offen:
+ * 3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
  *
  * Stufenschalter (BCC -D..., Vorgabe: Original):
  *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)
@@ -460,6 +460,8 @@
  * FIX_0456   alles    mittel    -       ja         Blaue Keuche: Dauerschaden am Genesungstag kann toeten, danach "KRANKHEIT UEBERWUNDEN"
  * FIX_0457   alles    egal      -       ja         Stufenanstieg: nicht magiebegabter Held mit aufgesparten Zaubersteigerungen (Typwechsel bei der Erschaffung)
  * FIX_0458   alles    egal      ja      ja         Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein (erst ab zwei Misserfolgen)
+ * FIX_0459   alles    egal      -       ja         Lagerwachen lassen sich nicht mit ESC abbrechen
+ * FIX_0460   alles    egal      -       ja         Harikas Abschied benutzt alte Steigerungszaehler aus dem Grafikpuffer
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1749,6 +1751,12 @@
 #endif
 #ifndef FIX_0458
 #define FIX_0458 FIX_STUFE_AX
+#endif
+#ifndef FIX_0459
+#define FIX_0459 FIX_STUFE_A
+#endif
+#ifndef FIX_0460
+#define FIX_0460 FIX_STUFE_A
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):

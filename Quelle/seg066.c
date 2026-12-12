@@ -1671,7 +1671,7 @@ void load_town_texture(signed int x, signed int y, signed int nvf_no, signed int
 	process_nvf_extraction(&nvf);
 
 	/* Original-Bug 438: die Seitenwaende der Haeuser (Bilder 4..9 und 14..19) stehen auf der linken Strassenseite
-	 * verkehrt herum (siehe fix_seite_umkehren). Gemeldet von MiauKuh (Crystals-Forum). */
+	 * verkehrt herum (siehe fix_seite_umkehren). Gemeldet von MooMoo (Crystals-Forum). */
 #if FIX_0439
 	/* Kein "else" vor dem Block von Fix 438: ist Fix 438 abgeschaltet (1.5l), haengte sich das else sonst an
 	 * "copy_width = width;", bei Tempelseiten blieb die Breite ungesetzt (mehrere Tempelbilder nebeneinander,
@@ -1691,7 +1691,7 @@ void load_town_texture(signed int x, signed int y, signed int nvf_no, signed int
 #if FIX_0443
 		/* Fix 443: auch die Wand direkt neben der Gruppe (4 und 8 bzw. 14 und 18) steht links verkehrt herum.
 		 * Haus 1: vorbeigehend kommt erst das Bootsgeruest, dann der Schornstein; das Spiel zeigte links den
-		 * Schornstein vorn und das Geruest dahinter (gemeldet von MiauKuh, Crystals-Forum). */
+		 * Schornstein vorn und das Geruest dahinter (gemeldet von MooMoo, Crystals-Forum). */
 		|| (nvf_no % 10 == 4) || (nvf_no % 10 == 8)
 #endif
 		)) {
