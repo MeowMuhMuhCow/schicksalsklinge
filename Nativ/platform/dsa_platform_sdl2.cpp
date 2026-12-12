@@ -94,6 +94,28 @@ static int         g_fast_replay   = 0;
 static uint32_t    g_poll_step     = 0;
 static FILE       *g_record_fp     = NULL;
 
+#if defined(__linux__)
+#include <errno.h> /* program_invocation_name */
+/* K117: Pfad des Programms. Startet das Startskript das Spiel ueber den mitgelieferten Lader
+ * (lib/glibc/ld-linux-x86-64.so.2 --library-path ... SCHICK_PORT_...), zeigt /proc/self/exe auf den Lader;
+ * dann gilt argv[0] (program_invocation_name). Sonst landeten absturz.log und Spielstaende/ in lib/glibc/. */
+static ssize_t schick_programmpfad_linux(char *buf, size_t size) {
+    ssize_t len = readlink("/proc/self/exe", buf, size - 1);
+    if (len <= 0) return len;
+    buf[len] = '\0';
+    const char *name = strrchr(buf, '/');
+    name = name ? name + 1 : buf;
+    if (strncmp(name, "ld-linux", 8) == 0 && program_invocation_name && program_invocation_name[0]) {
+        char echt[PATH_MAX];
+        if (realpath(program_invocation_name, echt) && strlen(echt) < size) {
+            strcpy(buf, echt);
+            return (ssize_t)strlen(buf);
+        }
+    }
+    return len;
+}
+#endif
+
 static void init_exe_dir_once(void) {
     if (g_exe_dir[0]) return;
 #ifdef _WIN32
@@ -111,7 +133,7 @@ static void init_exe_dir_once(void) {
     }
 #elif defined(__linux__)
     char mod_path[512] = "";
-    ssize_t len = readlink("/proc/self/exe", mod_path, sizeof(mod_path) - 1);
+    ssize_t len = schick_programmpfad_linux(mod_path, sizeof(mod_path));
     if (len > 0) {
         mod_path[len] = '\0';
         char *last_sep = strrchr(mod_path, '/');

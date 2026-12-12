@@ -10,6 +10,12 @@ Verwendung:
     python3 Port/bauen_port.py alle_stufen      # baut alle 3 Stufen (ORIG, WICHTIG, ALLES + SCHICK_PORT.EXE)
     python3 Port/bauen_port.py alles -DFIX_0042=0 -DSKIP_COPY_PROTECTION=0
 
+Linux (64 Bit, K117):
+    python3 bauen_port.py alle_stufen --linux --build-dir=/tmp/schick_bau --out-dir=build_linux
+    -> SCHICK_PORT_ORIG, SCHICK_PORT_WICHTIG, SCHICK_PORT_ALLES, SCHICK_PORT (= ALLES) im --out-dir
+       (Standard build/). Lader /lib64/ld-linux-x86-64.so.2, RPATH nur $ORIGIN/lib; nach dem Linken wird das
+       geprueft. Fuer ein Paket immer einen leeren --build-dir nehmen. Paket: tools/paket_linux.py (BAUEN_LINUX.md).
+
 Ablauf:
 1. Fuehrt Port/tools/prepare_sources.py aus (kopiert Quelle/ dieser Fassung (MooMoo)
    nach Port/src/, erzeugt datseg_status.h und wendet die nativen Port-Anpassungen
@@ -79,6 +85,111 @@ def run_cmd_win(cmd_str: str, cwd: Path = WIN_BUILD_DIR) -> tuple[int, str]:
     return res.returncode, res.stdout
 
 
+
+
+def toolchain_ordner(arch_flag: str = "-m64") -> Path | None:
+    """Wurzel einer ausgepackten Ubuntu-Toolchain (GCC 15, SDL2) oder None (dann gcc/g++ des Systems).
+
+    SCHICK_TOOLCHAIN=ORDNER legt sie fest. Sonst gilt der Ordner, in dem der Compiler (ggf. ein Wrapper in
+    ~/.local/bin) libSDL2.so findet: <Wurzel>/usr/lib/<Triplet>/libSDL2.so, sofern dort auch der GCC 15 liegt.
+    """
+    if os.environ.get("SCHICK_TOOLCHAIN"):
+        return Path(os.environ["SCHICK_TOOLCHAIN"])
+    env = os.environ.copy()
+    env["PATH"] = f"{Path.home() / '.local' / 'bin'}:{env.get('PATH', '')}"
+    try:
+        aus = subprocess.run(["bash", "-c", f"g++ {arch_flag} -print-file-name=libSDL2.so"], env=env, text=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    p = Path(os.path.normpath(aus)) if aus and os.path.isabs(aus) else None
+    if p is None or not p.exists() or len(p.parents) < 4:
+        return None
+    wurzel = p.parents[3]
+    return wurzel if wurzel != Path("/") and (wurzel / "usr/bin/x86_64-linux-gnu-g++-15").exists() else None
+
+
+LINUX_LADER = {"-m64": "/lib64/ld-linux-x86-64.so.2", "-m32": "/lib/ld-linux.so.2"}
+LINUX_OUT_DIR: Path | None = None  # --out-dir=... (Standard: build/ neben diesem Skript)
+
+
+def linux_toolchain(arch_flag: str) -> tuple[str, str, list[str]]:
+    """C++-Compiler, Include-Schalter und Bibliotheksordner (nur fuer -rpath-link) der Linux-Toolchain.
+
+    Gibt es eine ausgepackte Ubuntu-Toolchain (toolchain_ordner), wird sie benutzt (so entstand das Paket),
+    sonst gcc/g++ des Systems (z. B. Pakete g++ und libsdl2-dev).
+    """
+    tc = toolchain_ordner(arch_flag)
+    if tc is None:
+        return "g++", "", []
+    tc_inc = (
+        f"-isystem {tc}/usr/include/c++/15 "
+        f"-isystem {tc}/usr/include/x86_64-linux-gnu/c++/15 "
+        f"-isystem {tc}/usr/include/x86_64-linux-gnu "
+        f"-isystem {tc}/usr/include/SDL2 "
+        f"-isystem {tc}/usr/include"
+    )
+    cxx = (
+        f"{tc}/usr/bin/x86_64-linux-gnu-g++-15 "
+        f"-B{tc}/usr/libexec/gcc/x86_64-linux-gnu/15 "
+        f"-B{tc}/usr/lib/gcc/x86_64-linux-gnu/15 "
+        f"-B{tc}/usr/lib/x86_64-linux-gnu "
+        f"-L{tc}/usr/lib/x86_64-linux-gnu "
+        f"-L{tc}/lib/x86_64-linux-gnu"
+    )
+    libdirs = [f"{tc}/usr/lib/x86_64-linux-gnu", f"{tc}/usr/lib/x86_64-linux-gnu/pulseaudio", f"{tc}/lib/x86_64-linux-gnu"]
+    return cxx, tc_inc, libdirs
+
+
+def elf_lader_und_suchpfade(pfad: Path) -> tuple[str, list[str]]:
+    """Programm-Interpreter (Lader) und alle RPATH/RUNPATH-Eintraege einer ELF-Datei (32 oder 64 Bit)."""
+    import struct
+    d = pfad.read_bytes()
+    if d[:4] != b"\x7fELF":
+        raise RuntimeError(f"{pfad.name} ist keine ELF-Datei.")
+    b64 = d[4] == 2
+    if b64:
+        e_phoff = struct.unpack_from("<Q", d, 32)[0]
+        e_phentsize, e_phnum = struct.unpack_from("<HH", d, 54)
+    else:
+        e_phoff = struct.unpack_from("<I", d, 28)[0]
+        e_phentsize, e_phnum = struct.unpack_from("<HH", d, 42)
+    lader, loads, dyn = "", [], None
+    for i in range(e_phnum):
+        o = e_phoff + i * e_phentsize
+        if b64:
+            p_type, _, p_offset, p_vaddr, _, p_filesz = struct.unpack_from("<IIQQQQ", d, o)
+        else:
+            p_type, p_offset, p_vaddr, _, p_filesz = struct.unpack_from("<IIIII", d, o)
+        if p_type == 3:
+            lader = d[p_offset:p_offset + p_filesz].split(b"\0")[0].decode("latin-1")
+        elif p_type == 1:
+            loads.append((p_vaddr, p_offset, p_filesz))
+        elif p_type == 2:
+            dyn = (p_offset, p_filesz)
+    pfade: list[str] = []
+    if dyn:
+        fmt, gr = ("<qQ", 16) if b64 else ("<iI", 8)
+        eintraege = [struct.unpack_from(fmt, d, dyn[0] + k) for k in range(0, dyn[1], gr)]
+        strtab_va = next(v for t, v in eintraege if t == 5)
+        strtab = next(off + strtab_va - va for va, off, sz in loads if va <= strtab_va < va + sz)
+        for t, v in eintraege:
+            if t in (15, 29):
+                pfade += d[strtab + v:d.index(b"\0", strtab + v)].decode("latin-1").split(":")
+    return lader, pfade
+
+
+def pruefe_elf_pfade(pfad: Path, arch_flag: str) -> None:
+    """Abbruch, wenn das Programm einen anderen Lader als den Standardort oder einen Suchpfad ausser $ORIGIN enthaelt
+    (z. B. /tmp/... einer ausgepackten Toolchain - so ein Programm startet auf keinem anderen Rechner)."""
+    lader, pfade = elf_lader_und_suchpfade(pfad)
+    soll = LINUX_LADER.get(arch_flag, LINUX_LADER["-m64"])
+    fremd = [p for p in pfade if not p.startswith("$ORIGIN")]
+    if lader != soll or fremd or not pfade:
+        raise RuntimeError(f"{pfad.name}: Lader '{lader}' (Soll {soll}), Suchpfade {pfade} - nicht verteilbar.")
+    print(f"      Pruefung: Lader {lader}, RPATH {':'.join(pfade)}")
+
+
 def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], copy_to_default: bool, linux_build_dir: Path, arch_flag: str = "-m64") -> Path:
     obj_dir = linux_build_dir / f"obj_linux_fix{fix_bugs}"
     obj_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +197,7 @@ def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], co
     def_flags = [f"-DFIX_BUGS={fix_bugs}", "-DSKIP_COPY_PROTECTION=1"] + extra_defines
     def_str = " ".join(def_flags)
 
-    tc_inc = "-I/tmp/linux_tc/usr/include/x86_64-linux-gnu -I/tmp/linux_tc/usr/include" if Path("/tmp/linux_tc/usr/include").exists() else ""
+    cxx_linux, tc_inc, tc_libdirs = linux_toolchain(arch_flag)
     c_files = sorted((linux_build_dir / "src").glob("*.c"))
     h_mtime = max((p.stat().st_mtime for p in (linux_build_dir / "src").glob("*.h")), default=0.0)
     dirty_c: list[str] = []
@@ -130,21 +241,21 @@ def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], co
         (
             "dbopl.cpp",
             linux_build_dir / "third_party/dbopl/dbopl.cpp",
-            f"g++ {arch_flag} -O2 -Ithird_party/dbopl {tc_inc} "
+            f"{cxx_linux} {arch_flag} -O2 -Ithird_party/dbopl {tc_inc} "
             f"-c third_party/dbopl/dbopl.cpp -o {obj_dir.name}/dbopl.o",
             obj_dir / "dbopl.o",
         ),
         (
             "dsa_platform_sdl2.cpp",
             linux_build_dir / "platform/dsa_platform_sdl2.cpp",
-            f"g++ {arch_flag} -O2 -Iplatform -Ithird_party/dbopl {tc_inc} "
+            f"{cxx_linux} {arch_flag} -O2 -Iplatform -Ithird_party/dbopl {tc_inc} "
             f"-c platform/dsa_platform_sdl2.cpp -o {obj_dir.name}/dsa_platform_sdl2.o",
             obj_dir / "dsa_platform_sdl2.o",
         ),
         (
             "dsa_intro.cpp",
             linux_build_dir / "platform/dsa_intro.cpp",
-            f"g++ {arch_flag} -O2 -Iplatform {tc_inc} "
+            f"{cxx_linux} {arch_flag} -O2 -Iplatform {tc_inc} "
             f"-c platform/dsa_intro.cpp -o {obj_dir.name}/dsa_intro.o",
             obj_dir / "dsa_intro.o",
         ),
@@ -168,17 +279,27 @@ def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], co
     ]
     rsp_file.write_text("\n".join(rsp_items) + "\n", encoding="utf-8")
 
-    rpath_flag = "-Wl,-rpath,'$ORIGIN/lib' -rdynamic" if sys.platform.startswith("linux") else ""
+    # K117: Lader fest am Standardort, Suchpfad (RPATH, gilt auch fuer die Abhaengigkeiten von libSDL2) nur der
+    # Ordner lib/ neben dem Programm. Die Toolchain-Ordner stehen nur in -rpath-link (fuer den Linker, nicht im Programm).
+    rpath_flag = (
+        f"-Wl,--dynamic-linker={LINUX_LADER.get(arch_flag, LINUX_LADER['-m64'])} "
+        "-Wl,--disable-new-dtags "
+        "-Wl,-rpath,'$ORIGIN/lib' "
+        + (f"-Wl,-rpath-link,{':'.join(tc_libdirs)} " if tc_libdirs else "")
+        + "-Wl,--allow-shlib-undefined -rdynamic"
+    ) if sys.platform.startswith("linux") else ""
     dl_flag = "-ldl" if sys.platform.startswith("linux") else ""
     link_cmd = (
-        f"g++ {arch_flag} {rpath_flag} -o {bin_name} @{rsp_file.name} -lSDL2 -lm -lpthread {dl_flag}"
+        f"{cxx_linux} {arch_flag} {rpath_flag} -o {bin_name} @{rsp_file.name} -lSDL2 -lm -lpthread {dl_flag}"
     )
     rc, out = run_cmd_win(link_cmd, cwd=linux_build_dir)
     if rc != 0:
         print(out, file=sys.stderr)
         raise RuntimeError(f"Linken von {bin_name} fehlgeschlagen.")
 
-    build_out_dir = PORT_DIR / "build"
+    if sys.platform.startswith("linux"):
+        pruefe_elf_pfade(linux_build_dir / bin_name, arch_flag)
+    build_out_dir = LINUX_OUT_DIR or (PORT_DIR / "build")
     build_out_dir.mkdir(parents=True, exist_ok=True)
     out_bin = build_out_dir / bin_name
     shutil.copy2(linux_build_dir / bin_name, out_bin)
@@ -323,12 +444,13 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
 
 
 def main() -> int:
-    global WIN_BUILD_DIR, MINGW_BIN_WSL
+    global WIN_BUILD_DIR, MINGW_BIN_WSL, LINUX_OUT_DIR
     stufe_arg = "alles"
     extra_defines: list[str] = []
     force_prep = False
     target_linux = False
     arch_flag = "-m64"
+    linux_build_arg: Path | None = None
 
     for arg in sys.argv[1:]:
         if arg == "--prep":
@@ -341,6 +463,9 @@ def main() -> int:
             arch_flag = arg.split("=", 1)[1]
         elif arg.startswith("--build-dir="):
             WIN_BUILD_DIR = Path(arg.split("=", 1)[1])
+            linux_build_arg = Path(arg.split("=", 1)[1])
+        elif arg.startswith("--out-dir="):
+            LINUX_OUT_DIR = Path(arg.split("=", 1)[1]).resolve()
         elif arg.startswith("--mingw-bin="):
             MINGW_BIN_WSL = arg.split("=", 1)[1]
         elif arg.startswith("-D"):
@@ -369,7 +494,8 @@ def main() -> int:
         print("[1/3] Port/src/ ist aktuell (prepare_sources.py unveraendert).")
 
     if target_linux:
-        linux_build_dir = Path("/tmp/schick_linux_build")
+        # Bauordner: --build-dir=... (fuer ein Paket immer leer: Objekte werden nur nach Dateizeit neu uebersetzt)
+        linux_build_dir = (linux_build_arg or Path("/tmp/schick_linux_build")).resolve()
         print(f"[2/3] Synchronisiere Quellen nach {linux_build_dir}...")
         linux_build_dir.mkdir(parents=True, exist_ok=True)
         (linux_build_dir / "src" / "AIL").mkdir(parents=True, exist_ok=True)

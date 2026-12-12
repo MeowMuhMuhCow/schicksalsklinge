@@ -1,6 +1,19 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
+Version 1.0.1 (12.12.2026)
 ===========================================================================
+
+NEU IN 1.0.1
+------------
+- Laeuft jetzt auf jedem x86_64-Linux ohne zusaetzliche Pakete: Alle
+  benoetigten Bibliotheken liegen unter lib/ bei (SDL2, X11, Wayland,
+  PulseAudio, ALSA usw.), dazu eine eigene C-Bibliothek (lib/glibc/).
+  Version 1.0 brachte nur SDL2 mit, verlangte rund 18 installierte
+  Bibliotheken und eine C-Bibliothek ab glibc 2.38 (also z. B. nicht
+  Ubuntu 22.04 oder Debian 12) und startete ohne sie nicht.
+- Frisch und einheitlich aus dem veroeffentlichten Quelltext gebaut
+  (Repo schicksalsklinge, Ordner Nativ, Anleitung BAUEN_LINUX.md).
+- Spielinhalt und Fehlerbehebungen unveraendert (Stand Bugfix 1.5r).
 
 1. VORAUSSETZUNGEN
 ------------------
@@ -8,8 +21,18 @@ Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
   GOG-Version "Realms of Arkania: Blade of Destiny", Steam, Lutris oder Heroic).
   Gross-/Kleinschreibung der Spieldateien (SCHICK.DAT / schick.dat) spielt
   unter Linux keine Rolle.
-- 64-Bit-Linux (x86_64) mit SDL2 (libSDL2-2.0.so.0 liegt bereits unter lib/ bei)
-  sowie Python 3 (optional python3-tk fuer das grafische Probenlog-Fenster).
+- 64-Bit-Linux (x86_64) mit X11 oder Wayland (XWayland) und PulseAudio
+  bzw. PipeWire. Es muessen KEINE Pakete installiert werden: Die
+  Startskripte starten das Spiel ueber den mitgelieferten Lader
+  lib/glibc/ld-linux-x86-64.so.2 mit den Bibliotheken aus lib/.
+- Wer die C-Bibliothek des Systems verwenden moechte (mindestens glibc 2.43,
+  z. B. Ubuntu 26.04): SCHICK_SYSTEM_GLIBC=1 setzen
+  oder das Programm direkt starten (./SCHICK_PORT_ALLES --gamedir ...);
+  die uebrigen Bibliotheken kommen auch dann aus lib/.
+- Python 3 nur fuer das Probenlog (optional python3-tk fuer das grafische
+  Probenlog-Fenster).
+- Liste der mitgelieferten Bibliotheken mit Paket und Version:
+  lib/BIBLIOTHEKEN.txt, Lizenztexte: lib/lizenzen/.
 
 2. SPIELPFAD
 ------------

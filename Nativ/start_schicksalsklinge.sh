@@ -8,9 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT_EXE_NAME="${PORT_EXE_NAME:-SCHICK_PORT}"
 PROBENLOG="${PROBENLOG:-0}"
 
-if [[ -d "$SCRIPT_DIR/lib" ]]; then
-    export LD_LIBRARY_PATH="$SCRIPT_DIR/lib:${LD_LIBRARY_PATH:-}"
-fi
+# Bibliotheken: siehe Abschnitt "Starten" am Ende (K117, Paket 1.0.1). Kein LD_LIBRARY_PATH, damit Python/Tk
+# (Probenlog-Fenster) weiter die Bibliotheken des Systems nimmt.
 
 if [[ $# -ge 1 && ( "$1" == "--probenlog" || "$1" == "log" ) ]]; then
     PROBENLOG=1
@@ -142,4 +141,20 @@ if [[ "$PROBENLOG" == "1" ]]; then
 fi
 
 echo "Starte Schicksalsklinge ($BASE_NAME) mit Spieldaten aus: $SPIELPFAD"
+
+# Starten (K117, Paket 1.0.1)
+#   Standard: ueber den mitgelieferten Lader lib/glibc/ld-linux-x86-64.so.2 mit der mitgelieferten C-Bibliothek
+#   (glibc). So braucht das Spiel keine Pakete des Systems und laeuft auch mit aelterer System-glibc.
+#   SCHICK_SYSTEM_GLIBC=1: stattdessen direkt starten (C-Bibliothek des Systems, mindestens glibc 2.43).
+#   Alle uebrigen Bibliotheken (SDL2, X11, Wayland, PulseAudio, ALSA ...) kommen in beiden Faellen aus lib/.
+LIB_DIR="$SCRIPT_DIR/lib"
+LADER="$LIB_DIR/glibc/ld-linux-x86-64.so.2"
+# Fensterklasse fuer Taskleiste/Fensterverwaltung (sonst "ld-linux-x86-64.so.2" beim Start ueber den Lader)
+export SDL_VIDEO_X11_WMCLASS="${SDL_VIDEO_X11_WMCLASS:-$BASE_NAME}"
+export SDL_VIDEO_WAYLAND_WMCLASS="${SDL_VIDEO_WAYLAND_WMCLASS:-$BASE_NAME}"
+if [[ "${SCHICK_SYSTEM_GLIBC:-0}" != "1" && -f "$LADER" ]]; then
+    [[ -x "$LADER" ]] || chmod +x "$LADER" 2>/dev/null || true
+    "$LADER" --library-path "$LIB_DIR/glibc:$LIB_DIR" "$PORT_BIN" --gamedir "$SPIELPFAD" "$@"
+    exit $?
+fi
 "$PORT_BIN" --gamedir "$SPIELPFAD" "$@"

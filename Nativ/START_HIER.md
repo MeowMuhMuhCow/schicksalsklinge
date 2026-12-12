@@ -72,6 +72,7 @@ SPIELPFAD="/pfad/zu/Schicksalsklinge" ./start_schicksalsklinge.sh
 # oder direkt:
 ./build/SCHICK_PORT "/pfad/zu/Schicksalsklinge"
 ```
+Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt im Nordlandtrilogie-Release; selbst bauen und schnüren: [`BAUEN_LINUX.md`](BAUEN_LINUX.md).
 
 ---
 

@@ -1413,12 +1413,25 @@ struct IntroVm {
 
 static bool load_intro_file_ci(const char *filename, std::vector<uint8_t> &out) {
     const char *gd = dsa_platform_get_game_dir();
+#if !defined(_WIN32)
+    /* Linux/macOS: zuerst den aufgeloesten Pfad (Gross-/Kleinschreibung der Spieldateien egal) */
+    char resolved_buf[1024] = "";
+    dsa_platform_resolve_path(filename, resolved_buf, sizeof(resolved_buf));
+    std::string candidates[4];
+    candidates[0] = resolved_buf;
+    candidates[1] = filename;
+    if (gd && gd[0]) {
+        candidates[2] = std::string(gd) + "/" + filename;
+        candidates[3] = std::string(gd) + "\\" + filename;
+    }
+#else
     std::string candidates[4];
     candidates[0] = filename;
     if (gd && gd[0]) {
         candidates[1] = std::string(gd) + "/" + filename;
         candidates[2] = std::string(gd) + "\\" + filename;
     }
+#endif
     for (const std::string &path : candidates) {
         if (path.empty()) continue;
         FILE *fp = std::fopen(path.c_str(), "rb");
