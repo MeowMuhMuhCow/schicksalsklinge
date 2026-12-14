@@ -375,6 +375,7 @@
 373	seg039	place_obj_on_cb
 374	seg039	FIG_load_enemy_sprites
 375	seg039	FIG_init_enemies
+1205	seg039	fix_free_start_square
 376	seg039	FIG_init_heroes
 377	seg040	FIG_chessboard_init
 378	seg040	FIG_preload_gfx
