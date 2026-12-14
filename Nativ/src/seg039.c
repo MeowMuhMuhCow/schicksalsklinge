@@ -132,6 +132,12 @@ void fill_enemy_sheet(const signed int enemy_id, const signed char monster_id, c
 
 	/* roll out LE and save it to the sheet */
 	sheet->le_orig = dice_template(monster->le);
+#if FIX_0462
+	/* Fix 462: der feste Teil der Wuerfelformel ist ein Byte mit Vorzeichen, der Wert 150 des Lindwurms wird zu -106 */
+	if (sheet->le_orig < 0) {
+		sheet->le_orig += 256;
+	}
+#endif
 
 	/* Feature mod 1: avoid the a posteriori weakening of the enemies (5/6 LE) of the original game. */
 #ifndef M302de_FEATURE_MOD
