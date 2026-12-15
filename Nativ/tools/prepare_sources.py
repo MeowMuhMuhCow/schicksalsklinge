@@ -3688,7 +3688,9 @@ const uint8_t g_palette_fight2[32][3] = {
 
 #endif""",
         """#else
-	g_vga_memstart = (unsigned char*)calloc(320 * 200, sizeof(unsigned char));
+	/* 64 KB wie das VGA-Segment unter DOS: Kampftexte stehen in Zeile 194 (fight_printer in seg005, Zaubername
+	 * in seg042), ihre Zeichen sind 7 Pixel hoch und reichen bis Zeile 200. Mit 64000 Bytes ueberschrieben sie den naechsten Speicherblock. */
+	g_vga_memstart = (unsigned char*)calloc(0x10000, sizeof(unsigned char));
 	g_vga_backbuffer = g_vga_memstart;
 	g_buffer_xx = (uint8_t*)calloc(320 * 200, sizeof(uint8_t));
 	if ((g_vga_memstart == NULL) || (g_buffer_xx == NULL)) error = 1;
