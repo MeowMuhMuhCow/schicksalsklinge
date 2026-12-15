@@ -213,6 +213,15 @@ void tevent_071(void)
 	signed int i;
 	struct struct_hero *hero;
 
+#if FIX_0464
+	/* Fix 464: g_tevents_tab nennt Ereignis 71 auch fuer Oberorken <-> Felsteyn. Dort fliesst der Hjaldorval, nicht der
+	 * Thossel: statt des Monolithen kommt der Kraeuterplatz, den sonst niemand aufruft. */
+	if (gs_travel_route_ptr == &g_land_routes[LROUTE_ID_OBERORKE_FELSTEYN - 1]) {
+		tevent_unused_herb_swim();
+		return;
+	}
+#endif
+
 	/* Perception + 8, Sinnesschaerfe + 8 */
 	if ((test_talent((hero = get_first_hero_available_in_group()), TA_SINNESSCHAERFE, 8) > 0) && !gs_tevent071_flag)
 	{
