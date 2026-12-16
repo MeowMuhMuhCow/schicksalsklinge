@@ -4,7 +4,7 @@
 
 **Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
 
-**Neu in Version 1.5s:** Lagerwachen lassen sich mit ESC abbrechen (Nr. 459); Harikas Abschied gibt jedem berechtigten Helden bis zu drei eigene Schleichen-Steigerungsversuche (Nr. 460). Beide nur in ALLES. Andrean hat 271 von 306 Korrekturen im Spiel bestätigt, 35 bleiben offen. Neu bestätigt sind 458, 45, 216 und 425; 196 war irrtümlich als getestet geführt. Der genaue [Teststand](BUGFIXES.md#teststand) steht in der Änderungsliste. Das Linux-Paket 1.0.1 enthält alle Bibliotheken und die neue Spiellogik.
+**Neu in Version 1.5s:** Lagerwachen lassen sich mit ESC abbrechen (Nr. 459); Harikas Abschied gibt jedem berechtigten Helden bis zu drei eigene Schleichen-Steigerungsversuche (Nr. 460). Beide nur in ALLES. Andrean hat 275 von 306 Korrekturen im Spiel geprüft, 31 bleiben offen. Neu sind 31, 459, 460 sowie der Ablauf von 263 ohne sichtbare Bestätigung des Textwechsels. Der genaue [Teststand](BUGFIXES.md#teststand) steht in der Änderungsliste. Das Linux-Paket 1.0.1 enthält alle Bibliotheken und die neue Spiellogik.
 
 **Neu in Version 1.5q: Testspielstände, Probenlog für Göttergunst und Krankheiten, Blaue Keuche, Stufenanstieg.** In den Testspielständen fehlte Held JOERG unter DOSBox (Name mit Ö) – repariert. Das Probenlog zeigt jetzt jede Änderung der Göttergunst mit Anlass (Nr. 70 prüfbar), den täglichen Krankheitsverlauf (Nr. 266) und den freien Gegenschlag nach einem Patzer (Nr. 31). Der Dauerschaden am Genesungstag der Blauen Keuche tötet nicht mehr (Nr. 456), nicht magiebegabte Helden werden beim Stufenanstieg nicht mehr nach Zaubersteigerungen gefragt (Nr. 457). Testfassung mit häufigem Taschendieb (Nr. 64), neuer Testspielstand `KRANK2`, berichtigte Prüfhinweise u. a. zu Nr. 187.
 
@@ -139,7 +139,7 @@ sich per Schalter beheben.
 | Spielstände | **kompatibel**, das Speicherformat ist unverändert |
 | Bauen | `Bauen\BAUEN.bat wichtig` oder `Bauen\BAUEN.bat alles` (Linux: `python3 Bauen/bauen.py wichtig`) → `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `BLADEM_FIX_ALLES.EXE` |
 | Spielen | `BLADEM_FIX_WICHTIG_STARTEN.bat` bzw. `BLADEM_FIX_ALLES_STARTEN.bat` (eigene Spielstand-Ordner) |
-| Stand | statisch vollständig geprüft, in DOSBox gestartet, **271 von 306 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 35 offen (3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt prüfbar; [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
+| Stand | statisch vollständig geprüft, in DOSBox gestartet, **275 von 306 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 31 offen (62 im Port nachgestellt, 30 nicht gezielt prüfbar; [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
 
 Welcher Fehler wie behoben ist und was bewusst nicht geändert wurde: [Bauen/FIXES.md](Bauen/FIXES.md).
 
