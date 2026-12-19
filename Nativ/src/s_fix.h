@@ -462,6 +462,8 @@
  * FIX_0458   alles    egal      ja      ja         Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein (erst ab zwei Misserfolgen)
  * FIX_0459   alles    egal      -       ja         Lagerwachen lassen sich nicht mit ESC abbrechen
  * FIX_0460   alles    egal      -       ja         Harikas Abschied benutzt alte Steigerungszaehler aus dem Grafikpuffer
+ * FIX_0462   alles    egal      -       ja         Lindwurm beginnt den Kampf mit negativer LE
+ *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1757,6 +1759,13 @@
 #endif
 #ifndef FIX_0460
 #define FIX_0460 FIX_STUFE_A
+#endif
+#ifndef FIX_0462
+#if defined(__BORLANDC__)
+#define FIX_0462 0
+#else
+#define FIX_0462 FIX_STUFE_A
+#endif
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
