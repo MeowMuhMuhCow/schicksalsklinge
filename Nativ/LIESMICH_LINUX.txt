@@ -1,13 +1,19 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.2 (21.12.2026)
+Version 1.0.3 (21.12.2026)
 ===========================================================================
 
-NEU IN 1.0.2
+NEU IN 1.0.3
 ------------
-- Ohne OGG-Musik wechselt das Spiel zum eingebauten AdLib-Synth (OPL2).
-  Das gilt auch bei fehlenden einzelnen Stuecken. Der originale Vorspann
-  hat nur CD-Spuren. Die Synth-Musik beginnt im Spiel oder Heldengenerator.
+- CD-Audio sucht pro Titel zuerst MUSIC/TrackNN.ogg, dann das eigene
+  CUE/BIN-Image. Ohne beides spielt im Spiel der AdLib-Synth (OPL2).
+  Der Vorspann der CD-Fassung braucht die Audiospuren 02 und 03.
+- CUE-Datei unter --optionen waehlen oder direkt angeben, zum Beispiel
+  ./start_schicksalsklinge.sh "/pfad/zum/Spiel" --musik=cd --cue="/pfad/Spiel CD.cue"
+  Das Skript merkt sich den Pfad. Mit --cue= die Auswahl aufheben.
+  Unterstuetzt werden BINARY mit 2352 Bytes je Sektor und TRACK nn AUDIO.
+  Die Spieldaten muessen weiterhin im Spielordner bereitstehen.
+- Der Synth spielt die notierten Tonlaengen ohne Haltepedal im XMIDI-Takt.
 - Optionen anzeigen und speichern, zum Beispiel mit
   ./start_schicksalsklinge.sh "/pfad/zum/Spiel" --optionen
   Oder direkt --musik=cd (CD-Audio/OGG), --musik=gm (Synth, unter Linux

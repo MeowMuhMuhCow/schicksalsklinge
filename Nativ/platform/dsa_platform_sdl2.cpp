@@ -48,6 +48,7 @@ static inline void SDL_SetFullscreenOverrideRes(int w, int h) {
 #endif
 
 #include "dbopl.h"
+#include "dsa_cue.h"
 
 static void dsa_save_bmp(const char *path);
 static void keyq_push(unsigned short bios_key);
@@ -2783,7 +2784,6 @@ static AdlibTimbre g_adlib_drums[128];
 
 struct OplVoice {
     int      active;
-    int      sustained;
     uint8_t  channel;
     uint8_t  note;
     uint8_t  velocity;
@@ -2799,7 +2799,6 @@ struct OplVoice {
 
 struct GmActiveNote {
     int      active;
-    int      sustained;
     uint8_t  channel;
     uint8_t  note;
     uint32_t remain_ticks;
@@ -2822,8 +2821,14 @@ extern "C" int stb_vorbis_decode_filename(const char *filename, int *channels, i
 
 #ifdef _WIN32
 static HMIDIOUT     g_hmidi_out = NULL;
+static HANDLE       g_gm_clock = NULL;
+static HANDLE       g_gm_stop = NULL;
 #endif
+static bool         g_midi_log = false;
+static uint32_t     g_midi_tick = 0;
 static int          g_music_mode = DSA_MUSIC_MODE_CD;
+static bool         g_prefer_cd = true;
+static bool         g_cd_from_image = false;
 static bool         g_music_explicit = false;
 
 /* CD-Audio-Spuren (MUSIC/Track02..15.OGG der GOG-Fassung, übernommen nach MobileEyes Commit 4638425f, GPL v3) */
@@ -2839,7 +2844,6 @@ static uint8_t      g_chan_prog[16];
 static uint8_t      g_chan_vol[16];
 static uint8_t      g_chan_expr[16];
 static uint8_t      g_chan_pan[16];
-static uint8_t      g_chan_sustain[16];
 static int16_t      g_chan_bend[16];
 
 static uint8_t     *g_xmi_evnt_buf = NULL;
@@ -2884,7 +2888,9 @@ static void gm_send_short(uint8_t st, uint8_t d1, uint8_t d2) {
 #ifdef _WIN32
     if (g_hmidi_out) {
         DWORD msg = (DWORD)st | ((DWORD)d1 << 8) | ((DWORD)d2 << 16);
-        midiOutShortMsg(g_hmidi_out, msg);
+        MMRESULT rc = midiOutShortMsg(g_hmidi_out, msg);
+        if (g_midi_log) fprintf(stderr, "[GM] %u %02x %u %u rc=%u ms=%lu\n",
+                                (unsigned)g_midi_tick, st, d1, d2, (unsigned)rc, timeGetTime());
     }
 #else
     (void)st; (void)d1; (void)d2;
@@ -2908,6 +2914,7 @@ static void gm_all_notes_off(void) {
     for (int c = 0; c < 16; ++c) {
         gm_send_short((uint8_t)(0xB0 | c), 64, 0);  /* Sustain Off */
         gm_send_short((uint8_t)(0xB0 | c), 123, 0); /* All Notes Off */
+        gm_send_short((uint8_t)(0xB0 | c), 120, 0); /* Auch ausklingende Stimmen stoppen */
     }
 }
 
@@ -2930,7 +2937,6 @@ static void opl_all_notes_off(void) {
     for (int v = 0; v < OPL_NUM_VOICES; ++v) {
         g_opl_chip.WriteReg((uint32_t)(0xB0 + v), (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
         g_opl_voices[v].active = 0;
-        g_opl_voices[v].sustained = 0;
     }
 }
 
@@ -3049,10 +3055,9 @@ static void xmi_reset_channels(void) {
     g_xmi_loop_depth = 0;
     for (int c = 0; c < 16; ++c) {
         g_chan_prog[c]    = 0;
-        g_chan_vol[c]     = 100;
+        g_chan_vol[c]     = 127;
         g_chan_expr[c]    = 127;
         g_chan_pan[c]     = 64;
-        g_chan_sustain[c] = 0;
         g_chan_bend[c]    = 0;
         if (g_music_mode == DSA_MUSIC_MODE_GM) {
             gm_send_short((uint8_t)(0xB0 | c), 121, 0);
@@ -3064,30 +3069,26 @@ static void xmi_reset_channels(void) {
     }
 }
 
+static void opl_release_note(int v) {
+    OplVoice &voice = g_opl_voices[v];
+    g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
+        (uint8_t)(((voice.block & 7) << 2) | ((voice.fnum >> 8) & 3)));
+    voice.active = 0;
+    voice.release_age = 0;
+}
+
 static void xmi_note_off(uint8_t ch, uint8_t note) {
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
         for (int i = 0; i < GM_MAX_NOTES; ++i) {
             if (g_gm_notes[i].active && g_gm_notes[i].channel == ch && g_gm_notes[i].note == note) {
-                if (g_chan_sustain[ch] >= 64) {
-                    g_gm_notes[i].sustained = 1;
-                } else {
-                    gm_send_short((uint8_t)(0x80 | ch), note, 0);
-                    g_gm_notes[i].active = 0;
-                }
+                gm_send_short((uint8_t)(0x80 | ch), note, 0);
+                g_gm_notes[i].active = 0;
             }
         }
     } else {
         for (int v = 0; v < OPL_NUM_VOICES; ++v) {
             if (g_opl_voices[v].active && g_opl_voices[v].channel == ch && g_opl_voices[v].note == note) {
-                if (g_chan_sustain[ch] >= 64) {
-                    g_opl_voices[v].sustained = 1;
-                } else {
-                    g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
-                        (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
-                    g_opl_voices[v].active = 0;
-                    g_opl_voices[v].sustained = 0;
-                    g_opl_voices[v].release_age = 0;
-                }
+                opl_release_note(v);
             }
         }
     }
@@ -3103,22 +3104,14 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
     uint32_t ticks = (dur_ticks > 0) ? dur_ticks : 1;
 
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
-        int slot = -1;
-        for (int i = 0; i < GM_MAX_NOTES; ++i) {
-            if (g_gm_notes[i].active && g_gm_notes[i].channel == ch && g_gm_notes[i].note == note) {
-                gm_send_short((uint8_t)(0x80 | ch), note, 0);
-                slot = i;
-                break;
-            }
-        }
-        if (slot == -1) {
-            for (int i = 0; i < GM_MAX_NOTES; ++i) {
-                if (!g_gm_notes[i].active) { slot = i; break; }
-            }
-            if (slot == -1) slot = 0;
+        /* Jede XMIDI-Note hat ihre eigene Dauer, auch bei gleicher Tonhoehe. */
+        int slot = 0;
+        while (slot < GM_MAX_NOTES && g_gm_notes[slot].active) ++slot;
+        if (slot == GM_MAX_NOTES) {
+            slot = 0;
+            gm_send_short((uint8_t)(0x80 | g_gm_notes[slot].channel), g_gm_notes[slot].note, 0);
         }
         g_gm_notes[slot].active       = 1;
-        g_gm_notes[slot].sustained    = 0;
         g_gm_notes[slot].channel      = ch;
         g_gm_notes[slot].note         = note;
         g_gm_notes[slot].remain_ticks = ticks;
@@ -3173,7 +3166,6 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
     g_opl_chip.WriteReg((uint32_t)(0xB0 + v_idx), 0x00);
 
     vc.active       = 1;
-    vc.sustained    = 0;
     vc.channel      = ch;
     vc.note         = note;
     vc.velocity     = vel;
@@ -3203,41 +3195,21 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
 }
 
 static void xmi_step_tick(void) {
+    ++g_midi_tick;
     /* 1. Laufende Noten-Dauern (120 Hz) herunterzaehlen */
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
         for (int i = 0; i < GM_MAX_NOTES; ++i) {
-            if (g_gm_notes[i].active && !g_gm_notes[i].sustained) {
-                if (g_gm_notes[i].remain_ticks > 0) {
-                    g_gm_notes[i].remain_ticks--;
-                    if (g_gm_notes[i].remain_ticks == 0) {
-                        uint8_t ch = g_gm_notes[i].channel;
-                        if (g_chan_sustain[ch] >= 64) {
-                            g_gm_notes[i].sustained = 1;
-                        } else {
-                            gm_send_short((uint8_t)(0x80 | ch), g_gm_notes[i].note, 0);
-                            g_gm_notes[i].active = 0;
-                        }
-                    }
-                }
+            /* Wie AIL: Note-Off immer zur Faelligkeit. */
+            GmActiveNote &n = g_gm_notes[i];
+            if (n.active && --n.remain_ticks == 0) {
+                gm_send_short((uint8_t)(0x80 | n.channel), n.note, 0);
+                n.active = 0;
             }
         }
     } else {
         for (int v = 0; v < OPL_NUM_VOICES; ++v) {
             if (g_opl_voices[v].active) {
-                if (!g_opl_voices[v].sustained && g_opl_voices[v].remain_ticks > 0) {
-                    g_opl_voices[v].remain_ticks--;
-                    if (g_opl_voices[v].remain_ticks == 0) {
-                        uint8_t ch = g_opl_voices[v].channel;
-                        if (g_chan_sustain[ch] >= 64) {
-                            g_opl_voices[v].sustained = 1;
-                        } else {
-                            g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
-                                (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
-                            g_opl_voices[v].active = 0;
-                            g_opl_voices[v].release_age = 0;
-                        }
-                    }
-                }
+                if (--g_opl_voices[v].remain_ticks == 0) opl_release_note(v);
             } else {
                 g_opl_voices[v].release_age++;
             }
@@ -3259,7 +3231,7 @@ static void xmi_step_tick(void) {
                 delay += g_xmi_evnt_buf[g_xmi_pos++];
             }
             if (delay > 0) {
-                g_xmi_wait_ticks = delay - 1;
+                g_xmi_wait_ticks = delay; /* Erst beim naechsten Tick herunterzaehlen. */
                 return;
             }
             continue;
@@ -3367,34 +3339,15 @@ static void xmi_step_tick(void) {
                         }
                     }
                 } else if (cc == 64) {
-                    g_chan_sustain[ch] = val;
-                    if (g_music_mode == DSA_MUSIC_MODE_GM) {
-                        gm_send_short((uint8_t)(0xB0 | ch), 64, val);
-                        if (val < 64) {
-                            for (int i = 0; i < GM_MAX_NOTES; ++i) {
-                                if (g_gm_notes[i].active && g_gm_notes[i].sustained && g_gm_notes[i].channel == ch) {
-                                    gm_send_short((uint8_t)(0x80 | ch), g_gm_notes[i].note, 0);
-                                    g_gm_notes[i].active = 0;
-                                    g_gm_notes[i].sustained = 0;
-                                }
-                            }
-                        }
-                    } else if (val < 64) {
-                        for (int v = 0; v < OPL_NUM_VOICES; ++v) {
-                            if (g_opl_voices[v].active && g_opl_voices[v].sustained && g_opl_voices[v].channel == ch) {
-                                g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
-                                    (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
-                                g_opl_voices[v].active = 0;
-                                g_opl_voices[v].sustained = 0;
-                                g_opl_voices[v].release_age = 0;
-                            }
-                        }
-                    }
+                    /* THORWAL haelt CC64 ueber zehn Sekunden. Auf dauerhaft
+                     * klingenden Synth-Stimmen verschmieren dadurch die Akkorde.
+                     * Nur die notierten Dauern spielen, ohne den Takt zu aendern. */
+                    if (g_music_mode == DSA_MUSIC_MODE_GM)
+                        gm_send_short((uint8_t)(0xB0 | ch), 64, 0);
                 } else if (cc == 121) {
                     g_chan_vol[ch]     = 100;
                     g_chan_expr[ch]    = 127;
                     g_chan_pan[ch]     = 64;
-                    g_chan_sustain[ch] = 0;
                     g_chan_bend[ch]    = 0;
                     if (g_music_mode == DSA_MUSIC_MODE_GM) {
                         gm_send_short((uint8_t)(0xB0 | ch), 121, 0);
@@ -3465,6 +3418,44 @@ static void xmi_step_tick(void) {
     }
 }
 
+#ifdef _WIN32
+/* midiOut spielt sofort. Der PCM-Mischer fuellt dagegen ganze Bloecke im
+ * Voraus und wuerde dabei mehrere MIDI-Ticks gleichzeitig abschicken. */
+static DWORD WINAPI gm_clock_proc(void *) {
+    bool precise = timeBeginPeriod(1) == TIMERR_NOERROR;
+    DWORD start = timeGetTime();
+    uint64_t ticks = 0;
+    for (;;) {
+        SDL_LockAudioDevice(g_audio_dev);
+        if (g_music_mode == DSA_MUSIC_MODE_GM && g_xmi_active && !g_xmi_paused)
+            xmi_step_tick();
+        SDL_UnlockAudioDevice(g_audio_dev);
+
+        LONG ms = (LONG)((DWORD)(++ticks * 1000 / 120) - (timeGetTime() - start));
+        if (ms < -100) {  // nach Standby keine alten Noten im Schnelllauf nachholen
+            start = timeGetTime();
+            ticks = 0;
+        }
+        if (WaitForSingleObject(g_gm_stop, ms > 0 ? (DWORD)ms : 0) != WAIT_TIMEOUT) break;
+    }
+    if (precise) timeEndPeriod(1);
+    return 0;
+}
+
+/* Aufruf unter dem Audio-Lock oder vor Freigabe des Mischers. Bei einem
+ * Fehler bleibt der bisherige PCM-Takt als Rueckfall erhalten. */
+static void gm_start_clock() {
+    if (!g_audio_dev || g_music_mode != DSA_MUSIC_MODE_GM || g_gm_clock) return;
+    g_gm_stop = CreateEvent(NULL, TRUE, FALSE, NULL);
+    if (!g_gm_stop) return;
+    g_gm_clock = CreateThread(NULL, 0, gm_clock_proc, NULL, 0, NULL);
+    if (!g_gm_clock) {
+        CloseHandle(g_gm_stop);
+        g_gm_stop = NULL;
+    }
+}
+#endif
+
 static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     (void)userdata;
     int16_t *out = (int16_t *)stream;
@@ -3476,8 +3467,11 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     while (f < frames) {
         if (g_tick_sample_accum >= samples_per_tick) {
             g_tick_sample_accum -= samples_per_tick;
-            if (g_music_mode == DSA_MUSIC_MODE_GM || g_music_mode == DSA_MUSIC_MODE_OPL)
-                xmi_step_tick();
+            bool synth = g_music_mode == DSA_MUSIC_MODE_OPL;
+#ifdef _WIN32
+            synth = synth || (g_music_mode == DSA_MUSIC_MODE_GM && !g_gm_clock);
+#endif
+            if (synth) xmi_step_tick();
         }
         int rem_to_tick = (int)ceilf(samples_per_tick - g_tick_sample_accum);
         if (rem_to_tick < 1) rem_to_tick = 1;
@@ -3542,7 +3536,7 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
 
 static void dsa_update_window_title_music(void) {
     if (!g_window) return;
-    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD-Audio (OGG)"
+    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? (g_cd_from_image ? "CD-Audio (CUE/BIN)" : "CD-Audio (OGG)")
                          : (g_music_mode == DSA_MUSIC_MODE_GM) ? "Synth (General MIDI)"
                          : (g_music_mode == DSA_MUSIC_MODE_OPL) ? "Synth (AdLib OPL2)" : "Aus";
     char title[256];
@@ -3567,6 +3561,12 @@ static bool cd_tracks_present(void) {
             return true;
         }
     }
+    for (int i = 2; i <= 15; ++i) {
+        if (cdimage::read(i, NULL)) {
+            g_cd_from_image = true;
+            return true;
+        }
+    }
     return false;
 }
 
@@ -3577,20 +3577,28 @@ static int load_cd_track(int track_no) {
     int ch = 0, sr = 0;
     short *decoded = NULL;
     int n_frames = stb_vorbis_decode_filename(found_path, &ch, &sr, &decoded);
-    if (n_frames <= 0 || !decoded || ch <= 0 || sr <= 0) {
-        if (decoded) free(decoded);
-        return 0;
+    bool image = n_frames <= 0 || !decoded || ch <= 0 || sr <= 0;
+    if (image) {
+        free(decoded);
+        decoded = NULL;
+        n_frames = cdimage::read(track_no, &decoded);
+        if (!n_frames) return 0;
+        sr = DSA_AUDIO_FREQ;
+        ch = 2;
     }
-
-    uint32_t out_frames = (uint32_t)(((uint64_t)n_frames * DSA_AUDIO_FREQ) / (uint32_t)sr);
-    int16_t *stereo_pcm = (int16_t *)malloc(out_frames * 2 * sizeof(int16_t));
-    if (!stereo_pcm) {
+    uint64_t count = (uint64_t)n_frames * DSA_AUDIO_FREQ / (uint32_t)sr;
+    if (!count || count > SIZE_MAX / 4) {
         free(decoded);
         return 0;
     }
-    if (sr == DSA_AUDIO_FREQ && ch == 2) {
-        memcpy(stereo_pcm, decoded, out_frames * 2 * sizeof(int16_t));
-    } else {
+    uint32_t out_frames = (uint32_t)count;
+    int16_t *stereo_pcm = decoded;
+    if (sr != DSA_AUDIO_FREQ || ch != 2) {
+        stereo_pcm = (int16_t *)malloc(out_frames * 2 * sizeof(int16_t));
+        if (!stereo_pcm) {
+            free(decoded);
+            return 0;
+        }
         for (uint32_t i = 0; i < out_frames; ++i) {
             uint32_t src_i = (uint32_t)(((uint64_t)i * (uint32_t)sr) / DSA_AUDIO_FREQ);
             if (src_i >= (uint32_t)n_frames) src_i = (uint32_t)n_frames - 1;
@@ -3599,8 +3607,12 @@ static int load_cd_track(int track_no) {
             stereo_pcm[i * 2 + 0] = l;
             stereo_pcm[i * 2 + 1] = r;
         }
+        free(decoded);
     }
-    free(decoded);
+    g_cd_from_image = image;
+    if (getenv("DSA_AUDIO_LOG"))
+        fprintf(stderr, "[CD] track=%d source=%s frames=%u\n", track_no,
+                image ? "CUE/BIN" : "OGG", (unsigned)out_frames);
 
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     if (g_cd_samples) {
@@ -3619,11 +3631,11 @@ static int load_cd_track(int track_no) {
 int dsa_platform_play_cd_track(int track_no) {
     if (track_no < 2 || track_no > 15) return 0;
     g_cd_requested_track = track_no;
-    if (g_music_mode != DSA_MUSIC_MODE_CD) return 0;
-    if (load_cd_track(track_no)) return 1;
-    /* Fehlende oder defekte Einzelspur: keine alte Musik weiterspielen. */
-    dsa_platform_set_music_mode(DSA_MUSIC_MODE_GM);
-    return 0;
+    /* Bei einer Luecke nur fuer diesen Titel ausweichen. F10 und explizite
+     * Synth-Auswahl dagegen bis zum naechsten manuellen Wechsel beibehalten. */
+    if (!g_prefer_cd) return 0;
+    dsa_platform_set_music_mode(DSA_MUSIC_MODE_CD);
+    return g_music_mode == DSA_MUSIC_MODE_CD;
 }
 
 void dsa_platform_pause_cd_audio(int pause_on) {
@@ -3650,7 +3662,8 @@ void dsa_platform_set_music_mode(int mode) {
         g_music_explicit = true;
         return;
     }
-    if (new_mode == DSA_MUSIC_MODE_CD &&
+    g_prefer_cd = new_mode == DSA_MUSIC_MODE_CD;
+    if (g_prefer_cd &&
         !(g_cd_requested_track ? load_cd_track(g_cd_requested_track) : cd_tracks_present()))
         new_mode = DSA_MUSIC_MODE_GM;
 #ifdef _WIN32
@@ -3658,12 +3671,27 @@ void dsa_platform_set_music_mode(int mode) {
         if (midiOutOpen(&g_hmidi_out, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
             g_hmidi_out = NULL;
             new_mode = DSA_MUSIC_MODE_OPL;
+        } else {
+            /* Initialprogramme des DOS-GM-Treibers. COMBAT beginnt vor dem
+             * ersten eigenen Programmwechsel. Spaetere Wechsel bleiben erhalten. */
+            const uint8_t programs[] = {68,48,95,78,41,3,110,122};
+            for (int i = 0; i < 8; ++i) gm_send_short((uint8_t)(0xc0 | i), programs[i], 0);
+            gm_send_short(0xca, 16, 0);
+            MIDIOUTCAPSA caps = {};
+            UINT id;
+            if (getenv("DSA_AUDIO_LOG") && midiOutGetID(g_hmidi_out, &id) == MMSYSERR_NOERROR &&
+                midiOutGetDevCapsA(id, &caps, sizeof(caps)) == MMSYSERR_NOERROR)
+                fprintf(stderr, "[GM] device=%s\n", caps.szPname);
         }
     }
 #else
     if (new_mode == DSA_MUSIC_MODE_GM) new_mode = DSA_MUSIC_MODE_OPL;
 #endif
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
+    if (g_prefer_cd && new_mode != DSA_MUSIC_MODE_CD) {
+        g_cd_active = 0;
+        g_cd_pos = 0;
+    }
     if (new_mode != g_music_mode) {
         gm_all_notes_off();
         opl_all_notes_off();
@@ -3674,6 +3702,9 @@ void dsa_platform_set_music_mode(int mode) {
             xmi_reset_channels();
         }
     }
+#ifdef _WIN32
+    gm_start_clock();
+#endif
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
     dsa_update_window_title_music();
 }
@@ -3701,6 +3732,9 @@ static void dsa_audio_init(void) {
         g_sfx_volume   = (v * 127) / 100;
     }
 
+    cdimage::init(getenv("DSA_CUE"));
+    const char *trace = getenv("DSA_MIDI_LOG");
+    g_midi_log = trace && trace[0] == '1';
     const char *env_mus = getenv("DSA_MUSIC");
     if (!g_music_explicit && env_mus && env_mus[0]) {
         if (STRICMP(env_mus, "off") == 0 || STRICMP(env_mus, "aus") == 0) {
@@ -3742,18 +3776,31 @@ static void dsa_audio_init(void) {
     want.userdata = NULL;
     g_audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
     if (g_audio_dev != 0) {
+#ifdef _WIN32
+        gm_start_clock();
+#endif
         SDL_PauseAudioDevice(g_audio_dev, 0);
     }
     dsa_update_window_title_music();
 }
 
 static void dsa_audio_shutdown(void) {
+#ifdef _WIN32
+    if (g_gm_clock) {
+        SetEvent(g_gm_stop);
+        WaitForSingleObject(g_gm_clock, INFINITE);
+        CloseHandle(g_gm_clock);
+        CloseHandle(g_gm_stop);
+        g_gm_stop = NULL;
+    }
+#endif
     if (g_audio_dev != 0) {
         SDL_CloseAudioDevice(g_audio_dev);
         g_audio_dev = 0;
     }
     gm_all_notes_off();
 #ifdef _WIN32
+    g_gm_clock = NULL;
     if (g_hmidi_out) {
         midiOutReset(g_hmidi_out);
         midiOutClose(g_hmidi_out);
@@ -3814,9 +3861,7 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
         }
     }
     if (evnt_off == 0 || evnt_len == 0) return 0;
-    if (evnt_off + evnt_len > xmi_len) {
-        evnt_len = xmi_len - evnt_off;
-    }
+    if (evnt_len > xmi_len - evnt_off) return 0;
 
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     if (g_xmi_evnt_buf) {
@@ -3827,6 +3872,9 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
     if (g_xmi_evnt_buf) {
         memcpy(g_xmi_evnt_buf, xmi_data + evnt_off, evnt_len);
         g_xmi_evnt_len   = evnt_len;
+        g_midi_tick = 0;
+        if (g_midi_log) fprintf(stderr, "[XMIDI] track=%d length=%u\n",
+                                g_cd_requested_track, (unsigned)evnt_len);
         g_xmi_pos        = 0;
         g_xmi_wait_ticks = 0;
         g_xmi_loop       = loop ? 1 : 0;

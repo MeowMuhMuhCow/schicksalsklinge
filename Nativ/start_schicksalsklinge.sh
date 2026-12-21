@@ -16,15 +16,17 @@ if [[ $# -ge 1 && ( "$1" == "--probenlog" || "$1" == "log" ) ]]; then
     shift
 fi
 
-# Nur die zwei bekannten Einstellungen lesen, keinen Dateiinhalt als Shellcode ausfuehren.
+# Nur die bekannten Einstellungen lesen, keinen Dateiinhalt als Shellcode ausfuehren.
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/schicksalsklinge"
 config="$config_dir/einstellungen.ini"
 musik=cd
+cue=
 wsad=1
 if [[ -r "$config" ]]; then
     while IFS= read -r line; do
         case "$line" in
             musik=cd|musik=gm|musik=off) musik="${line#*=}" ;;
+            cue=*) cue="${line#*=}" ;;
             wsad=0|wsad=1) wsad="${line#*=}" ;;
         esac
     done < "$config"
@@ -35,13 +37,18 @@ args=()
 for arg in "$@"; do
     case "$arg" in
         --optionen)
-            printf 'Musik (cd = CD-Audio/OGG, gm = Synth, off = Aus) [%s]: ' "$musik"
+            printf 'Musik (cd = CD-Audio/OGG/CUE, gm = Synth, off = Aus) [%s]: ' "$musik"
             read -r eingabe
             musik="${eingabe:-$musik}"
             printf 'WSAD in Stadt und Dungeon (1 = an, 0 = aus) [%s]: ' "$wsad"
             read -r eingabe
             wsad="${eingabe:-$wsad}"
+            printf 'CUE-Datei (Pfad, - zum Abwaehlen) [%s]: ' "$cue"
+            IFS= read -r eingabe || eingabe=
+            cue="${eingabe:-$cue}"
+            if [[ "$cue" == - ]]; then cue=; fi
             speichern=1 ;;
+        --cue=*) cue="${arg#*=}"; speichern=1 ;;
         --musik=*) musik="${arg#*=}"; speichern=1 ;;
         --wsad=*) wsad="${arg#*=}"; speichern=1 ;;
         *) args+=("$arg") ;;
@@ -49,14 +56,16 @@ for arg in "$@"; do
 done
 set -- "${args[@]}"
 if [[ "$speichern" == 1 ]]; then
-    if [[ ! "$musik" =~ ^(cd|gm|off)$ || ! "$wsad" =~ ^[01]$ ]]; then
+    if [[ ! "$musik" =~ ^(cd|gm|off)$ || ! "$wsad" =~ ^[01]$ || "$cue" == *$'\n'* ]]; then
         echo 'Bitte --musik=cd|gm|off und --wsad=1|0 verwenden.' >&2
         exit 2
     fi
+    if [[ -n "$cue" && "$cue" != /* ]]; then cue="$PWD/$cue"; fi
     mkdir -p "$config_dir"
-    printf 'musik=%s\nwsad=%s\n' "$musik" "$wsad" > "$config"
+    printf 'musik=%s\nwsad=%s\ncue=%s\n' "$musik" "$wsad" "$cue" > "$config"
     echo "Optionen gespeichert in $config"
 fi
+export DSA_CUE="${DSA_CUE:-$cue}"
 export DSA_MUSIC="${DSA_MUSIC:-$musik}" DSA_WSAD="${DSA_WSAD:-$wsad}"
 
 has_schick_dat() {

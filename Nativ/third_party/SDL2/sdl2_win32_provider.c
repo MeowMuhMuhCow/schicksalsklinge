@@ -932,6 +932,8 @@ static DWORD WINAPI win32_audio_thread_proc(LPVOID param) {
     uint8_t *dummy_buf = (uint8_t *)malloc(buf_bytes);
     (void)param;
 
+    DWORD start_ms = 0;
+    uint64_t frames = 0;
     while (g_audio_running) {
         if (!g_audio_paused && g_audio_spec.callback) {
             if (g_wave_out) {
@@ -948,14 +950,23 @@ static DWORD WINAPI win32_audio_thread_proc(LPVOID param) {
                     }
                 }
             } else if (dummy_buf) {
-                /* Headless-/Null-Audio-Taktung (ca. 44,1 kHz -> 1024 Samples alle ~23 ms) */
+                /* Auch ohne waveOut gibt MIDI Toene aus. Absolute Fristen statt
+                 * zweier Sleep-Aufrufe, deren Rundungsfehler sich summierten. */
+                if (!frames) start_ms = timeGetTime();
                 EnterCriticalSection(&g_audio_cs);
                 if (g_audio_spec.callback) {
                     g_audio_spec.callback(g_audio_spec.userdata, dummy_buf, (int)buf_bytes);
                 }
                 LeaveCriticalSection(&g_audio_cs);
-                Sleep(15);
+                frames += g_audio_spec.samples;
+                LONG wait_ms = (LONG)((DWORD)(frames * 1000 / g_audio_spec.freq)
+                                      - (timeGetTime() - start_ms));
+                if (wait_ms > 0) Sleep((DWORD)wait_ms);
+                else if (wait_ms < -250) frames = 0;
+                continue;
             }
+        } else {
+            frames = 0;
         }
         Sleep(5);
     }

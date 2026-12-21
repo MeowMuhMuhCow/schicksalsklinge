@@ -1,7 +1,7 @@
 # Realms of Arkania: Blade of Destiny (Das Schwarze Auge: Die Schicksalsklinge) — Native Port (V3.02de)
 
 Native 32-bit/64-bit C/C++ and SDL2 port of **Das Schwarze Auge: Die Schicksalsklinge** (German version V3.02de, 1992/1993 Attic Entertainment Software).
-Runs natively on Windows and Linux **without DOSBox**, featuring integrated **character generation (`ngen`)**, **100% binary-compatible `.GAM` and `.CHR` savegames** with the original DOS release, **CD-Audio (`MUSIC/Track02..15.OGG`)**, **General MIDI**, and **DOSBox OPL2/AdLib synthesis**.
+Runs natively on Windows and Linux **without DOSBox**, featuring integrated **character generation (`ngen`)**, **100% binary-compatible `.GAM` and `.CHR` savegames** with the original DOS release, **CD audio (OGG or CUE/BIN)**, **General MIDI**, and **DOSBox OPL2/AdLib synthesis**.
 
 ---
 
@@ -62,8 +62,12 @@ SPIELPFAD="/path/to/BladeOfDestinyGerman" ./start_schicksalsklinge.sh
 
 ## 4. Intro, Audio Modes & Hotkeys
 
-- **Original Intro (`INTRO_E.OVL` + `INTRODAT.*`)**: Runs automatically at startup with `MUSIC/Track02.OGG` and `MUSIC/Track03.OGG` (synchronized via the original `INT 80h` table from `INTRO.EXE`). Press **`ESC`**, **`Space`**, or **click the mouse** to skip at any time, or pass `--kein-intro` / `--no-intro` (`DSA_INTRO=0`) to disable it.
-- `--music=cd` *(Default)*: Plays the 14 CD-Audio Ogg Vorbis tracks (`MUSIC/Track02.OGG` .. `Track15.OGG`) identically to the GOG release (`DSA1_CD.BAT`) and `MobileEyes` (`g_use_cdaudio_flag = 1`). Missing tracks fall back to General MIDI on Windows or AdLib OPL2 on Linux and systems without MIDI. The original intro only has CD music.
+Open the gear on the first game card and choose **Select CUE …** under **Native · Music**. Select the `.cue` file of your own CD image. This selects CD audio and saves the path. Use **×** to clear it. For each piece, the game tries OGG, then the image, then the synth. The intro uses CD tracks 02 and 03 for music and narration.
+
+Keep the game data in the game folder. The CUE sheet must point to raw CD audio in one or more BIN files (BINARY, 2352 bytes per sector). On Linux use `--optionen` or `--musik=cd --cue="/path/Game CD.cue"` with the start script. Use `--cue=` to clear the path. The synth plays the written note durations without the long sustain pedal. Set `DSA_CUE` to the CUE path when starting the program directly.
+
+- **Original Intro (`INTRO_E.OVL` + `INTRODAT.*`)**: Runs automatically at startup with CD tracks 02 and 03 (synchronized via the original `INT 80h` table from `INTRO.EXE`). Press **`ESC`**, **`Space`**, or **click the mouse** to skip at any time, or pass `--kein-intro` / `--no-intro` (`DSA_INTRO=0`) to disable it.
+- `--music=cd` *(Default)*: Plays the 14 CD-Audio Ogg Vorbis tracks (`MUSIC/Track02.OGG` .. `Track15.OGG`) identically to the GOG release (`DSA1_CD.BAT`) and `MobileEyes` (`g_use_cdaudio_flag = 1`). Missing tracks use the CD image first, then fall back to General MIDI on Windows or AdLib OPL2 on Linux and systems without MIDI. The original intro only has CD music.
 - `--music=off` disables music and keeps sound effects. Save preferences via the gear on the first game card or use `--optionen` with the Linux start script.
 - **W/S** move forward and back, **A/D** turn in town and dungeon views. Disable via **WSAD zum Bewegen** or `DSA_WSAD=0`.
 - `--music=gm`: Real-time XMIDI-to-General-MIDI playback via Windows Multimedia MIDI (`midiOut` / *Microsoft GS Wavetable Synth*).
