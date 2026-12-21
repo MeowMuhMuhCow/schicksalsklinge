@@ -78,10 +78,17 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 
 ## 4. Musik- & Ton-Modi, Sammelstufen & Sondertasten
 
-### Drei wählbare Musiktreiber
+### Musik und Bewegung in der nativen Testversion 1.3
+
+Im Starter öffnet das Zahnrad der Schicksalsklinge die Einstellungen. Unter **Nativ · Musik** wählst du CD-Audio / OGG, Synth / GM oder Aus. Der Haken **WSAD zum Bewegen** aktiviert zusätzlich zu den Pfeilen W/S für vor und zurück und A/D für links und rechts drehen. Das gilt nur in Stadt und Dungeon. Beide Einstellungen bleiben gespeichert.
+
+Unter Linux öffnet `--optionen` am Startskript dieselbe Auswahl im Terminal. Für einzelne Starts gibt es `DSA_MUSIC=cd|gm|opl|off` und `DSA_WSAD=1|0`. Bei fehlendem MIDI-Gerät und unter Linux übernimmt der eingebaute AdLib-Synth. Der Originalvorspann hat nur CD-Musik, die Synth-Musik beginnt im Spiel oder im Heldengenerator.
+
+### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |
-| `--music=cd` *(Standard)* | **CD-Audio (Ogg Vorbis)** | Spielt wie die GOG-Fassung (`DSA1_CD.BAT`) und `MobileEyes` (`g_use_cdaudio_flag = 1`) die 14 CD-Audio-Spuren `MUSIC/Track02.OGG` .. `Track15.OGG` ab; fällt automatisch auf General MIDI zurück, falls `MUSIC/` fehlt. |
+| `--music=cd` *(Standard)* | **CD-Audio (Ogg Vorbis)** | Spielt wie die GOG-Fassung (`DSA1_CD.BAT`) und `MobileEyes` (`g_use_cdaudio_flag = 1`) die 14 CD-Audio-Spuren `MUSIC/Track02.OGG` .. `Track15.OGG` ab. Bei fehlenden OGG-Dateien übernimmt der Synth. |
+| `--music=off` | **Aus** | Die Musik ist aus, die Effekte bleiben hörbar. |
 | `--music=gm` | **General MIDI (MPU-401)** | Setzt die XMIDI-Sequenzen (`*.XMI` aus `SCHICK.DAT`) in Echtzeit für den Windows-MIDI-Synthesizer (*Microsoft GS Wavetable Synth*) um. |
 | `--music=opl` | **AdLib / OPL2 (DOSBox DBOPL)** | Exakte OPL2-Hardware-Emulation (DOSBox 0.74 `DBOPL`, 44100 Hz) mit den 79 Original-FM-Instrumenten aus `SAMPLE.AD` und dem 9-Stimmen-AIL-2.0-Algorithmus. |
 
@@ -89,7 +96,7 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 - **Original-Intro (`INTRO_E.OVL` + `INTRODAT.DIR`/`.VOL`/`.SND`)**: Startet wie im Original (`SCHICK.BAT`: `intro` → `schickm`) automatisch vor dem Hauptmenü mit `MUSIC/Track02.OGG` (Logos, Titel, Credits) und `MUSIC/Track03.OGG` (synchronisierte 10 Erzählszenen).
   - **Abbrechen**: Jederzeit per **`ESC`**, **`Leertaste`** oder **Mausklick** direkt ins Startmenü überspringbar.
   - **Abschalten per Schalter**: `--kein-intro` (oder `--no-intro` bzw. Umgebungsvariable `DSA_INTRO=0`).
-- **`F10`**: Musiktreiber im laufenden Spiel live umschalten (`CD-Audio` → `General MIDI` → `AdLib/OPL2`)
+- **`F10`**: Musiktreiber im laufenden Spiel live umschalten (`CD-Audio` → `General MIDI` → `AdLib/OPL2` → `Aus`, je nach Verfügbarkeit)
 - **`F11` / `F12`**: Gesamtlautstärke (Musik & `.VOC`-Soundeffekte) leiser / lauter stellen
 - **`Alt+Enter`**: Vollbild / Fenstermodus umschalten
 - **`Strg+S`**: Tonmenü im Spiel öffnen

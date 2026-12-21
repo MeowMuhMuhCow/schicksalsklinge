@@ -554,6 +554,11 @@ void set_palette(uint8_t *ptr, const signed int first_color, const signed int co
         "#if defined(__BORLANDC__)\nvoid sub_light_timers();\n#else\nvoid sub_light_timers(const int32_t);\n#endif",
         "seg002.h:sub_light_timers",
     )
+    s2h_txt = replace_once(
+        s2h_txt, "void handle_gui_input(void);",
+        "void handle_gui_input(void);\nvoid handle_movement_input(void);",
+        "seg002.h:movement",
+    )
     s2h_p.write_text(s2h_txt, encoding="latin-1")
 
     # seg002.c
@@ -650,6 +655,16 @@ static inline uint32_t readds(uint8_t *p)
     )
     s2_txt = replace_once(
         s2_txt,
+        "\t\t\tCD_set_track(index);",
+        """			CD_set_track(index);
+#if !defined(__BORLANDC__)
+			/* XMIDI auch fuer F10 und fehlende OGG-Spuren bereithalten. */
+			do_play_music_file(index);
+#endif""",
+        "seg002.c:live_music",
+    )
+    s2_txt = replace_once(
+        s2_txt,
         """	}
 #endif
 }
@@ -657,10 +672,9 @@ static inline uint32_t readds(uint8_t *p)
 /* reserviert den MIDI-Puffer und startet AIL.""",
         """	}
 #else
-	/* Uebernommen aus MobileEyes (Commit 4638425f, GPL v3, Gero Ohrner):
-	 * Standard = Musik ueber die Audio-CD (MUSIC/TrackNN.OGG der GOG-Fassung, g_use_cdaudio_flag = 1),
-	 * bei Schalter --music=gm oder --music=opl hingegen XMIDI (g_use_cdaudio_flag = 0). */
-	g_use_cdaudio_flag = (dsa_platform_get_music_mode() == DSA_MUSIC_MODE_CD) ? 1 : 0;
+	/* CD_set_track merkt die Spurnummer. Pause und Fortsetzen betreffen
+	 * beide Quellen, die Plattform waehlt die hoerbare Musik. */
+	g_use_cdaudio_flag = 1;
 	g_ail_music_inactive = 0;
 	g_snd_voc_enabled = 1;
 	g_snd_effects_enabled = 1;
@@ -1538,6 +1552,8 @@ int main(int argc, char** argv)
 				g_dsa_coverage_enabled = 1;
 			} else if (strcmp(argv[arg_i], "--fast-replay") == 0) {
 				dsa_platform_set_fast_replay(1);
+			} else if (strcmp(argv[arg_i], "--music=off") == 0) {
+				dsa_platform_set_music_mode(DSA_MUSIC_MODE_OFF);
 			} else if (strcmp(argv[arg_i], "--cd") == 0 || strcmp(argv[arg_i], "--music=cd") == 0 || strcmp(argv[arg_i], "--music=ogg") == 0) {
 				dsa_platform_set_music_mode(DSA_MUSIC_MODE_CD);
 			} else if (strcmp(argv[arg_i], "--gm") == 0 || strcmp(argv[arg_i], "--music=gm") == 0 || strcmp(argv[arg_i], "--music=midi") == 0) {
@@ -1546,7 +1562,9 @@ int main(int argc, char** argv)
 				dsa_platform_set_music_mode(DSA_MUSIC_MODE_OPL);
 			} else if (strcmp(argv[arg_i], "--music") == 0 && arg_i + 1 < argc) {
 				const char *m = argv[++arg_i];
-				if (strcmp(m, "opl") == 0 || strcmp(m, "adlib") == 0) {
+				if (strcmp(m, "off") == 0) {
+					dsa_platform_set_music_mode(DSA_MUSIC_MODE_OFF);
+				} else if (strcmp(m, "opl") == 0 || strcmp(m, "adlib") == 0) {
 					dsa_platform_set_music_mode(DSA_MUSIC_MODE_OPL);
 				} else if (strcmp(m, "gm") == 0 || strcmp(m, "midi") == 0) {
 					dsa_platform_set_music_mode(DSA_MUSIC_MODE_GM);
@@ -1727,6 +1745,35 @@ int main(int argc, char** argv)
 #endif
 	signed int i;""",
         "seg002.c:copy_protection",
+    )
+    # Nur die beiden 3D-Schritte rufen die Bewegungsvariante auf.
+    s2_txt = replace_once(
+        s2_txt, "void handle_gui_input(void)\n{",
+        """static void read_gui_input(int movement);
+void handle_gui_input(void) { read_gui_input(0); }
+void handle_movement_input(void) { read_gui_input(1); }
+
+static void read_gui_input(int movement)
+{""", "seg002.c:movement",
+    )
+    s2_txt = replace_once(
+        s2_txt, "\t\tg_keystroke_ascii_code &= 0xff;\n\n\t\t/* J is mapped to Y */",
+        """		g_keystroke_ascii_code &= 0xff;
+
+		/* Nur Buchstaben, insbesondere kein Strg+S (Tonmenue). */
+		if (movement && !(dsa_platform_key_shift_status() & 0x0c)) {
+			const char *wsad = getenv("DSA_WSAD");
+			if (!wsad || wsad[0] != '0') {
+				switch (g_keystroke_ascii_code) {
+				case 'w': case 'W': action_id = KEY_SCAN_CODE_ARROW_UP; break;
+				case 's': case 'S': action_id = KEY_SCAN_CODE_ARROW_DOWN; break;
+				case 'a': case 'A': action_id = KEY_SCAN_CODE_ARROW_LEFT; break;
+				case 'd': case 'D': action_id = KEY_SCAN_CODE_ARROW_RIGHT; break;
+				}
+			}
+		}
+
+		/* J is mapped to Y */""", "seg002.c:wsad",
     )
     s2_p.write_text(s2_txt, encoding="latin-1")
 
@@ -3391,6 +3438,15 @@ void dsa_web_reload_savegame_names(void)
     )
     s66_p.write_text(s66_txt, encoding="latin-1")
 
+    for step in (s66_p, SRC_DIR / "seg076.c"):
+        text = step.read_text(encoding="latin-1")
+        text = replace_once(
+            text, "\n\thandle_gui_input();\n\n\tif (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP)",
+            "\n\thandle_movement_input();\n\n\tif (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP)",
+            step.name + ":movement",
+        )
+        step.write_text(text, encoding="latin-1")
+
     # seg049.c: GRP_move_hero bounds check (prevent UB & GCC VRP removing dst_pos < 0 clamp when !FIX_0298)
     s49_p = SRC_DIR / "seg049.c"
     s49_txt = s49_p.read_text(encoding="latin-1")
@@ -4457,11 +4513,7 @@ static signed short get_bioskey(const int cmd)
 {
 	/* Uebernommen aus MobileEyes (Commit 734d7dca, GPL v3, Gero Ohrner):
 	 * ngen spielt ab dem Start CD-Track 4 ("A New Life is Born", MUSIC/Track04.OGG) in Schleife */
-	if (dsa_platform_get_music_mode() == DSA_MUSIC_MODE_CD) {
-		if (dsa_platform_play_cd_track(4)) {
-			return;
-		}
-	}
+	dsa_platform_play_cd_track(4);
 	int handle = open_datfile(track);
 	if (handle != -1) {
 		signed long flen = get_filelength();

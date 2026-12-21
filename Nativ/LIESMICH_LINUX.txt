@@ -1,7 +1,22 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.1 (12.12.2026)
+Version 1.0.2 (21.12.2026)
 ===========================================================================
+
+NEU IN 1.0.2
+------------
+- Ohne OGG-Musik wechselt das Spiel zum eingebauten AdLib-Synth (OPL2).
+  Das gilt auch bei fehlenden einzelnen Stuecken. Der originale Vorspann
+  hat nur CD-Spuren. Die Synth-Musik beginnt im Spiel oder Heldengenerator.
+- Optionen anzeigen und speichern, zum Beispiel mit
+  ./start_schicksalsklinge.sh "/pfad/zum/Spiel" --optionen
+  Oder direkt --musik=cd (CD-Audio/OGG), --musik=gm (Synth, unter Linux
+  OPL2), --musik=off (Aus, Effekte bleiben) und --wsad=1 bzw. --wsad=0.
+  Alle Startskripte nutzen dieselbe Datei schicksalsklinge/einstellungen.ini
+  unter XDG_CONFIG_HOME (normalerweise ~/.config).
+- F10 wechselt die Musik im Spiel. Der Fenstertitel zeigt die aktive Quelle.
+- W/S gehen vor/zurueck, A/D drehen links/rechts. Nur in Stadt und Dungeon.
+  Die Pfeiltasten funktionieren immer. Strg+S oeffnet weiter das Tonmenue.
 
 NEU IN 1.0.1
 ------------

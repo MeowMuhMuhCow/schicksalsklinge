@@ -401,6 +401,10 @@ void set_audio_track(const signed int index)
 		if (g_use_cdaudio_flag) {
 			/* we use CD */
 			CD_set_track(index);
+#if !defined(__BORLANDC__)
+			/* XMIDI auch fuer F10 und fehlende OGG-Spuren bereithalten. */
+			do_play_music_file(index);
+#endif
 		} else {
 			/* we use AIL */
 			play_music_file(index);
@@ -551,10 +555,9 @@ void read_sound_cfg(void)
 
 	}
 #else
-	/* Uebernommen aus MobileEyes (Commit 4638425f, GPL v3, Gero Ohrner):
-	 * Standard = Musik ueber die Audio-CD (MUSIC/TrackNN.OGG der GOG-Fassung, g_use_cdaudio_flag = 1),
-	 * bei Schalter --music=gm oder --music=opl hingegen XMIDI (g_use_cdaudio_flag = 0). */
-	g_use_cdaudio_flag = (dsa_platform_get_music_mode() == DSA_MUSIC_MODE_CD) ? 1 : 0;
+	/* CD_set_track merkt die Spurnummer. Pause und Fortsetzen betreffen
+	 * beide Quellen, die Plattform waehlt die hoerbare Musik. */
+	g_use_cdaudio_flag = 1;
 	g_ail_music_inactive = 0;
 	g_snd_voc_enabled = 1;
 	g_snd_effects_enabled = 1;
@@ -2216,9 +2219,13 @@ signed int zeiger_puffer(const signed int mode, uint8_t *bak, const signed int r
 }
 #endif
 
-void handle_gui_input(void)
+static void read_gui_input(int movement);
+void handle_gui_input(void) { read_gui_input(0); }
+void handle_movement_input(void) { read_gui_input(1); }
+
+static void read_gui_input(int movement)
 {
-	dsa_trace_enter(54, "seg002:handle_gui_input");
+	dsa_trace_enter(54, "seg002:read_gui_input");
 	signed int action_id;
 	signed int tw_bak;
 
@@ -2234,6 +2241,19 @@ void handle_gui_input(void)
 		 */
 		action_id = (g_keystroke_ascii_code = bioskey(0)) >> 8;
 		g_keystroke_ascii_code &= 0xff;
+
+		/* Nur Buchstaben, insbesondere kein Strg+S (Tonmenue). */
+		if (movement && !(dsa_platform_key_shift_status() & 0x0c)) {
+			const char *wsad = getenv("DSA_WSAD");
+			if (!wsad || wsad[0] != '0') {
+				switch (g_keystroke_ascii_code) {
+				case 'w': case 'W': action_id = KEY_SCAN_CODE_ARROW_UP; break;
+				case 's': case 'S': action_id = KEY_SCAN_CODE_ARROW_DOWN; break;
+				case 'a': case 'A': action_id = KEY_SCAN_CODE_ARROW_LEFT; break;
+				case 'd': case 'D': action_id = KEY_SCAN_CODE_ARROW_RIGHT; break;
+				}
+			}
+		}
 
 		/* J is mapped to Y */
 		if (action_id == KEY_SCAN_CODE_J) {
@@ -8319,6 +8339,8 @@ int main(int argc, char** argv)
 				g_dsa_coverage_enabled = 1;
 			} else if (strcmp(argv[arg_i], "--fast-replay") == 0) {
 				dsa_platform_set_fast_replay(1);
+			} else if (strcmp(argv[arg_i], "--music=off") == 0) {
+				dsa_platform_set_music_mode(DSA_MUSIC_MODE_OFF);
 			} else if (strcmp(argv[arg_i], "--cd") == 0 || strcmp(argv[arg_i], "--music=cd") == 0 || strcmp(argv[arg_i], "--music=ogg") == 0) {
 				dsa_platform_set_music_mode(DSA_MUSIC_MODE_CD);
 			} else if (strcmp(argv[arg_i], "--gm") == 0 || strcmp(argv[arg_i], "--music=gm") == 0 || strcmp(argv[arg_i], "--music=midi") == 0) {
@@ -8327,7 +8349,9 @@ int main(int argc, char** argv)
 				dsa_platform_set_music_mode(DSA_MUSIC_MODE_OPL);
 			} else if (strcmp(argv[arg_i], "--music") == 0 && arg_i + 1 < argc) {
 				const char *m = argv[++arg_i];
-				if (strcmp(m, "opl") == 0 || strcmp(m, "adlib") == 0) {
+				if (strcmp(m, "off") == 0) {
+					dsa_platform_set_music_mode(DSA_MUSIC_MODE_OFF);
+				} else if (strcmp(m, "opl") == 0 || strcmp(m, "adlib") == 0) {
 					dsa_platform_set_music_mode(DSA_MUSIC_MODE_OPL);
 				} else if (strcmp(m, "gm") == 0 || strcmp(m, "midi") == 0) {
 					dsa_platform_set_music_mode(DSA_MUSIC_MODE_GM);

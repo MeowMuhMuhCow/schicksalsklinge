@@ -79,6 +79,7 @@ int         dsa_platform_unlink_ci(const char *fname);
 #define DSA_MUSIC_MODE_CD  0
 #define DSA_MUSIC_MODE_GM  1
 #define DSA_MUSIC_MODE_OPL 2
+#define DSA_MUSIC_MODE_OFF 3
 
 void dsa_platform_set_music_mode(int mode);
 int  dsa_platform_get_music_mode(void);

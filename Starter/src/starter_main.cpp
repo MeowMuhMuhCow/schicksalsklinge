@@ -278,6 +278,8 @@ struct GameCatalogEntry {
     std::string chosen_skalierung;  /* "ganzzahlig", "fuellend" (Standard: "fuellend") */
     bool        chosen_probenlog;
     bool        chosen_intro;
+    std::string chosen_musik = "cd";
+    bool        chosen_wsad = true;
     bool        chosen_drehen;      /* Fluessig drehen (Schicksalsklinge), Standard: true -> DSA_DREHEN=1/0 */
     bool        chosen_vollbild;
     std::string custom_spielpfad;
@@ -704,6 +706,9 @@ static void load_einstellungen_ini(void) {
                         /* S3: Alte grafik=-Eintraege beim Laden stillschweigend ignorieren */
                     } else if (_stricmp(k.c_str(), "probenlog") == 0) g.chosen_probenlog = (v == "1" || _stricmp(v.c_str(), "true") == 0 || _stricmp(v.c_str(), "ja") == 0);
                     else if (_stricmp(k.c_str(), "intro") == 0) g.chosen_intro = (v == "1" || _stricmp(v.c_str(), "true") == 0 || _stricmp(v.c_str(), "ja") == 0);
+                    else if (g.teil == 1 && _stricmp(k.c_str(), "musik") == 0) {
+                        if (v == "cd" || v == "gm" || v == "off") g.chosen_musik = v;
+                    } else if (g.teil == 1 && _stricmp(k.c_str(), "wsad") == 0) g.chosen_wsad = (v != "0");
                     else if (_stricmp(k.c_str(), "drehen") == 0 || _stricmp(k.c_str(), "fluessig_drehen") == 0) g.chosen_drehen = (v == "1" || _stricmp(v.c_str(), "true") == 0 || _stricmp(v.c_str(), "ja") == 0);
                     else if (_stricmp(k.c_str(), "vollbild") == 0) {
                         g.chosen_vollbild = (v == "1" || _stricmp(v.c_str(), "true") == 0 || _stricmp(v.c_str(), "ja") == 0);
@@ -765,6 +770,7 @@ static void write_one_ini(const std::string &ini_path) {
         fprintf(fp, "intro=%d\n", g.chosen_intro ? 1 : 0);
         if (g.teil == 1) {
             fprintf(fp, "drehen=%d\n", g.chosen_drehen ? 1 : 0);
+            fprintf(fp, "musik=%s\nwsad=%d\n", g.chosen_musik.c_str(), g.chosen_wsad ? 1 : 0);
         }
         if (!g.custom_spielpfad.empty() && g.custom_spielpfad != "-" &&
             _stricmp(g.custom_spielpfad.c_str(), "keiner") != 0 &&
@@ -2861,7 +2867,7 @@ static inline bool point_in_rect(int px, int py, int rx, int ry, int rw, int rh)
 
 /* Kopfzeile (NACHTRAG 1 Etappe 6: Sprachumschalter entfernt, nur "Hilfe (F1)" rechts oben) */
 /* Versionsnummer des Starters (Aenderungen: AENDERUNGEN.md im Paket) */
-#define STARTER_VERSION "1.2"
+#define STARTER_VERSION "1.3"
 
 static const int HDR_HELP_X = 905;
 static const int HDR_HELP_Y = 29;
@@ -3506,6 +3512,9 @@ static void render_screen_select_game(void) {
     }
 }
 
+static const char *const music_modes[] = {"cd", "gm", "off"};
+static const int music_x = 268, music_y = 540, music_step = 158, music_width = 148;
+
 static void render_screen_settings(void) {
     if (g_selected_game < 0 || g_selected_game >= (int)g_games.size()) return;
     const GameCatalogEntry &g = g_games[g_selected_game];
@@ -3620,7 +3629,7 @@ static void render_screen_settings(void) {
     }
     draw_text(290, 496, save_info.c_str(), g.gamedir_valid ? 0xFFE6E9EFu : 0xFFFF9090u, FONT_13, false);
 
-    draw_status_badge(268, 526, g.verfuegbar);
+    draw_status_badge(268, g.teil == 1 ? 520 : 526, g.verfuegbar);
     const char *ready_info = g.verfuegbar
         ? L("Startbereit – Alle drei Wege (Windows, DOSBox, Browser) stehen bereit",
             "Ready to play – All three ways (Windows, DOSBox, Browser) are available")
@@ -3629,17 +3638,28 @@ static void render_screen_settings(void) {
                 "Coming soon – Program for this part is still in preparation")
             : L("Noch nicht startbereit – Bitte zuerst die deutsche GOG-Fassung bereitstellen",
                 "Not ready yet – Please provide the German GOG version first"));
-    draw_text(290, 524, ready_info, g.verfuegbar ? 0xFFE6E9EFu : 0xFFE3A63Au, FONT_13, false);
+    if (g.teil == 1) ready_info = g.verfuegbar ? L("Startbereit", "Ready") : L("Noch nicht startbereit", "Not ready");
+    draw_text(290, g.teil == 1 ? 518 : 524, ready_info, g.verfuegbar ? 0xFFE6E9EFu : 0xFFE3A63Au, FONT_13, false);
 
     if (g.teil == 1) {
-        const char *dr_set_lbl = "Fl\xC3\xBCssig drehen (Schicksalsklinge) [R] – weicher 90\xC2\xB0-Schwenk beim Drehen (Windows & DOSBox, ab \xC2\xBBWichtige Fixes\xC2\xAB)";
+        draw_text(36, 548, L("Nativ · Musik [M]", "Native · Music [M]"), 0xFFE3A63Au, FONT_15_SEMI, false);
+        const char *labels[] = {"CD-Audio / OGG", "Synth / GM", L("Aus", "Off")};
+        for (int i = 0; i < 3; ++i)
+            draw_button(music_x + i * music_step, music_y, music_width, 32, labels[i],
+                        g.chosen_musik == music_modes[i], true, false, bg_hover, FONT_14);
+        if (bg_hover && point_in_rect(g_mouse_x, g_mouse_y, music_x, music_y, 3 * music_step, 32))
+            active_tooltip = "Nur nativ. Ohne OGG-Dateien spielt der Synth. F10 wechselt die Musik im Spiel.";
+
+        bool hov_wsad = bg_hover && point_in_rect(g_mouse_x, g_mouse_y, 764, 544, 244, 26);
+        draw_checkbox_16(764, 549, g.chosen_wsad, hov_wsad, false);
+        draw_text(786, 549, L("WSAD zum Bewegen [W]", "WSAD movement [W]"), 0xFFE6E9EFu, FONT_13, false);
+        if (hov_wsad) active_tooltip = "Nur nativ in Stadt und Dungeon. W/S gehen vor und zurück, A/D drehen links und rechts.";
+
         bool dim_dr_set = (g.chosen_stufe == STUFE_ORIG);
-        bool hov_dr_set = bg_hover && point_in_rect(g_mouse_x, g_mouse_y, 268, 548, 700, 22);
-        draw_checkbox_16(268, 550, g.chosen_drehen, hov_dr_set, dim_dr_set);
-        draw_text(290, 550, dr_set_lbl, dim_dr_set ? 0xFF636C7Eu : 0xFFE6E9EFu, FONT_13, false);
-        if (hov_dr_set) {
-            active_tooltip = "Flüssig drehen (Schicksalsklinge): Schaltet den 90°-Schwenk für Windows (DSA_DREHEN) und DOSBox (DREHEN.AUS)";
-        }
+        bool hov_dr_set = bg_hover && point_in_rect(g_mouse_x, g_mouse_y, 764, 514, 244, 26);
+        draw_checkbox_16(764, 519, g.chosen_drehen, hov_dr_set, dim_dr_set);
+        draw_text(786, 519, L("Flüssig drehen [R]", "Smooth turns [R]"), dim_dr_set ? 0xFF636C7Eu : 0xFFE6E9EFu, FONT_13, false);
+        if (hov_dr_set) active_tooltip = "Weicher 90°-Schwenk für Windows und DOSBox ab Wichtige Fixes.";
     }
 
     /* Untere Aktionsleiste mit allen drei Wegen */
@@ -6003,6 +6023,7 @@ static int launch_selected_game(
     static std::string s_initial_env_skalierung;
     static std::string s_initial_env_fullscreen;
     static std::string s_initial_env_probenlog;
+    static std::string s_initial_env_musik, s_initial_env_wsad;
     static std::string s_initial_env_drehen;
     if (!s_initial_env_captured) {
         const char *v;
@@ -6016,6 +6037,8 @@ static int launch_selected_game(
         if ((v = getenv("DSA_SKALIERUNG")) != NULL && v[0])     s_initial_env_skalierung = v;
         if ((v = getenv("DSA_FULLSCREEN")) != NULL && v[0])     s_initial_env_fullscreen = v;
         if ((v = getenv("PROBENLOG")) != NULL && v[0])          s_initial_env_probenlog  = v;
+        if ((v = getenv("DSA_MUSIC")) != NULL) s_initial_env_musik = v;
+        if ((v = getenv("DSA_WSAD")) != NULL) s_initial_env_wsad = v;
         if ((v = getenv("DSA_DREHEN")) != NULL && v[0])         s_initial_env_drehen     = v;
         s_initial_env_captured = true;
     }
@@ -6056,6 +6079,8 @@ static int launch_selected_game(
     _putenv((g.chosen_fenster == "vollbild") ? "DSA_FULLSCREEN=1" : "DSA_FULLSCREEN=0");
     _putenv((g.chosen_probenlog && g.chosen_stufe != STUFE_ORIG) ? "PROBENLOG=1" : "PROBENLOG=0");
     if (g.id == "schicksalsklinge" || g.teil == 1) {
+        _putenv(("DSA_MUSIC=" + g.chosen_musik).c_str());
+        _putenv(g.chosen_wsad ? "DSA_WSAD=1" : "DSA_WSAD=0");
         _putenv(g.chosen_drehen ? "DSA_DREHEN=1" : "DSA_DREHEN=0");
     } else {
         _putenv(("DSA_DREHEN=" + s_initial_env_drehen).c_str());
@@ -6130,6 +6155,10 @@ static int launch_selected_game(
     _putenv(("DSA_FULLSCREEN=" + s_initial_env_fullscreen).c_str());
     _putenv(("PROBENLOG=" + s_initial_env_probenlog).c_str());
     _putenv(("DSA_DREHEN=" + s_initial_env_drehen).c_str());
+    if (g.teil == 1) {
+        _putenv(("DSA_MUSIC=" + s_initial_env_musik).c_str());
+        _putenv(("DSA_WSAD=" + s_initial_env_wsad).c_str());
+    }
     _putenv("DSA_WATCHDOG_MS=");
     _putenv("RIVA_WATCHDOG_MS=");
 
@@ -6208,6 +6237,7 @@ static int launch_selected_game(
         fprintf(lfp, "intro=%d\n", g.chosen_intro ? 1 : 0);
         if (g.teil == 1) {
             fprintf(lfp, "drehen=%d\n", g.chosen_drehen ? 1 : 0);
+            fprintf(lfp, "musik=%s\nwsad=%d\n", g.chosen_musik.c_str(), g.chosen_wsad ? 1 : 0);
         }
         fprintf(lfp, "pid=%lu\n", (unsigned long)pi.dwProcessId);
         fprintf(lfp, "probenlog_pid=%lu\n", (unsigned long)plog_pid);
@@ -7541,7 +7571,21 @@ static void handle_mouse_click(int mx, int my, bool &running) {
             return;
         }
         /* Zusatz Schicksalsklinge: Haekchen "Fluessig drehen (Schicksalsklinge)" */
-        if (g.teil == 1 && point_in_rect(mx, my, 268, 548, 700, 22)) {
+        if (g.teil == 1) {
+            for (int i = 0; i < 3; ++i) {
+                if (point_in_rect(mx, my, music_x + i * music_step, music_y, music_width, 32)) {
+                    g.chosen_musik = music_modes[i];
+                    save_einstellungen_ini();
+                    return;
+                }
+            }
+            if (point_in_rect(mx, my, 764, 544, 244, 26)) {
+                g.chosen_wsad = !g.chosen_wsad;
+                save_einstellungen_ini();
+                return;
+            }
+        }
+        if (g.teil == 1 && point_in_rect(mx, my, 764, 514, 244, 26)) {
             g.chosen_drehen = !g.chosen_drehen;
             g_status_msg = std::string("Flüssig drehen (Schicksalsklinge): ") +
                            (g.chosen_drehen ? "Eingeschaltet (Windows & DOSBox)" : "Ausgeschaltet (Windows & DOSBox)");
@@ -7913,6 +7957,12 @@ static void handle_keydown(const SDL_KeyboardEvent &kev, bool &running) {
             save_einstellungen_ini();
             return;
         }
+        if (g.teil == 1 && (ch == 'M' || ch == 'W')) {
+            if (ch == 'W') g.chosen_wsad = !g.chosen_wsad;
+            else g.chosen_musik = g.chosen_musik == "cd" ? "gm" : (g.chosen_musik == "gm" ? "off" : "cd");
+            save_einstellungen_ini();
+            return;
+        }
         if (ch == 'R' && g.teil == 1) {
             g.chosen_drehen = !g.chosen_drehen;
             g_status_msg = std::string("Flüssig drehen (Schicksalsklinge): ") +
@@ -8174,6 +8224,10 @@ int main(int argc, char **argv) {
             if (g_selected_game >= 0 && g_selected_game < (int)g_games.size()) {
                 g_games[g_selected_game].chosen_intro = (a.substr(8) == "1");
             }
+        } else if (a == "--musik=cd" || a == "--musik=gm" || a == "--musik=off") {
+            for (auto &game : g_games) if (game.teil == 1) game.chosen_musik = a.substr(8);
+        } else if (a == "--wsad=1" || a == "--wsad=0") {
+            for (auto &game : g_games) if (game.teil == 1) game.chosen_wsad = a.back() == '1';
         } else if (strncmp(a.c_str(), "--drehen=", 9) == 0) {
             bool val = (a.substr(9) == "1" || _stricmp(a.substr(9).c_str(), "true") == 0);
             for (size_t k = 0; k < g_games.size(); ++k) {

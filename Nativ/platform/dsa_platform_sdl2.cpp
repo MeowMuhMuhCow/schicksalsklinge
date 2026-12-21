@@ -2054,9 +2054,9 @@ static void poll_sdl_events_internal(void) {
             }
             if (down && !(mod & (KMOD_CTRL | KMOD_ALT))) {
                 /* S1: F9 bleibt frei (keine Grafikfilter-Umschaltung mehr) */
-                if (dos_sc == 0x44) { /* F10: Musikquelle umschalten (CD-Audio <-> General MIDI <-> AdLib OPL2) */
-                    int cur_mode = dsa_platform_get_music_mode();
-                    dsa_platform_set_music_mode((cur_mode + 1) % 3);
+                if (dos_sc == 0x44) { /* F10: nur einmal pro Tastendruck */
+                    if (!ev.key.repeat)
+                        dsa_platform_set_music_mode((dsa_platform_get_music_mode() + 1) % 4);
                     break;
                 } else if (dos_sc == 0x57) { /* F11: Lautstaerke leiser */
                     int mv = dsa_platform_get_music_volume() - 12;
@@ -2824,6 +2824,7 @@ extern "C" int stb_vorbis_decode_filename(const char *filename, int *channels, i
 static HMIDIOUT     g_hmidi_out = NULL;
 #endif
 static int          g_music_mode = DSA_MUSIC_MODE_CD;
+static bool         g_music_explicit = false;
 
 /* CD-Audio-Spuren (MUSIC/Track02..15.OGG der GOG-Fassung, übernommen nach MobileEyes Commit 4638425f, GPL v3) */
 static int16_t     *g_cd_samples = NULL;
@@ -2832,6 +2833,7 @@ static uint32_t     g_cd_pos     = 0;
 static int          g_cd_active  = 0;
 static int          g_cd_paused  = 0;
 static int          g_cd_current_track = 0;
+static int          g_cd_requested_track = 0; /* auch beim Synth fuer F10 merken */
 
 static uint8_t      g_chan_prog[16];
 static uint8_t      g_chan_vol[16];
@@ -3474,7 +3476,8 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     while (f < frames) {
         if (g_tick_sample_accum >= samples_per_tick) {
             g_tick_sample_accum -= samples_per_tick;
-            xmi_step_tick();
+            if (g_music_mode == DSA_MUSIC_MODE_GM || g_music_mode == DSA_MUSIC_MODE_OPL)
+                xmi_step_tick();
         }
         int rem_to_tick = (int)ceilf(samples_per_tick - g_tick_sample_accum);
         if (rem_to_tick < 1) rem_to_tick = 1;
@@ -3539,63 +3542,38 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
 
 static void dsa_update_window_title_music(void) {
     if (!g_window) return;
-    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD-Audio (GOG OGG / MobileEyes)"
-                         : (g_music_mode == DSA_MUSIC_MODE_GM) ? "General MIDI" : "AdLib OPL2 (DOSBox)";
+    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD-Audio (OGG)"
+                         : (g_music_mode == DSA_MUSIC_MODE_GM) ? "Synth (General MIDI)"
+                         : (g_music_mode == DSA_MUSIC_MODE_OPL) ? "Synth (AdLib OPL2)" : "Aus";
     char title[256];
-    snprintf(title, sizeof(title), "DSA: Die Schicksalsklinge [Musik: %s | F10=Synth, F11/F12=Lautst.]", mode_str);
+    snprintf(title, sizeof(title), "DSA: Die Schicksalsklinge [Musik: %s | F10=Wechsel, F11/F12=Lautst.]", mode_str);
     SDL_SetWindowTitle(g_window, title);
 }
 
-int dsa_platform_play_cd_track(int track_no) {
-    if (track_no < 2 || track_no > 15) return 0;
-    if (g_cd_active && g_cd_current_track == track_no && g_cd_samples) {
-        g_cd_paused = 0;
-        return 1;
-    }
+/* Nur die gewaehlte Installation verwenden, auch wenn daneben GOG installiert ist. */
+static void cd_track_path(int track_no, char *path, size_t size) {
+    char rel[64];
+    snprintf(rel, sizeof(rel), "MUSIC/Track%02d.OGG", track_no);
+    dsa_platform_resolve_path(rel, path, size);
+}
 
-    /* Suche MUSIC/TrackNN.OGG im Spielordner, aktuellen Ordner oder GOG-Standardpfad */
-    const char *base_dirs[4] = {
-        g_game_dir[0] ? g_game_dir : ".",
-        ".",
-        "..",
-        "C:\\Program Files (x86)\\GOG Galaxy\\Games\\Realms of Arkania"
-    };
-    const char *sub_patterns[4] = {
-        "MUSIC/Track%02d.OGG",
-        "Music/Track%02d.OGG",
-        "MUSIC/Track%02d.ogg",
-        "music/Track%02d.ogg"
-    };
-    char found_path[1024] = "";
-#ifndef _WIN32
-    {
-        char rel[64];
-        char cand[1024];
-        snprintf(rel, sizeof(rel), "MUSIC/Track%02d.OGG", track_no);
-        dsa_platform_resolve_path(rel, cand, sizeof(cand));
-        FILE *tf = fopen(cand, "rb");
-        if (tf) {
-            fclose(tf);
-            strncpy(found_path, cand, sizeof(found_path) - 1);
+static bool cd_tracks_present(void) {
+    char path[1024];
+    for (int i = 2; i <= 15; ++i) {
+        cd_track_path(i, path, sizeof(path));
+        FILE *fp = fopen(path, "rb");
+        if (fp) {
+            fclose(fp);
+            return true;
         }
     }
-#endif
-    for (int d = 0; d < 4 && !found_path[0]; ++d) {
-        for (int p = 0; p < 4; ++p) {
-            char rel[64];
-            char cand[1024];
-            snprintf(rel, sizeof(rel), sub_patterns[p], track_no);
-            snprintf(cand, sizeof(cand), "%s/%s", base_dirs[d], rel);
-            FILE *tf = fopen(cand, "rb");
-            if (tf) {
-                fclose(tf);
-                strncpy(found_path, cand, sizeof(found_path) - 1);
-                break;
-            }
-        }
-    }
-    if (!found_path[0]) return 0;
+    return false;
+}
 
+static int load_cd_track(int track_no) {
+    if (g_cd_active && g_cd_current_track == track_no && g_cd_samples) return 1;
+    char found_path[1024];
+    cd_track_path(track_no, found_path, sizeof(found_path));
     int ch = 0, sr = 0;
     short *decoded = NULL;
     int n_frames = stb_vorbis_decode_filename(found_path, &ch, &sr, &decoded);
@@ -3633,10 +3611,19 @@ int dsa_platform_play_cd_track(int track_no) {
     g_cd_pos           = 0;
     g_cd_current_track = track_no;
     g_cd_active        = 1;
-    g_cd_paused        = 0;
     g_stat_music_notes++;
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
     return 1;
+}
+
+int dsa_platform_play_cd_track(int track_no) {
+    if (track_no < 2 || track_no > 15) return 0;
+    g_cd_requested_track = track_no;
+    if (g_music_mode != DSA_MUSIC_MODE_CD) return 0;
+    if (load_cd_track(track_no)) return 1;
+    /* Fehlende oder defekte Einzelspur: keine alte Musik weiterspielen. */
+    dsa_platform_set_music_mode(DSA_MUSIC_MODE_GM);
+    return 0;
 }
 
 void dsa_platform_pause_cd_audio(int pause_on) {
@@ -3646,6 +3633,7 @@ void dsa_platform_pause_cd_audio(int pause_on) {
 }
 
 void dsa_platform_stop_cd_audio(void) {
+    g_cd_requested_track = 0;
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     g_cd_active = 0;
     g_cd_pos    = 0;
@@ -3653,13 +3641,18 @@ void dsa_platform_stop_cd_audio(void) {
 }
 
 void dsa_platform_set_music_mode(int mode) {
-    int new_mode = (mode == DSA_MUSIC_MODE_OPL) ? DSA_MUSIC_MODE_OPL
+    int new_mode = (mode == DSA_MUSIC_MODE_OFF) ? DSA_MUSIC_MODE_OFF
+                 : (mode == DSA_MUSIC_MODE_OPL) ? DSA_MUSIC_MODE_OPL
                  : (mode == DSA_MUSIC_MODE_GM)  ? DSA_MUSIC_MODE_GM
                  : DSA_MUSIC_MODE_CD;
     if (!g_opl_initialized) {
         g_music_mode = new_mode;
+        g_music_explicit = true;
         return;
     }
+    if (new_mode == DSA_MUSIC_MODE_CD &&
+        !(g_cd_requested_track ? load_cd_track(g_cd_requested_track) : cd_tracks_present()))
+        new_mode = DSA_MUSIC_MODE_GM;
 #ifdef _WIN32
     if (new_mode == DSA_MUSIC_MODE_GM && !g_hmidi_out) {
         if (midiOutOpen(&g_hmidi_out, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
@@ -3709,8 +3702,10 @@ static void dsa_audio_init(void) {
     }
 
     const char *env_mus = getenv("DSA_MUSIC");
-    if (env_mus && env_mus[0]) {
-        if (STRNICMP(env_mus, "opl", 3) == 0 || STRNICMP(env_mus, "adlib", 5) == 0 || STRNICMP(env_mus, "sb", 2) == 0) {
+    if (!g_music_explicit && env_mus && env_mus[0]) {
+        if (STRICMP(env_mus, "off") == 0 || STRICMP(env_mus, "aus") == 0) {
+            g_music_mode = DSA_MUSIC_MODE_OFF;
+        } else if (STRNICMP(env_mus, "opl", 3) == 0 || STRNICMP(env_mus, "adlib", 5) == 0 || STRNICMP(env_mus, "sb", 2) == 0) {
             g_music_mode = DSA_MUSIC_MODE_OPL;
         } else if (STRNICMP(env_mus, "gm", 2) == 0 || STRNICMP(env_mus, "midi", 4) == 0) {
             g_music_mode = DSA_MUSIC_MODE_GM;
@@ -3719,14 +3714,8 @@ static void dsa_audio_init(void) {
         }
     }
 
-#ifdef _WIN32
-    if (g_music_mode == DSA_MUSIC_MODE_GM && !g_hmidi_out) {
-        if (midiOutOpen(&g_hmidi_out, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
-            g_hmidi_out = NULL;
-            g_music_mode = DSA_MUSIC_MODE_OPL;
-        }
-    }
-#endif
+    /* Dieselbe Auswahl wie bei F10, einschliesslich OPL ohne Windows-MIDI. */
+    dsa_platform_set_music_mode(g_music_mode);
     xmi_reset_channels();
 
     const char *env_wav = getenv("DSA_DUMP_WAV");
@@ -3795,7 +3784,7 @@ static void dsa_audio_shutdown(void) {
     }
     const char *alog = getenv("DSA_AUDIO_LOG");
     if ((alog && alog[0] == '1') || g_dump_wav_path[0]) {
-        const char *mstr = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD" : ((g_music_mode == DSA_MUSIC_MODE_GM) ? "GM" : "OPL");
+        const char *mstr = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD" : ((g_music_mode == DSA_MUSIC_MODE_GM) ? "GM" : (g_music_mode == DSA_MUSIC_MODE_OPL ? "OPL" : "OFF"));
         fprintf(stderr, "[AUDIO] mode=%s mixed_frames=%u music_notes=%u voc_plays=%u peak_sample=%d\n",
                 mstr,
                 (unsigned int)g_stat_mixed_frames,
@@ -3842,7 +3831,7 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
         g_xmi_wait_ticks = 0;
         g_xmi_loop       = loop ? 1 : 0;
         g_xmi_active     = 1;
-        g_xmi_paused     = 0;
+        g_xmi_paused     = g_cd_paused; /* Strg+S gilt auch nach Titelwechsel */
         xmi_reset_channels();
     }
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);

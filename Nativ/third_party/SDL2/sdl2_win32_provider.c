@@ -314,7 +314,8 @@ static LRESULT CALLBACK dsa_wndproc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         ev.key.keysym.scancode = -dos_scan; /* Negativ markiert direkten DOS-Set-1-Scancode */
         ev.key.keysym.sym = (SDL_Keycode)wParam;
         ev.key.keysym.mod = get_win32_kmod();
-        if (msg == WM_SYSKEYDOWN || msg == WM_SYSKEYUP || (lParam & (1 << 29))) {
+        /* F10 erzeugt auch ohne Alt WM_SYSKEYDOWN. Bit 29 zeigt echtes Alt. */
+        if (lParam & (1 << 29)) {
             ev.key.keysym.mod |= KMOD_LALT;
         }
         ev.key.keysym.unused = ((Uint32)(dos_scan & 0xFF) << 8) | (Uint32)ascii_ch;

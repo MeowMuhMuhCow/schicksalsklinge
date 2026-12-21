@@ -4643,11 +4643,7 @@ static void start_music(const signed short track)
 {
 	/* Uebernommen aus MobileEyes (Commit 734d7dca, GPL v3, Gero Ohrner):
 	 * ngen spielt ab dem Start CD-Track 4 ("A New Life is Born", MUSIC/Track04.OGG) in Schleife */
-	if (dsa_platform_get_music_mode() == DSA_MUSIC_MODE_CD) {
-		if (dsa_platform_play_cd_track(4)) {
-			return;
-		}
-	}
+	dsa_platform_play_cd_track(4);
 	int handle = open_datfile(track);
 	if (handle != -1) {
 		signed long flen = get_filelength();
