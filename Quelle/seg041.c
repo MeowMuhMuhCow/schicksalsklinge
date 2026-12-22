@@ -282,6 +282,32 @@ static void fix_plog_dice(signed int *w, const unsigned int val, const signed in
 }
 #endif
 
+#if FIX_0463
+/**
+ * \brief   puts the replacement of a used up kukris weapon into the empty right hand
+ *
+ * \param   hero        pointer to the hero
+ * \param   item_id     ITEM_ID_DOLCH or ITEM_ID_MENGBILAR
+ */
+static void fix_equip_replacement(struct struct_hero *hero, const signed int item_id)
+{
+	const signed int inv_slot = inv_slot_of_item(hero, item_id);
+
+	if (inv_slot != -1) {
+
+		move_item(HERO_INVENTORY_SLOT_RIGHT_HAND, inv_slot, hero);
+
+	} else if (hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].item_id == ITEM_ID_NONE) {
+
+		/* Fix 463: Rucksack voll oder Held ueberladen, give_new_item_to_hero() hat nichts abgelegt */
+		hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].item_id = item_id;
+		hero->num_filled_inv_slots++;
+		hero->load += g_itemsdat[item_id].weight;
+		add_equip_boni(hero, hero, item_id, HERO_INVENTORY_SLOT_RIGHT_HAND, HERO_INVENTORY_SLOT_RIGHT_HAND);
+	}
+}
+#endif
+
 #if FIX_PROBENLOG
 /* Probenlog: Zwischenwert merken, ohne die Reihenfolge der Wuerfe zu aendern */
 #define PLOG_SET(v, e) ((v) = (e))
@@ -482,7 +508,11 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 			/* drop the KUKRISDOLCH and equip a normal DOLCH / DAGGER */
 			drop_item(hero, HERO_INVENTORY_SLOT_RIGHT_HAND, 1);
 			give_new_item_to_hero(hero, ITEM_ID_DOLCH, 1, 1); /* TODO: what if no free knapsack slot? */
+#if FIX_0463
+			fix_equip_replacement(hero, ITEM_ID_DOLCH);
+#else
 			move_item(HERO_INVENTORY_SLOT_RIGHT_HAND, inv_slot_of_item(hero, ITEM_ID_DOLCH), hero);
+#endif
 
 		} else if (right_hand_item_id == ITEM_ID_KUKRIS_MENGBILAR) {
 
@@ -493,7 +523,11 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 			/* drop the KUKRISMENGBILAR and equip a normal MENGBILAR  */
 			drop_item(hero, HERO_INVENTORY_SLOT_RIGHT_HAND, 1);
 			give_new_item_to_hero(hero, ITEM_ID_MENGBILAR, 1, 1); /* TODO: what if no free knapsack slot? */
+#if FIX_0463
+			fix_equip_replacement(hero, ITEM_ID_MENGBILAR);
+#else
 			move_item(HERO_INVENTORY_SLOT_RIGHT_HAND, inv_slot_of_item(hero, ITEM_ID_MENGBILAR), hero);
+#endif
 
 		} else if ((right_hand_item_id == ITEM_ID_SILBERSTREITKOLBEN) && (enemy_actor_sprite_id == ACTOR_SPRITE_ID_SKELETT)) {
 

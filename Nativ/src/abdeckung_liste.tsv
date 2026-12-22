@@ -386,6 +386,7 @@
 383	seg041	FIG_add_msg
 384	seg041	FIG_damage_enemy
 385	seg041	fix_plog_dice
+1206	seg041	fix_equip_replacement
 386	seg041	FIG_get_hero_weapon_attack_damage
 387	seg041	FIG_get_enemy_attack_damage
 388	seg041	FANI_clear_ani_tracks

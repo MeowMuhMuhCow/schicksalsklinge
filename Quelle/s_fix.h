@@ -466,6 +466,8 @@
  *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  * FIX_0462   alles    egal      -       ja         Lindwurm beginnt den Kampf mit negativer LE
  *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
+ * FIX_0463   wichtig  mittel    -       ja         Kukrisdolch/Kukrismengbilar bei vollem Rucksack: Zugriff auf Inventarplatz -1
+ *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1774,6 +1776,13 @@
 #define FIX_0462 0
 #else
 #define FIX_0462 FIX_STUFE_A
+#endif
+#endif
+#ifndef FIX_0463
+#if defined(__BORLANDC__)
+#define FIX_0463 0
+#else
+#define FIX_0463 FIX_STUFE_W
 #endif
 #endif
 
