@@ -468,6 +468,9 @@
  *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  * FIX_0463   wichtig  mittel    -       ja         Kukrisdolch/Kukrismengbilar bei vollem Rucksack: Zugriff auf Inventarplatz -1
  *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
+ * FIX_0464   alles    egal      -       ja         Kraeuterplatz am Hjaldorval (Oberorken <-> Felsteyn) kommt nie vor, statt dessen der Ork-Monolith vom Thossel
+ * FIX_0465   alles    egal      -       ja         Endkampf: Garzlokhs Satz vor dem Kampf (FEATURE8.LTX, Text 16) wird nie gezeigt
+ *            (464 und 465 nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1783,6 +1786,20 @@
 #define FIX_0463 0
 #else
 #define FIX_0463 FIX_STUFE_W
+#endif
+#endif
+#ifndef FIX_0464
+#if defined(__BORLANDC__)
+#define FIX_0464 0
+#else
+#define FIX_0464 FIX_STUFE_A
+#endif
+#endif
+#ifndef FIX_0465
+#if defined(__BORLANDC__)
+#define FIX_0465 0
+#else
+#define FIX_0465 FIX_STUFE_A
 #endif
 #endif
 
