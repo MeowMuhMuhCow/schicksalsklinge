@@ -434,6 +434,44 @@ void FIG_init_enemies(void)
 	}
 }
 
+#if FIX_0461
+/**
+ * \brief   moves a start position to the nearest free square, if it is occupied
+ *
+ * \param   p_x         pointer to the x-coordinate
+ * \param   p_y         pointer to the y-coordinate
+ */
+static void fix_free_start_square(signed int *p_x, signed int *p_y)
+{
+	signed int x;
+	signed int y;
+	signed int dist;
+	signed int best_dist = 99;
+	signed int best_x = *p_x;
+	signed int best_y = *p_y;
+
+	if (get_cb_val(*p_x, *p_y) <= 0) {
+		return;
+	}
+
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 24; x++) {
+
+			dist = (x > *p_x ? x - *p_x : *p_x - x) + (y > *p_y ? y - *p_y : *p_y - y);
+
+			if ((dist < best_dist) && (get_cb_val(x, y) == 0)) {
+				best_dist = dist;
+				best_x = x;
+				best_y = y;
+			}
+		}
+	}
+
+	*p_x = best_x;
+	*p_y = best_y;
+}
+#endif
+
 /**
  * \brief   places the heroes of the active group on the chessboard and creates their fighters
  */
@@ -489,6 +527,11 @@ void FIG_init_heroes(void)
 				cb_x = g_current_fight->heroes[i].x;
 				cb_y = g_current_fight->heroes[i].y;
 				hero->viewdir = g_current_fight->heroes[i].viewdir;
+#if FIX_0461
+				/* Fix 461: in vier Kaempfen haben zwei Helden dasselbe Startfeld. Der zweite stand nicht auf dem Feld,
+				 * kam nie zum Zug und war kein Ziel; fielen alle anderen, endete der Kampf nie. */
+				fix_free_start_square(&cb_x, &cb_y);
+#endif
 			}
 
 			/* heroes sleep until they appear */
