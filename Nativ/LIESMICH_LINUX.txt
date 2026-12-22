@@ -1,7 +1,15 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.3 (21.12.2026)
+Version 1.0.4 (22.12.2026)
 ===========================================================================
+
+NEU IN 1.0.4
+------------
+- Spiellogik 1.5t. WICHTIG korrigiert doppelte Startfelder und Kukriswaffen.
+  ALLES ergaenzt Lindwurm, Kraeuterplatz, Garzlokhs Satz und Speerwurf.
+- Der VGA-Puffer hat jetzt 65536 Bytes. Danke an Ralf1108 auf GitHub.
+- 276 von 312 Korrekturen getestet, 30 nicht gezielt pruefbar.
+  Die sechs neuen Korrekturen sind noch ohne menschlichen Spieltest.
 
 NEU IN 1.0.3
 ------------

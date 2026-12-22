@@ -3744,8 +3744,8 @@ const uint8_t g_palette_fight2[32][3] = {
 
 #endif""",
         """#else
-	/* 64 KB wie das VGA-Segment unter DOS: Kampftexte stehen in Zeile 194 (fight_printer in seg005, Zaubername
-	 * in seg042), ihre Zeichen sind 7 Pixel hoch und reichen bis Zeile 200. Mit 64000 Bytes ueberschrieben sie den naechsten Speicherblock. */
+	/* 64 KB wie das VGA-Segment unter DOS: Der Zaubername im automatischen Kampf steht in Zeile 194
+	 * (seg042). Die sieben Pixel hohen Zeichen reichen bis Zeile 200, hinter das sichtbare Bild. */
 	g_vga_memstart = (unsigned char*)calloc(0x10000, sizeof(unsigned char));
 	g_vga_backbuffer = g_vga_memstart;
 	g_buffer_xx = (uint8_t*)calloc(320 * 200, sizeof(uint8_t));
@@ -4795,6 +4795,8 @@ def instrument_coverage_and_stubs() -> None:
     )
     skip_names = {"if", "for", "while", "switch", "schick_format_crash_state", "status_to_dos", "status_from_dos", "has_suffix_ci", "open_file_ci", "sdl_timer_emulation", "sdl_poll_input", "sdl_wait_vsync", "readb", "readws", "readds", "schick_rotl16", "dsa_web_reload_savegame_names"}
     catalog_lines = ["# id\tmodul\tfunktion"]
+    # Die neuen Helfer aus PR 6 und 8 behalten ihre IDs, ebenso alle bisherigen Funktionen.
+    extra_ids = {("seg039", "fix_free_start_square"): 1205, ("seg041", "fix_equip_replacement"): 1206}
     func_id = 0
 
     for seg_p in sorted(SRC_DIR.glob("seg*.c")):
@@ -4835,8 +4837,12 @@ def instrument_coverage_and_stubs() -> None:
             fn_name = m.group(1)
             if fn_name in skip_names or is_in_borland(m.start()):
                 return m.group(0)
-            cur_id = func_id
-            func_id += 1
+            cur_id = extra_ids.get((seg_name, fn_name))
+            if cur_id is None:
+                while func_id in extra_ids.values():
+                    func_id += 1
+                cur_id = func_id
+                func_id += 1
             catalog_lines.append(f"{cur_id}\t{seg_name}\t{fn_name}")
             return m.group(0) + f'\tdsa_trace_enter({cur_id}, "{seg_name}:{fn_name}");\n'
 
@@ -4844,7 +4850,7 @@ def instrument_coverage_and_stubs() -> None:
         seg_p.write_text(new_txt, encoding="latin-1")
 
     (SRC_DIR / "abdeckung_liste.tsv").write_text("\n".join(catalog_lines) + "\n", encoding="utf-8")
-    print(f"      abdeckung_liste.tsv erzeugt ({func_id} nativ kompilierte Funktionen).")
+    print(f"      abdeckung_liste.tsv erzeugt ({len(catalog_lines) - 1} nativ kompilierte Funktionen).")
 
 
 def strip_original_data_tables() -> None:

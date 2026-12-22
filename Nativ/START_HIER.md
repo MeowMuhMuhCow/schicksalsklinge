@@ -1,5 +1,7 @@
 # Das Schwarze Auge: Die Schicksalsklinge — Nativer Port (V3.02de)
 
+**Nativ 1.5 · Fanpatch 1.5t.** WICHTIG korrigiert doppelte Startfelder und den Ersatz verbrauchter Kukriswaffen. ALLES ergänzt den Lindwurm, den Kräuterplatz am Hjaldorval, Garzlokhs Kampfruf und die Talentwahl beim Speerwurf. Der Bildschirmpuffer umfasst 65.536 Byte. Dank an Ralf1108 auf GitHub. Von 312 Korrekturen sind 276 im Spiel getestet und 30 nicht gezielt prüfbar. Die sechs neuen sind offen.
+
 Willkommen beim nativen C/SDL2-Port von **Das Schwarze Auge: Die Schicksalsklinge** (deutsche CD-/Disketten-Version V3.02de, 1992/1993 Attic Entertainment Software).
 Der Port läuft direkt unter Windows und Linux **ohne DOSBox** — einschließlich eingebauter **Heldenerschaffung (`ngen`)**, **100 % kompatibler `.GAM`- und `.CHR`-Spielstände** zum DOS-Original, **CD-Audio (OGG oder CUE/BIN)**, **General MIDI** und **DOSBox-OPL2-AdLib-Emulation**.
 
@@ -78,7 +80,7 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 
 ## 4. Musik- & Ton-Modi, Sammelstufen & Sondertasten
 
-### Musik und Bewegung in der nativen Testversion 1.4
+### Musik und Bewegung in der nativen Testversion 1.5
 
 Klicke beim Zahnrad der Schicksalsklinge unter **Nativ · Musik** auf **CUE wählen …** und öffne die `.cue` deines eigenen CD-Images. Der Starter merkt sich die Datei und wählt **CD-Audio**. Mit **×** hebst du die Auswahl auf. Pro Stück sucht das Spiel zuerst eine OGG-Datei, dann die Audiospur im Image. Fehlen beide, übernimmt im Spiel der Synth. Für Musik und Sprache im Vorspann brauchst du die CD-Spuren 02 und 03.
 

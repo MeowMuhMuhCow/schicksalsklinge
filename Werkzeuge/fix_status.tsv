@@ -164,3 +164,9 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 441	ja	gemeldet von Andrean im Crystals-Forum (20.11.2026)
 459	ja	ESC an jeder der drei Auswahlen bricht die neue Einteilung ab und stellt alle bisherigen Wachen und Wachstatus wieder her.
 460	ja	Je lebendem Held der aktiven Gruppe hoechstens drei eigene Schleichen-Steigerungsversuche; Ende nach einem Erfolg oder ab Wert 18. Kein Zugriff auf den Stufenanstiegszaehler. Fix 255 erhaelt wie bisher den Vorrat.
+461	ja	Der zweite Held erhält ein freies Nachbarfeld.
+462	ja	Der Lindwurm startet nach dem üblichen Abschlag mit 125 LE.
+463	ja	Dolch oder Mengbilar kommen direkt in die rechte Hand. Ein zweites Exemplar bleibt im Gepäck.
+464	ja	Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken.
+465	ja	Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt.
+466	ja	Beim Werfen beider Speere gilt Wurfwaffen.

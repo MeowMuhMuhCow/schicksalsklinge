@@ -1,5 +1,7 @@
 # Realms of Arkania: Blade of Destiny (Das Schwarze Auge: Die Schicksalsklinge) — Native Port (V3.02de)
 
+**Native 1.5 · Fan patch 1.5t.** WICHTIG fixes overlapping starting positions and replacement weapons after the Kukris poison is spent. ALLES adds the dragon's health, two travel events and the skill used for thrown spears. The VGA buffer now holds 65,536 bytes. Thanks to Ralf1108 on GitHub. Of 312 fixes, 276 have been tested in play, 30 lack a targeted test and the six new ones await player testing.
+
 Native 32-bit/64-bit C/C++ and SDL2 port of **Das Schwarze Auge: Die Schicksalsklinge** (German version V3.02de, 1992/1993 Attic Entertainment Software).
 Runs natively on Windows and Linux **without DOSBox**, featuring integrated **character generation (`ngen`)**, **100% binary-compatible `.GAM` and `.CHR` savegames** with the original DOS release, **CD audio (OGG or CUE/BIN)**, **General MIDI**, and **DOSBox OPL2/AdLib synthesis**.
 

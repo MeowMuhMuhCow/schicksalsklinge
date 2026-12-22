@@ -1,6 +1,6 @@
 # Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge
 
-**Teststand (1.5s):** 271 von 306 Korrekturen von Andrean im Spiel getestet. 35 gelten noch als offen: 3 von uns im Spiel nachgestellt, 2 neue Fixes mit kontrollierten Quelltests, 30 nicht gezielt pruefbar. Alle Nummern und Nachweise: `BUGFIXES.md`, Abschnitt Teststand.
+**Teststand 1.5t** · 276 von 312 Korrekturen von Andrean im Spiel getestet, 30 nicht gezielt prüfbar, 6 offen. Siehe BUGFIXES.md.
 
 Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus `Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.
 
@@ -16,8 +16,8 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 148 | 6 | 29 | - |
-| alles (zusaetzlich egal) | 143 | 9 | 78 | - |
+| wichtig (kritisch + mittel) | 150 | 6 | 29 | - |
+| alles (zusaetzlich egal) | 147 | 9 | 78 | - |
 | - (laut Raster kein Fehler) | - | - | - | 36 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
@@ -475,3 +475,9 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 458 | Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein | egal | ja | alles | ja | DNG13_collapsing_ceiling() und _hard() verlangen fails > 1; bei nur einem geprueften Helden genuegt jetzt sein Misserfolg (Gruppen ab zwei Helden unveraendert, gleiche Proben in gleicher Reihenfolge). Ein Einzelheld kam sonst immer gefahrlos durch und sammelte Deckenfelder fuer den AP-Bonus am Ausgang (vgl. Nr. 359) (gemeldet von Andrean im Crystals-Forum (06.12.2026)) | SEG091.C |
 | 459 | Lagerwachen lassen sich nicht mit ESC abbrechen | egal | nein | alles | ja | ESC an jeder der drei Auswahlen bricht die neue Einteilung ab und stellt alle bisherigen Wachen und Wachstatus wieder her. Gemeldet von Andrean. | SEG051.C, SEG052.C |
 | 460 | Harikas Abschied benutzt alte Steigerungszaehler aus dem Grafikpuffer | egal | nein | alles | ja | Je lebendem Held der aktiven Gruppe hoechstens drei eigene Schleichen-Steigerungsversuche; Ende nach einem Erfolg oder ab Wert 18. Kein Zugriff auf den Stufenanstiegszaehler. Fix 255 erhaelt wie bisher den Vorrat. Gemeldet von Andrean. | SEG095.C, SEG050.C |
+| 461 | Zwei Helden auf demselben Startfeld | kritisch | nein | wichtig | ja | Der zweite Held erhält ein freies Nachbarfeld. gefunden und behoben von Ralf1108 (GitHub). | SEG039.C |
+| 462 | Lindwurm mit negativer Lebensenergie | egal | nein | alles | ja | Der Lindwurm startet nach dem üblichen Abschlag mit 125 LE. gefunden und behoben von Ralf1108 (GitHub). | SEG039.C |
+| 463 | Ersatz für verbrauchte Kukriswaffen | mittel | nein | wichtig | ja | Dolch oder Mengbilar kommen direkt in die rechte Hand. Ein zweites Exemplar bleibt im Gepäck. gefunden und behoben von Ralf1108 (GitHub). | SEG041.C |
+| 464 | Kräuterplatz am Hjaldorval | egal | nein | alles | ja | Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken. gefunden und behoben von Ralf1108 (GitHub). | SEG112.C |
+| 465 | Garzlokhs fehlender Kampfruf | egal | nein | alles | ja | Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt. gefunden und behoben von Ralf1108 (GitHub). | SEG065.C SEG116.C |
+| 466 | Speerwurf prüft das falsche Talent | egal | nein | alles | ja | Beim Werfen beider Speere gilt Wurfwaffen. Wie Sternenschweif Nr. 387. | SEG041.C |

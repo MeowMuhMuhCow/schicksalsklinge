@@ -1,6 +1,6 @@
 # Die Schicksalsklinge – Bugfix-Fassung: Änderungsliste
 
-**Version 1.5s vom 12.12.2026** · inoffiziell · zur deutschen GOG-Fassung 3.02 · **Teststand: 276 von 306 Korrekturen von einem Menschen im Spiel getestet (Andrean, Crystals-Forum), 30 nicht gezielt prüfbar, 0 offen** ([Teststand](#teststand))
+**Version 1.5t vom 22.12.2026** · inoffiziell · zur deutschen GOG-Fassung 3.02 · **Teststand: 276 von 312 Korrekturen von einem Menschen im Spiel getestet (Andrean, Crystals-Forum), 30 nicht gezielt prüfbar, 6 offen** ([Teststand](#teststand))
 
 ## So geht's
 
@@ -22,6 +22,19 @@ Die Spielstände der Bugfix-Fassung liegen in eigenen Ordnern unter `Build\`. Al
 | **ALLES** | zusätzlich viele kleine Fehler ohne große Spielwirkung |
 | **ORIGINAL MIT PROBENLOG** | nichts: das unveränderte Original, nur mit Probenlog. Würfelt genau wie das Original (zum Vergleichen). Start: `BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat`, Linux `bash Linux/starten.sh original` |
 | **TEST** (nur zum Prüfen, nicht zum Spielen) | wie ALLES, aber seltene Ereignisse gezielt erreichbar: Straßenhändler etwa 1:9 je Schritt statt 1:900 (Nr. 65, 332), Olvir/Treborn-Begegnung jeden Reisetag, davon 3 von 4 Treborn Kolberg (Nr. 338, 341), in der Alten Zwingfeste auf Ebene 1, Feld (1,2) Kampf `DTHO05` mit Druide (Spruchbuch 1: Böser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36) sowie auf der Route Phexcaer–Skelellen die Olimone-Begegnung sofort bei Meile 1 (Nr. 171), seit 1.5q zusätzlich der Taschendieb etwa 1:9 je Schritt (Nr. 64), seit 1.5r in der Speisekammer der Alten Zwingfeste (Ebene 1, Feld 7,6) zuerst eine Testtruhe mit langen Gegenstandsnamen (Nr. 216). Sonst unverändert. Start: `BLADEM_TEST_CHANCEN_STARTEN.bat`, Linux `bash Linux/starten.sh test` |
+
+## Neu in Version 1.5t: Startfelder, Kukriswaffen, Lindwurm, Reisen und Speerwurf
+
+Vielen Dank an Ralf1108 (GitHub) für fünf Pull Requests. Sie beheben die Fehler 461 bis 465 und vergrößern den Bildschirmpuffer in der nativen Fassung und im Browser auf 65.536 Byte.
+
+- **WICHTIG** · Nr. 461 · Der zweite Held erhält ein freies Nachbarfeld.
+- **ALLES** · Nr. 462 · Der Lindwurm startet nach dem üblichen Abschlag mit 125 LE.
+- **WICHTIG** · Nr. 463 · Dolch oder Mengbilar kommen direkt in die rechte Hand. Ein zweites Exemplar bleibt im Gepäck.
+- **ALLES** · Nr. 464 · Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken.
+- **ALLES** · Nr. 465 · Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt.
+- **ALLES** · Nr. 466 · Beim Werfen beider Speere gilt Wurfwaffen.
+
+Alle sechs neuen Korrekturen sind noch von keinem Menschen im Spiel getestet.
 
 ## Neu in Version 1.5s: Lagerwachen, Harika und berichtigter Teststand
 
@@ -326,9 +339,9 @@ Abgleich mit der Zauberliste im Lösungsbuch zur Schicksalsklinge. Zauber, die d
 
 | | ganz behoben | teilweise | Summe |
 |---|---:|---:|---:|
-| WICHTIG (steckt auch in ALLES) | 148 | 6 | 154 |
-| nur in ALLES | 143 | 9 | 152 |
-| **ALLES gesamt** | **291** | **15** | **306** |
+| WICHTIG (steckt auch in ALLES) | 150 | 6 | 156 |
+| nur in ALLES | 147 | 9 | 156 |
+| **ALLES gesamt** | **297** | **15** | **312** |
 
 **125** dieser Fehler standen schon im Projekt [Bright-Eyes](https://github.com/Henne/Bright-Eyes) (meist als „Original-Bug N“ im Quelltext), bei **31** stammt auch die Behebung von dort. Die Liste nennt das bei jedem Eintrag, mit der Bright-Eyes-Nummer, soweit es eine gibt.
 
@@ -336,14 +349,14 @@ Davon 40 **Exploits** (Fehler, die dem Spieler nützen, z. B. Geld oder Werte au
 
 ## Teststand
 
-**Stand 19.12.2026 zur Version 1.5s.** Andrean hat in Beitrag 171 das Wunder (62) bestätigt und 263 abgeschlossen. Das Zurückladen der Textdatei bei 263 lässt sich nicht gesondert sichtbar auslösen. W gilt für beide Stufen, A nur für ALLES.
+**Stand 22.12.2026 zur Version 1.5t.** Für Nr. 461 bis 466 fehlt noch der Spieltest durch einen Menschen. Andrean hat in Beitrag 171 das Wunder (62) bestätigt und 263 abgeschlossen. Das Zurückladen der Textdatei bei 263 lässt sich nicht gesondert sichtbar auslösen. W gilt für beide Stufen, A nur für ALLES.
 
 | | Anzahl | Nummern |
 |---|---:|---|
 | **von einem Menschen im Spiel getestet** (Andrean, Crystals-Forum), bei 263 mit Vorbehalt | 276 | W: 11 15 18 22 25 34 36 38 39 40 43 45 48 49 50 51 52 53 54 59 63 65 66 67 68 72 76 79 80 84 87 88 90 91 92 94 97 102 105 106 110 111 114 117 119 120 121 122 124 126 127 136 137 139 142 149 150 151 152 153 158 159 161 162 164 165 166 167 170 177 178 179 180 181 184 185 186 189 190 191 192 197 199 207 211 212 213 214 218 220 221 222 225 233 234 235 238 240 243 244 248 249 250 253 254 255 256 259 260 264 269 270 273 274 309 313 316 319 322 337 339 341 346 351 354 355 357 362 367 368 372 379 382 383 385 401 402 404 414 426 432 433 437 440 441 452 453 454 455<br>A: 8 12 13 14 16 17 27 31 32 41 46 47 56 57 60 62 64 69 70 71 77 78 81 82 83 85 86 89 93 95 96 98 101 107 108 109 113 115 116 128 129 130 132 135 138 145 148 156 160 163 168 171 183 187 188 193 195 200 201 202 203 205 206 208 210 216 217 223 224 226 237 245 246 258 263 265 266 280 282 296 304 306 308 312 327 332 334 336 338 343 347 352 353 358 361 369 371 375 386 390 394 397 398 400 403 405 407 410 418 425 434 435 439 442 444 445 446 447 448 449 450 451 456 457 458 459 460 |
-| Noch offen | 0 | – |
+| Noch offen | 6 | W: 461 463<br>A: 462 464 465 466 |
 | Im Spiel nicht gezielt prüfbar | 30 | W: 7 30 174 196 229<br>A: 9 19 20 24 28 61 133 182 227 230 231 242 251 252 275 281 284 287 288 289 292 293 294 298 299 |
-| **zusammen** | **306** | |
+| **zusammen** | **312** | |
 
 Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nicht gezielt prüfbar sind, steht bei der Nummer unter „So prüfst du es“.
 
@@ -416,7 +429,7 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 454 | **Illusionswand: nach Inventar, Speichern oder Laden bleibt das Sichtfeld schwarz** – Steht die Gruppe auf einem Illusionswand-Feld (Feldtyp 11) und öffnet dort den Charakterbogen/das Inventar oder lädt einen dort gespeicherten Spielstand, klammerte `DNG_lights()` das Feld aus, sodass die 3D-Ansicht trotz brennender Fackel oder Laterne bis zum nächsten Schritt stockdunkel blieb. Gemeldet von Andrean, auch im Fanpatch von NRS (2016).<br>*So prüfst du es:* Dungeon mit Illusionswand (z. B. Alte Zwingfeste in Thorwal, Ebene 1, Feld 9,1): mit brennender Fackel oder Laterne auf das Illusionswand-Feld treten, Inventar (F1) öffnen und schließen oder dort speichern und neu laden. Original bleibt das 3D-Sichtfeld komplett schwarz, bis man das Feld verlässt; mit Fix bleibt es normal beleuchtet (und ohne Lichtquelle dunkel). | W |
 | 458 | **Verlassene Mine in Prem: einsturzgefährdete Decke stürzt bei einem einzelnen Helden nie ein** 💰 – Auf den Deckenfeldern legt jeder Held eine Schleichen-Probe ab; die Decke stürzte erst ab zwei Misserfolgen ein. Ein einzelner Held kam darum immer gefahrlos durch und konnte die Deckenfelder beliebig oft betreten, die am Ausgang AP bringen. Jetzt genügt bei nur einem geprüften Helden sein Misserfolg; Gruppen ab zwei Helden wie bisher. Gemeldet von Andrean.<br>*So prüfst du es:* Gruppe teilen, sodass ein Held allein in die Mine geht (Prem), und ein Deckenfeld betreten, z. B. Feld (7,14) beim Eingang (von Feld 7,13 aus betreten). Misslingt die Schleichen-Probe (im Probenlog sichtbar): Original passiert nichts, mit Fix „UNTER LAUTEM GETÖSE STÜRZT ÜBER EUCH PLÖTZLICH DIE DECKE EIN …“, LE-Verlust und Freiräumen. Von uns im Port nachgestellt (1.5r, Einzelheld, Feld 7,14): Original nichts, ALLES Deckeneinsturz. Von Andrean unter DOS bestätigt (Beitrag 156). | A |
 
-### Reise & Ereignisse (50)
+### Reise & Ereignisse (52)
 
 | Nr | Was behoben ist | Stufe |
 |---:|---|:---:|
@@ -469,7 +482,8 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 371 | **Grenz- und Straßentexte ohne Richtungsprüfung** – „Orkland betreten“ und „hier endet die Straße“ auch auf dem Rückweg.<br>*So prüfst du es:* Reise Vilnheim–Phexcaer, Grenzpfahl am Schilfmeer des Bodir: in Richtung Vilnheim reisen. Vorher kommt auch dort „HIER ENDET DIE EIGENTLICHE STRASSE. IHR BEFINDET EUCH NUN IM ORKLAND“, jetzt nur auf dem Weg nach Phexcaer. | A |
 | 375 | **Jagd: Einzelheld schafft immer den Blattschuss** 💰 – Ein einzelner Held erlegt nach gelungenem Schleichen immer die volle Beute.<br>*So prüfst du es:* Jagd unterwegs (Karene oder Wildschweine) mit einem einzelnen Helden: nach gelungenem Schleichen muss jetzt die Schusswaffen-Probe gelingen (im Probenlog), vorher war die Beute sicher. Allgemein reicht die aufgerundete Hälfte (3 Helden: 2 Treffer statt 1). | A |
 | 139 | **Seereise nach Hjalsingor: Ankunft nicht am Hafen** – In der Hafenliste von Hjalsingor fehlt die Route nach Overthorn (dafür steht dort Varnheim–Ljasdahl). Wer von Overthorn kommt, landet deshalb nicht am Hafen, sondern auf dem Feld seiner letzten Ankunft in einer anderen Stadt, oft im Norden des Ortes. Gemeldet von Andrean. *(Bright-Eyes, Original-Bug 40; hier im Code statt in der Tabelle behoben)*<br>*So prüfst du es:* In Overthorn eine Passage nach Hjalsingor buchen. Original: nach der Ankunft steht die Gruppe nicht am Hafen (wo, hängt von der vorigen Ankunft ab). Mit Fix: am Hafen. Gegenprobe: von Prem, Kord, Manrin, Rovik oder Guddasunden aus landet man auch im Original am Hafen. | W |
-
+| 464 | **Kräuterplatz am Hjaldorval** ⚠ *offen* – Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken. *gefunden und behoben von Ralf1108 (GitHub)*<br>*So prüfst du es:* In ALLES von Oberorken nach Felsteyn reisen. Nach gelungener Sinnesschärfe +8 den Platz untersuchen und hinüber- und zurückschwimmen oder das Floß nehmen. Speichern, laden und zurückreisen. Der Platz bleibt bekannt. Zwischen Thoss und Liskor bei gelungenen Proben weiterhin auf den Ork-Monolithen achten. | A |
+| 465 | **Garzlokhs fehlender Kampfruf** ⚠ *offen* – Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt. *gefunden und behoben von Ralf1108 (GitHub)*<br>*So prüfst du es:* Mit Grimring zum Orklager und die Vorbereitung abschließen. Hat der NSC das Schwert, erst an einen Helden weitergeben. In ALLES muss „Der Kampf möge beginnen!“ genau einmal als Dialog erscheinen. Danach sieht man das Gesicht ohne Schrift. Im Original und in WICHTIG steht der Satz nur im Bild. | A |
 | 459 | **Lagerwachen lassen sich nicht mit ESC abbrechen** ✅ *im Spiel getestet* – Im Original muss man nach dem Öffnen alle drei Wachen einteilen. Nun verwirft ESC die neue Auswahl vollständig und stellt die vorherigen Wachen und Wachstatus wieder her. Gemeldet von Andrean.<br>*So prüfst du es:* Wildnis-, Stadt- oder Dungeonlager: „Wache einteilen“, ESC bei der ersten, zweiten oder dritten Wache. ALLES kehrt ins Lager zurück; eine vorherige Einteilung bleibt erhalten. Ohne vorherige Wachen kann ein Soloheld anschließend weiterhin jagen oder Kräuter suchen. Ungültige Helden (z. B. bereits mit Kräutersuche beschäftigt oder beim Brauen) werden weiter abgewiesen. Original/WICHTIG erzwingen die Wahl. | A |
 
 ### Städte & Orte (46, dazu 2 zurückgenommen)
@@ -572,10 +586,9 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 403 | **Stufenaufstieg erst ab 101 statt 100 AP** – Aufstieg einen AP später.<br>*So prüfst du es:* Helden genau auf 100 AP bringen (Stufe 1 → 2) und Stufenanstieg abwarten (im Probenlog zu sehen). Vorher steigt er erst ab 101 AP auf, jetzt schon bei 100. Allgemein reicht genau die Tabellengrenze (Stufe n → n+1: 50 · n · (n+1) AP). | A |
 | 405 | **Angriffsart bleibt nach dem Kampf im Helden stehen** – Beim Export nach Sternenschweif bleibt die AT/PA-Verschiebung (aggressiv/vorsichtig) erhalten.<br>*So prüfst du es:* In der Schicksalsklinge selbst nicht sichtbar: im Kampf aggressiv oder vorsichtig kämpfen, danach Helden nach Sternenschweif exportieren. Vorher bleibt die AT/PA-Verschiebung im Helden stehen, jetzt wird sie nach jedem Kampf auf 0 gesetzt. | A |
 | 407 | **Gruppengeld: Rest der Teilung verfällt** – Ein paar Heller gehen beim Verteilen verloren.<br>*So prüfst du es:* Gruppe mit 3 Helden: etwas kaufen, sodass das Gruppengeld nicht glatt durch 3 teilbar ist, dann das Geld der Helden im Charakterbogen prüfen. Vorher gehen die Rest-Heller verloren, jetzt bekommt sie der erste Held. Ein NSC allein bekommt den Betrag statt zusätzlich. | A |
-
 | 460 | **Harikas Abschied benutzt alte Steigerungszähler aus dem Grafikpuffer** ✅ *im Spiel getestet* – Die Originalroutine verwendet einen fremden, nur beim Stufenanstieg initialisierten Fehlversuchszähler. Dadurch sind sehr lange Versuchsfolgen möglich; nach drei Fehlschlägen eines Helden werden die folgenden übersprungen. Jetzt erhält jeder lebende Held der aktiven Gruppe bis zu drei eigene Versuche, bis Schleichen einmal steigt; ab Wert 18 gibt es keinen Versuch. Der vorhandene Fix 255 erhält die aufgesparten Steigerungen.<br>*So prüfst du es:* Harika nach mindestens zwei Monatswechseln in Thorwal, Phexcaer, Prem oder Oberorken verabschieden lassen oder im Tempel entlassen. Probenlog einschalten. In ALLES je berechtigtem Held höchstens drei Versuche, Ende beim ersten Erfolg, keine Versuche ab Schleichen 18. Lebende Helden anderer Gruppen und Tote erhalten nichts. | A |
 
-### Kampf (36)
+### Kampf (39)
 
 | Nr | Was behoben ist | Stufe |
 |---:|---|:---:|
@@ -615,6 +628,9 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 446 | **Zauber auf einen toten Gegner oder Helden kostet die Runde** – Ein Zauber auf einen gefallenen Gegner oder Helden wird angenommen und kostet die Kampfrunde, ein Angriff auf denselben Toten wird dagegen abgewiesen. Jetzt kommt auch beim Zaubern die Meldung „HIER BRAUCHST DU KEINE KRAFT MEHR ZU VERSCHWENDEN“ und man wählt neu; Skelettarius bleibt auf Tote erlaubt, er ist genau dafür da. Gemeldet von Andrean (Crystals-Forum).<br>*So prüfst du es:* Im Kampf einen Gegner töten, dann einen Zauber (nicht Skelettarius) auf die Leiche sprechen: jetzt „HIER BRAUCHST DU KEINE KRAFT MEHR ZU VERSCHWENDEN“ und neue Wahl, Original: Runde verbraucht. | A |
 | 448 | **„Alte Optionen“ verbraucht keine Bewegungspunkte** – Ein Angriff, Sichern, Gegenstand benutzen oder Abwarten über das Menü setzt die BP auf 0, dieselbe Aktion über „Alte Optionen“ nicht. Mit Axxeleratus öffnete die zweite Aktion deshalb ein Menü mit allen BP, statt den Angriff zu wiederholen. Jetzt verhält sich „Alte Optionen“ wie die gewählte Aktion (Zaubern lässt die BP auch im Menü stehen, das bleibt so). Gemeldet von Andrean (Crystals-Forum).<br>*So prüfst du es:* Axxeleratus auf einen Kämpfer, in der nächsten Runde „Alte Optionen“ (Angriff auf denselben Gegner). Original: die zweite Aktion kommt als Menü mit allen BP, Fix: der Angriff wird automatisch wiederholt wie nach einem Angriff über das Menü. | A |
 | 449 | **Zauber, die nicht auf sich selbst wirken, kosten auf den Zaubernden die Runde** – Wählt man den Zaubernden selbst als Ziel, lehnt der Zauber das erst nach der Zauberprobe ab („DIESER SPRUCH IST NICHT AUF SICH SELBST ANWENDBAR!“), die Kampfrunde ist verloren. Beim Angriff auf sich selbst darf man dagegen neu wählen. Jetzt kommt dieselbe Meldung schon bei der Zielwahl und man wählt neu. Betrifft Beherrschung brechen, Band und Fessel, Somnigravis, Hexenspeichel, Blitz dich find, Eisenrost, Fulminictus, Ignifaxius, Plumbumbarum, Charisma/Fingerfertigkeit/Gewandtheit/Intuition/Körperkraft/Klugheit/Mut steigern und Paralü. Gemeldet von Andrean (Crystals-Forum).<br>*So prüfst du es:* Im Kampf z. B. Fulminictus wählen und den Zaubernden selbst anklicken. Original: Zauberprobe, Meldung, Runde verloren. Fix: Meldung ohne Probe, neue Wahl. | A |
+| 461 | **Zwei Helden auf demselben Startfeld** ⚠ *offen* – Der zweite Held erhält ein freies Nachbarfeld. *gefunden und behoben von Ralf1108 (GitHub)*<br>*So prüfst du es:* Mit sechs Helden in der Verfallenen Herberge auf Ebene 2 das Feld 5,14 betreten. Im Kampf 71 müssen ab WICHTIG Platz 3 und 6 getrennt stehen und beide zum Zug kommen. Weitere Fälle sind 116 und 121. Kampf 170 hat keinen bekannten Auslöser. | W |
+| 462 | **Lindwurm mit negativer Lebensenergie** ⚠ *offen* – Der Lindwurm startet nach dem üblichen Abschlag mit 125 LE. *gefunden und behoben von Ralf1108 (GitHub)*<br>*So prüfst du es:* Ein regulärer Auslöser ist nicht bekannt. In einem vorbereiteten Kampf mit dem Lindwurm (DOBE22 oder F080) mit einer Waffe treffen, die mehr als 6 TP anrichtet. In ALLES verliert er LE. Im Original und in WICHTIG bleibt gewöhnlicher Waffenschaden wirkungslos. Die Figur sieht wie eine Harpyie aus. | A |
+| 466 | **Speerwurf prüft das falsche Talent** ⚠ *offen* – Beim Werfen beider Speere gilt Wurfwaffen. <br>*So prüfst du es:* Probenlog einschalten, im Fernkampf einen normalen und dann einen magischen Speer werfen. In WICHTIG steht bei der Fernkampfprobe Schusswaffen, in ALLES Wurfwaffen. Ein Bogen bleibt bei Schusswaffen. Die Schneidzahn-Regel von Nr. 34 bleibt bestehen. | A |
 
 ### Magie (30)
 
@@ -678,7 +694,7 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 442 | **Symbol „Gruppen vereinen“ nach dem Laden falsch** – `g_can_merge_group` steht nicht im Spielstand und wird erst beim nächsten Schritt neu berechnet. Hat man nach dem Speichern die Gruppe geteilt und dann geladen, leuchtete das Symbol, obwohl keine Gruppe zum Vereinen da war (und umgekehrt). Gemeldet von Andrean (Crystals-Forum).<br>*So prüfst du es:* Gruppe ungeteilt speichern, teilen, laden: Symbol jetzt grau. | A |
 | 451 | **Symbol „Gruppen vereinen“ nach Seereise oder Landreise noch vom Abfahrtsort** – Teilt man die Gruppe direkt vor dem Hafen (oder dem Stadtausgang) und reist mit einem Teil ab, bleibt das Symbol am Ziel aktiv; ein Klick meldet dann, dass hier keine andere Gruppe ist (umgekehrt kann es grau sein, obwohl am Ziel eine eigene Gruppe wartet). Grund: das Spiel bestimmt das Symbol nur nach einem Schritt neu, und am Ziel gilt die Gruppe als „nicht bewegt“. Gemeldet von Andrean. Ähnlich Nr. 442 (nach dem Laden).<br>*So prüfst du es:* Thorwal: vor dem Hafen die Gruppe teilen, mit einem Teil eine Passage nehmen. Original: am Ziel ist „Gruppen vereinen“ aktiv, ein Klick bringt „… KEINE AN DIESER STELLE“, nach einem Schritt wird es grau. Mit Fix: sofort grau. | A |
 
-### Gegenstände & Inventar (18)
+### Gegenstände & Inventar (19)
 
 | Nr | Was behoben ist | Stufe |
 |---:|---|:---:|
@@ -700,6 +716,7 @@ Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nich
 | 398 | **Zweihänder von rechter in linke Hand: falsche Meldung** – Es kommt Text 829 (Zweihänder und etwas anderes).<br>*So prüfst du es:* Inventar: eine Zweihandwaffe (z. B. Zweihänder) von der rechten in die freie linke Hand ziehen. Vorher kommt fälschlich „… KANN KEINE ZWEIHÄNDIGE WAFFE IN DER EINEN UND ETWAS ANDERES IN DER ANDEREN HAND …“, jetzt wechselt die Waffe die Hand. | A |
 | 400 | **Waffengift über BENUTZEN umgeht die Klassensperre** – Ein Krieger kann seine Waffe vergiften.<br>*So prüfst du es:* Krieger (oder andere Klasse, die keine Gifte verwenden darf) mit Waffengift im Gepäck: das Gift über BENUTZEN auf die Waffe auftragen. Vorher klappt das, jetzt kommt „… ALS KRIEGER KANN … NICHT VERWENDEN!“. | A |
 | 418 | **Schatzkarte: wer nur Hjores Kartenteil 9 hat, bekommt „keine Kartenteile gefunden“** – show_treasure_map zeigt die Karte auch dann, wenn nur Teil 9 vorhanden ist; die Zählung für den Hyggelik-Hinweis (ab 7 Teilen) bleibt ohne Teil 9.<br>*So prüfst du es:* Nur Hjores Kartenteil besitzen (sonst keins) und die Schatzkarte aufrufen. Vorher kommt „DU HAST DOCH NOCH GAR KEINE KARTENTEILE GEFUNDEN!“, jetzt wird die Karte mit diesem Teil gezeigt. | A |
+| 463 | **Ersatz für verbrauchte Kukriswaffen** ⚠ *offen* – Dolch oder Mengbilar kommen direkt in die rechte Hand. Ein zweites Exemplar bleibt im Gepäck. *gefunden und behoben von Ralf1108 (GitHub)*<br>*So prüfst du es:* Mit vollem Rucksack einen Treffer mit Kukrisdolch oder Kukrismengbilar landen. Ab WICHTIG bleibt die normale Waffe in der Hand. Gewicht, belegte Plätze und AT/PA bleiben gleich. Mit freiem Platz, aber mindestens KK mal 100 Unzen plus 20 Unzen Last wiederholen. | W |
 
 ## Bewusst nicht geändert
 

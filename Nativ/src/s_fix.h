@@ -462,15 +462,12 @@
  * FIX_0458   alles    egal      ja      ja         Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein (erst ab zwei Misserfolgen)
  * FIX_0459   alles    egal      -       ja         Lagerwachen lassen sich nicht mit ESC abbrechen
  * FIX_0460   alles    egal      -       ja         Harikas Abschied benutzt alte Steigerungszaehler aus dem Grafikpuffer
- * FIX_0461   wichtig  kritisch  -       ja         Zwei Helden mit demselben Startfeld (F046_27, F129_28, F131_04): einer fehlt im Kampf, Endlosschleife moeglich
- *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
+ * FIX_0461   wichtig  kritisch  -       ja         Zwei Helden mit demselben Startfeld (F046_27, F129_28, F131_04, DTHO56): einer fehlt im Kampf, Endlosschleife moeglich
  * FIX_0462   alles    egal      -       ja         Lindwurm beginnt den Kampf mit negativer LE
- *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  * FIX_0463   wichtig  mittel    -       ja         Kukrisdolch/Kukrismengbilar bei vollem Rucksack: Zugriff auf Inventarplatz -1
- *            (nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  * FIX_0464   alles    egal      -       ja         Kraeuterplatz am Hjaldorval (Oberorken <-> Felsteyn) kommt nie vor, statt dessen der Ork-Monolith vom Thossel
  * FIX_0465   alles    egal      -       ja         Endkampf: Garzlokhs Satz vor dem Kampf (FEATURE8.LTX, Text 16) wird nie gezeigt
- *            (464 und 465 nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
+ * FIX_0466   alles    egal      -       ja         Speerwurf prueft Schusswaffen statt Wurfwaffen
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1768,39 +1765,22 @@
 #define FIX_0460 FIX_STUFE_A
 #endif
 #ifndef FIX_0461
-#if defined(__BORLANDC__)
-#define FIX_0461 0
-#else
 #define FIX_0461 FIX_STUFE_W
 #endif
-#endif
 #ifndef FIX_0462
-#if defined(__BORLANDC__)
-#define FIX_0462 0
-#else
 #define FIX_0462 FIX_STUFE_A
 #endif
-#endif
 #ifndef FIX_0463
-#if defined(__BORLANDC__)
-#define FIX_0463 0
-#else
 #define FIX_0463 FIX_STUFE_W
 #endif
-#endif
 #ifndef FIX_0464
-#if defined(__BORLANDC__)
-#define FIX_0464 0
-#else
 #define FIX_0464 FIX_STUFE_A
 #endif
-#endif
 #ifndef FIX_0465
-#if defined(__BORLANDC__)
-#define FIX_0465 0
-#else
 #define FIX_0465 FIX_STUFE_A
 #endif
+#ifndef FIX_0466
+#define FIX_0466 FIX_STUFE_A
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):

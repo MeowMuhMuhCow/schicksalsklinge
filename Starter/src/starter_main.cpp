@@ -1,7 +1,7 @@
 /*
  * starter_main.cpp - Gemeinsames Startprogramm "Nordlandtrilogie" (Etappe 1 + 2)
  *
- * Aufloesung: 640x400 (SDL2 / Win32-Fallback), komplett mit Maus und Tastatur bedienbar.
+ * Aufloesung: Entwurf 1040x647, gezeichnet in der echten Fenstergroesse (SDL2 / Win32-Fallback), komplett mit Maus und Tastatur bedienbar.
  * Funktionen:
  * - Spielauswahl & Einstellungen (Patch-Stufe, Grafikmodus, Probenlog, Intro, Vollbild, Spielordner)
  * - Ziehen & Ablegen (SDL_DROPFILE) fuer Spielordner (auch Oberordner) und .zip-Archive (mit Fortschrittsbalken)
@@ -24,6 +24,7 @@
 #include "zip_extract.h"
 
 #include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,12 +33,21 @@
 
 #define SCREEN_W 1040
 #define SCREEN_H 647
+/* Kleinste Fenstergroesse (80 % des Entwurfs), darunter wird die Schrift unleserlich */
+#define MIN_WIN_W 832
+#define MIN_WIN_H 518
 
+/* Alle Zeichenfunktionen rechnen in Entwurfs-Koordinaten (SCREEN_W x SCREEN_H). Der Framebuffer selbst hat
+ * g_fb_w x g_fb_h echte Bildschirmpixel, damit Schrift und Linien in jeder Fenstergroesse scharf bleiben. */
 static uint32_t      g_fb_fallback[SCREEN_W * SCREEN_H];
 static uint32_t     *g_fb       = g_fb_fallback;
+static int           g_fb_w     = SCREEN_W;
+static int           g_fb_h     = SCREEN_H;
 static HDC           g_mem_dc   = NULL;
 static HBITMAP       g_dib_bmp  = NULL;
-static HFONT         g_fonts[9] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+static HFONT         g_fonts[9] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};      /* Entwurfsgroesse: nur zum Messen */
+static HFONT         g_draw_fonts[9] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; /* Fenstergroesse: zum Zeichnen */
+/* Zeichenbereich in echten Bildschirmpixeln */
 static int           g_clip_x0  = 0;
 static int           g_clip_y0  = 0;
 static int           g_clip_x1  = SCREEN_W;
@@ -686,10 +696,10 @@ static void load_einstellungen_ini(void) {
                 g_win_y = atoi(v.c_str());
             } else if (_stricmp(k.c_str(), "fenster_b") == 0 && !v.empty()) {
                 int w = atoi(v.c_str());
-                if (w >= SCREEN_W && w <= 3840 && w != 1060) g_win_w = w;
+                if (w >= MIN_WIN_W && w <= 3840 && w != 1060) g_win_w = w;
             } else if (_stricmp(k.c_str(), "fenster_h") == 0 && !v.empty()) {
                 int h = atoi(v.c_str());
-                if (h >= SCREEN_H && h <= 2160 && h != 760 && h != 680) g_win_h = h;
+                if (h >= MIN_WIN_H && h <= 2160 && h != 760 && h != 680) g_win_h = h;
             }
         } else {
             for (size_t i = 0; i < g_games.size(); ++i) {
@@ -2218,30 +2228,57 @@ static void refresh_all_games(void) {
  * 7. 640x400 Software-Renderer (Farben, Rahmen, Text, Embleme, Dialoge)
  * ========================================================================= */
 
-static inline void put_px(int x, int y, uint32_t col) {
-    if (x >= g_clip_x0 && x < g_clip_x1 && y >= g_clip_y0 && y < g_clip_y1) {
-        g_fb[y * SCREEN_W + x] = col;
-    }
+/* Entwurfs-Koordinate -> Bildschirmpixel */
+static inline int sx_px(int x) { return (int)floor((double)x * g_fb_w / SCREEN_W + 0.5); }
+static inline int sy_px(int y) { return (int)floor((double)y * g_fb_h / SCREEN_H + 0.5); }
+
+/* Strichstaerke einer 1px-Linie des Entwurfs, rundum gleich */
+static inline int line_px(int w) {
+    int t = (int)floor((double)w * g_fb_w / SCREEN_W + 0.5);
+    return (t < 1) ? 1 : t;
 }
 
-static void fill_rect(int x, int y, int w, int h, uint32_t col) {
-    int x0 = (x < g_clip_x0) ? g_clip_x0 : x;
-    int y0 = (y < g_clip_y0) ? g_clip_y0 : y;
-    int x1 = (x + w > g_clip_x1) ? g_clip_x1 : (x + w);
-    int y1 = (y + h > g_clip_y1) ? g_clip_y1 : (y + h);
+/* Fuellt x0..x1 / y0..y1 in echten Bildschirmpixeln */
+static void fill_device(int x0, int y0, int x1, int y1, uint32_t col) {
+    if (x0 < g_clip_x0) x0 = g_clip_x0;
+    if (y0 < g_clip_y0) y0 = g_clip_y0;
+    if (x1 > g_clip_x1) x1 = g_clip_x1;
+    if (y1 > g_clip_y1) y1 = g_clip_y1;
     for (int py = y0; py < y1; ++py) {
-        uint32_t *row = &g_fb[py * SCREEN_W];
+        uint32_t *row = &g_fb[py * g_fb_w];
         for (int px = x0; px < x1; ++px) {
             row[px] = col;
         }
     }
 }
 
-static void set_clip_rect(int x, int y, int w, int h) {
-    g_clip_x0 = (x < 0) ? 0 : x;
-    g_clip_y0 = (y < 0) ? 0 : y;
-    g_clip_x1 = (x + w > SCREEN_W) ? SCREEN_W : (x + w);
-    g_clip_y1 = (y + h > SCREEN_H) ? SCREEN_H : (y + h);
+static void fill_rect(int x, int y, int w, int h, uint32_t col) {
+    if (w <= 0 || h <= 0) return;
+    int x0 = sx_px(x), x1 = sx_px(x + w);
+    int y0 = sy_px(y), y1 = sy_px(y + h);
+    if (x1 <= x0) x1 = x0 + 1; /* duenne Linien verschwinden beim Verkleinern nicht */
+    if (y1 <= y0) y1 = y0 + 1;
+    fill_device(x0, y0, x1, y1, col);
+}
+
+static inline void put_px(int x, int y, uint32_t col) {
+    fill_rect(x, y, 1, 1, col);
+}
+
+/* Rahmen in rundum gleicher Strichstaerke, inset = um so viele Striche nach innen versetzt */
+static void frame_rect(int x, int y, int w, int h, int inset, uint32_t col) {
+    int t  = line_px(1);
+    int d  = inset * t;
+    int x0 = sx_px(x) + d, x1 = sx_px(x + w) - d;
+    int y0 = sy_px(y) + d, y1 = sy_px(y + h) - d;
+    if (x1 <= x0 || y1 <= y0) return;
+    fill_device(x0, y0, x1, y0 + t, col);
+    fill_device(x0, y1 - t, x1, y1, col);
+    fill_device(x0, y0, x0 + t, y1, col);
+    fill_device(x1 - t, y0, x1, y1, col);
+}
+
+static void apply_device_clip(void) {
     if (g_mem_dc) {
         HRGN rgn = CreateRectRgn(g_clip_x0, g_clip_y0, g_clip_x1, g_clip_y1);
         SelectClipRgn(g_mem_dc, rgn);
@@ -2249,11 +2286,19 @@ static void set_clip_rect(int x, int y, int w, int h) {
     }
 }
 
+static void set_clip_rect(int x, int y, int w, int h) {
+    g_clip_x0 = (x < 0) ? 0 : sx_px(x);
+    g_clip_y0 = (y < 0) ? 0 : sy_px(y);
+    g_clip_x1 = (x + w > SCREEN_W) ? g_fb_w : sx_px(x + w);
+    g_clip_y1 = (y + h > SCREEN_H) ? g_fb_h : sy_px(y + h);
+    apply_device_clip();
+}
+
 static void reset_clip_rect(void) {
     g_clip_x0 = 0;
     g_clip_y0 = 0;
-    g_clip_x1 = SCREEN_W;
-    g_clip_y1 = SCREEN_H;
+    g_clip_x1 = g_fb_w;
+    g_clip_y1 = g_fb_h;
     if (g_mem_dc) {
         SelectClipRgn(g_mem_dc, NULL);
     }
@@ -2273,22 +2318,13 @@ static void fill_gradient_v(int x, int y, int w, int h, uint32_t col_top, uint32
 
 static void draw_border_1px(int x, int y, int w, int h, uint32_t col) {
     if (w <= 0 || h <= 0) return;
-    fill_rect(x, y, w, 1, col);
-    fill_rect(x, y + h - 1, w, 1, col);
-    fill_rect(x, y, 1, h, col);
-    fill_rect(x + w - 1, y, 1, h, col);
+    frame_rect(x, y, w, h, 0, col);
 }
 
 static void draw_rect_border(int x, int y, int w, int h, uint32_t col_outer, uint32_t col_inner) {
-    fill_rect(x, y, w, 1, col_outer);
-    fill_rect(x, y + h - 1, w, 1, col_outer);
-    fill_rect(x, y, 1, h, col_outer);
-    fill_rect(x + w - 1, y, 1, h, col_outer);
+    frame_rect(x, y, w, h, 0, col_outer);
     if (w > 4 && h > 4 && col_inner != col_outer) {
-        fill_rect(x + 1, y + 1, w - 2, 1, col_inner);
-        fill_rect(x + 1, y + h - 2, w - 2, 1, col_inner);
-        fill_rect(x + 1, y + 1, 1, h - 2, col_inner);
-        fill_rect(x + w - 2, y + 1, 1, h - 2, col_inner);
+        frame_rect(x, y, w, h, 1, col_inner);
     }
 }
 
@@ -2320,29 +2356,39 @@ static void apply_font_variant(int variant);
 static int  g_font_variant        = 4;
 static int  g_loaded_font_variant = 0;
 
+/* Legt den Framebuffer in w x h Bildschirmpixeln an. Bei Fehlschlag bleibt der bisherige bestehen. */
+static bool create_canvas(int w, int h) {
+    BITMAPINFO bmi;
+    memset(&bmi, 0, sizeof(bmi));
+    bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth       = w;
+    bmi.bmiHeader.biHeight      = -h; /* Top-Down DIB */
+    bmi.bmiHeader.biPlanes      = 1;
+    bmi.bmiHeader.biBitCount    = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+
+    void *bits = NULL;
+    HBITMAP bmp = CreateDIBSection(g_mem_dc, &bmi, DIB_RGB_COLORS, &bits, NULL, 0);
+    if (!bmp || !bits) {
+        if (bmp) DeleteObject(bmp);
+        return false;
+    }
+    SelectObject(g_mem_dc, bmp);
+    if (g_dib_bmp) DeleteObject(g_dib_bmp);
+    g_dib_bmp = bmp;
+    g_fb      = (uint32_t *)bits;
+    g_fb_w    = w;
+    g_fb_h    = h;
+    reset_clip_rect();
+    return true;
+}
+
 static void init_gdi_font_canvas(void) {
     if (!g_mem_dc) {
         HDC screen_dc = GetDC(NULL);
         g_mem_dc = CreateCompatibleDC(screen_dc);
         if (screen_dc) ReleaseDC(NULL, screen_dc);
-
-        BITMAPINFO bmi;
-        memset(&bmi, 0, sizeof(bmi));
-        bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
-        bmi.bmiHeader.biWidth       = SCREEN_W;
-        bmi.bmiHeader.biHeight      = -SCREEN_H; /* Top-Down DIB */
-        bmi.bmiHeader.biPlanes      = 1;
-        bmi.bmiHeader.biBitCount    = 32;
-        bmi.bmiHeader.biCompression = BI_RGB;
-
-        void *bits = NULL;
-        g_dib_bmp = CreateDIBSection(g_mem_dc, &bmi, DIB_RGB_COLORS, &bits, NULL, 0);
-        if (g_dib_bmp && bits) {
-            SelectObject(g_mem_dc, g_dib_bmp);
-            g_fb = (uint32_t *)bits;
-        } else {
-            g_fb = g_fb_fallback;
-        }
+        create_canvas(SCREEN_W, SCREEN_H);
         SetBkMode(g_mem_dc, TRANSPARENT);
     }
     if (g_loaded_font_variant != g_font_variant) {
@@ -2350,36 +2396,76 @@ static void init_gdi_font_canvas(void) {
     }
 }
 
+static HFONT create_ui_font(int height, int weight) {
+    HFONT hf = CreateFontW(
+        -height, 0, 0, 0, weight,
+        FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
+        L"Segoe UI"
+    );
+    if (!hf) {
+        hf = CreateFontW(
+            -height, 0, 0, 0, weight,
+            FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+            ANTIALIASED_QUALITY, DEFAULT_PITCH | FF_SWISS,
+            L"Segoe UI"
+        );
+    }
+    return hf;
+}
+
 static void apply_font_variant(int variant) {
     if (variant < 1 || variant > 6) variant = 4;
     g_font_variant = variant;
     g_loaded_font_variant = variant;
 
-    static const int heights[9] = { -12, -13, -14, -15, -15, -23, -27, -12, -13 };
+    static const int heights[9] = { 12, 13, 14, 15, 15, 23, 27, 12, 13 };
     static const int weights[9] = { FW_NORMAL, FW_NORMAL, FW_NORMAL, FW_NORMAL, FW_SEMIBOLD, FW_BOLD, FW_BOLD, FW_BOLD, FW_BOLD };
 
+    /* Ein noch im DC ausgewaehlter Font laesst sich nicht loeschen */
+    if (g_mem_dc) SelectObject(g_mem_dc, GetStockObject(DEFAULT_GUI_FONT));
     for (int i = 0; i < 9; ++i) {
-        if (g_fonts[i]) {
-            DeleteObject(g_fonts[i]);
-            g_fonts[i] = NULL;
-        }
-        g_fonts[i] = CreateFontW(
-            heights[i], 0, 0, 0, weights[i],
-            FALSE, FALSE, FALSE,
-            DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
-            CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
-            L"Segoe UI"
-        );
-        if (!g_fonts[i]) {
-            g_fonts[i] = CreateFontW(
-                heights[i], 0, 0, 0, weights[i],
-                FALSE, FALSE, FALSE,
-                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-                ANTIALIASED_QUALITY, DEFAULT_PITCH | FF_SWISS,
-                L"Segoe UI"
-            );
-        }
+        if (g_fonts[i])      DeleteObject(g_fonts[i]);
+        if (g_draw_fonts[i]) DeleteObject(g_draw_fonts[i]);
+        g_fonts[i]      = create_ui_font(heights[i], weights[i]);
+        g_draw_fonts[i] = create_ui_font(line_px(heights[i]), weights[i]);
     }
+}
+
+/* Passt Framebuffer, Schriften und Textur an die aktuelle Fenstergroesse an (Seitenverhaeltnis bleibt erhalten) */
+static void update_canvas_size(void) {
+    if (!g_window || !g_renderer) return;
+    init_gdi_font_canvas();
+    int ww = 0, wh = 0;
+    SDL_GetWindowSize(g_window, &ww, &wh);
+    if (ww <= 0 || wh <= 0) return; /* minimiert */
+    SDL_Rect vp = SDL_FitLogicalRect(ww, wh, SCREEN_W, SCREEN_H);
+    if ((vp.w == g_fb_w && vp.h == g_fb_h) || vp.w < 64 || vp.h < 40) return;
+
+    SDL_Texture *tex = SDL_CreateTexture(
+        g_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, vp.w, vp.h
+    );
+    if (!tex) return;
+    if (!create_canvas(vp.w, vp.h)) {
+        SDL_DestroyTexture(tex);
+        return;
+    }
+    if (g_texture) SDL_DestroyTexture(g_texture);
+    g_texture = tex;
+    apply_font_variant(g_font_variant);
+}
+
+static void present_framebuffer(void) {
+    if (!g_texture || !g_renderer) return;
+    /* Rand neben dem Bild in der Hintergrundfarbe (folgt der Abdunklung hinter Dialogen) */
+    uint32_t bg = g_fb[0];
+    SDL_SetRenderDrawColor(g_renderer, (Uint8)(bg >> 16), (Uint8)(bg >> 8), (Uint8)bg, 255);
+    SDL_UpdateTexture(g_texture, NULL, g_fb, g_fb_w * (int)sizeof(uint32_t));
+    SDL_RenderClear(g_renderer);
+    SDL_RenderCopy(g_renderer, g_texture, NULL, NULL);
+    SDL_RenderPresent(g_renderer);
 }
 
 static int utf8_to_wstr(const char *text, wchar_t *wbuf, int cap) {
@@ -2489,38 +2575,62 @@ static int text_height_px(int font_idx = FONT_14) {
     return 18;
 }
 
-static void draw_text_no_icon(int x, int y, const char *text, uint32_t col, int font_idx, bool shadow) {
+/* Breiten kommen immer aus der Entwurfsschrift (text_width_px), damit das Layout in jeder Fenstergroesse gleich
+ * umbricht. Faellt die Fensterschrift breiter aus als vorgesehen, wird ihr Zeichenabstand entsprechend verringert. */
+static void draw_text_no_icon(int x, int y, const char *text, uint32_t col, int font_idx, bool shadow, bool centered = false) {
     if (!text || !text[0]) return;
-    HFONT hf = select_font_idx(font_idx);
+    int design_w = text_width_px_no_icon(text, font_idx);
+    select_font_idx(font_idx);
+    HFONT hf = g_draw_fonts[(font_idx < 0) ? 0 : ((font_idx > 8) ? 8 : font_idx)];
     if (g_mem_dc && hf) {
         SelectObject(g_mem_dc, hf);
         wchar_t wbuf[1024];
         int wlen = utf8_to_wstr(text, wbuf, 1024);
         if (wlen <= 0) return;
 
+        static int ends[1024];
         SIZE sz = {0, 0};
-        GetTextExtentPoint32W(g_mem_dc, wbuf, wlen, &sz);
+        if (!GetTextExtentExPointW(g_mem_dc, wbuf, wlen, 0, NULL, ends, &sz)) return;
+
+        int dx = sx_px(x), dy = sy_px(y);
+        int target_w = sx_px(x + design_w) - dx;
+        const INT *advances = NULL;
+        if (sz.cx > target_w && target_w > 0) {
+            int prev = 0;
+            for (int i = 0; i < wlen; ++i) {
+                int e = (int)(((long long)ends[i] * target_w + sz.cx / 2) / sz.cx);
+                ends[i] = e - prev;
+                prev = e;
+            }
+            advances = ends;
+            sz.cx = target_w;
+        } else if (centered) {
+            dx += (target_w - (int)sz.cx) / 2;
+        }
 
         SetBkMode(g_mem_dc, TRANSPARENT);
         if (shadow) {
+            int off = line_px(1);
             SetTextColor(g_mem_dc, RGB(6, 8, 14));
-            TextOutW(g_mem_dc, x + 1, y + 1, wbuf, wlen);
+            ExtTextOutW(g_mem_dc, dx + off, dy + off, 0, NULL, wbuf, wlen, advances);
         }
         int r = (int)((col >> 16) & 0xFF);
         int g = (int)((col >> 8)  & 0xFF);
         int b = (int)(col         & 0xFF);
         SetTextColor(g_mem_dc, RGB(r, g, b));
-        TextOutW(g_mem_dc, x, y, wbuf, wlen);
+        ExtTextOutW(g_mem_dc, dx, dy, 0, NULL, wbuf, wlen, advances);
+        GdiFlush();
 
         /* Alpha-Byte auf 0xFF setzen fuer SDL_PIXELFORMAT_ARGB8888 */
-        int x0 = (x < g_clip_x0) ? g_clip_x0 : x;
-        int y0 = (y < g_clip_y0) ? g_clip_y0 : y;
-        int x1 = x + (int)sz.cx + 3;
-        int y1 = y + (int)sz.cy + 3;
+        int pad = line_px(3);
+        int x0 = (dx - pad < g_clip_x0) ? g_clip_x0 : dx - pad;
+        int y0 = (dy < g_clip_y0) ? g_clip_y0 : dy;
+        int x1 = dx + (int)sz.cx + pad;
+        int y1 = dy + (int)sz.cy + pad;
         if (x1 > g_clip_x1) x1 = g_clip_x1;
         if (y1 > g_clip_y1) y1 = g_clip_y1;
         for (int py = y0; py < y1; ++py) {
-            uint32_t *row = &g_fb[py * SCREEN_W];
+            uint32_t *row = &g_fb[py * g_fb_w];
             for (int px = x0; px < x1; ++px) {
                 row[px] |= 0xFF000000u;
             }
@@ -2528,12 +2638,12 @@ static void draw_text_no_icon(int x, int y, const char *text, uint32_t col, int 
     }
 }
 
-static void draw_text(int x, int y, const char *text, uint32_t col, int font_idx = FONT_14, bool shadow = false) {
+static void draw_text(int x, int y, const char *text, uint32_t col, int font_idx = FONT_14, bool shadow = false, bool centered = false) {
     if (!text || !text[0]) return;
     const char *bag_utf8 = "\xF0\x9F\x92\xB0";
     const char *found = strstr(text, bag_utf8);
     if (!found) {
-        draw_text_no_icon(x, y, text, col, font_idx, shadow);
+        draw_text_no_icon(x, y, text, col, font_idx, shadow, centered);
         return;
     }
     int cur_x = x;
@@ -2557,7 +2667,7 @@ static void draw_text(int x, int y, const char *text, uint32_t col, int font_idx
 static void draw_text_centered(int x, int y, int w, const char *text, uint32_t col, int font_idx = FONT_14, bool shadow = false) {
     int tw = text_width_px(text, font_idx);
     int tx = x + (w - tw) / 2;
-    draw_text(tx, y, text, col, font_idx, shadow);
+    draw_text(tx, y, text, col, font_idx, shadow, true);
 }
 
 static uint32_t lighten_color(uint32_t c, int delta) {
@@ -2634,18 +2744,34 @@ static const uint8_t g_mask_play_14x14[14][14] = {
     {  0,  0,  0, 36,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0}
 };
 
+/* Mittelpunkt des Zielpixels i (von dst_n) als Position im Quellraster (src_n), 8 Nachkommabits */
+static inline int mask_src_pos(int i, int dst_n, int src_n) {
+    int p = (int)(((2LL * i + 1) * src_n * 128) / dst_n) - 128;
+    if (p < 0) p = 0;
+    if (p > (src_n - 1) * 256) p = (src_n - 1) * 256;
+    return p;
+}
+
 static void draw_alpha_mask(int x0, int y0, int w, int h, const uint8_t *mask, uint32_t fg_col) {
     int fr = (int)((fg_col >> 16) & 0xFF);
     int fg = (int)((fg_col >> 8)  & 0xFF);
     int fb = (int)(fg_col         & 0xFF);
-    for (int dy = 0; dy < h; ++dy) {
-        int py = y0 + dy;
-        if ((unsigned)py >= SCREEN_H) continue;
-        uint32_t *row = &g_fb[py * SCREEN_W];
-        for (int dx = 0; dx < w; ++dx) {
-            int px = x0 + dx;
-            if ((unsigned)px >= SCREEN_W) continue;
-            int a = (int)mask[dy * w + dx];
+    int ox = sx_px(x0), oy = sy_px(y0);
+    int dw = sx_px(x0 + w) - ox, dh = sy_px(y0 + h) - oy;
+    for (int dy = 0; dy < dh; ++dy) {
+        int py = oy + dy;
+        if ((unsigned)py >= (unsigned)g_fb_h) continue;
+        uint32_t *row = &g_fb[py * g_fb_w];
+        int v  = mask_src_pos(dy, dh, h);
+        const uint8_t *m0 = mask + (v >> 8) * w;
+        const uint8_t *m1 = ((v >> 8) + 1 < h) ? m0 + w : m0;
+        for (int dx = 0; dx < dw; ++dx) {
+            int px = ox + dx;
+            if ((unsigned)px >= (unsigned)g_fb_w) continue;
+            int u  = mask_src_pos(dx, dw, w);
+            int c0 = u >> 8, c1 = (c0 + 1 < w) ? c0 + 1 : c0;
+            int fu = u & 255, fv = v & 255;
+            int a  = ((m0[c0] * (256 - fu) + m0[c1] * fu) * (256 - fv) + (m1[c0] * (256 - fu) + m1[c1] * fu) * fv) >> 16;
             if (a <= 0) continue;
             if (a >= 255) {
                 row[px] = 0xFF000000u | ((uint32_t)fr << 16) | ((uint32_t)fg << 8) | (uint32_t)fb;
@@ -2871,7 +2997,7 @@ static inline bool point_in_rect(int px, int py, int rx, int ry, int rw, int rh)
 
 /* Kopfzeile (NACHTRAG 1 Etappe 6: Sprachumschalter entfernt, nur "Hilfe (F1)" rechts oben) */
 /* Versionsnummer des Starters (Aenderungen: AENDERUNGEN.md im Paket) */
-#define STARTER_VERSION "1.4"
+#define STARTER_VERSION "1.5"
 
 static const int HDR_HELP_X = 905;
 static const int HDR_HELP_Y = 29;
@@ -2985,11 +3111,11 @@ static void draw_tooltip_box(int mx, int my, const std::string &txt) {
  * rechts weicher Verlauf (ab 55 % = dx 137) in den Kartenhintergrund (#1b2232).
  * NICHTS ueberdeckt das Bild mehr. */
 static void draw_card_title_image(const GameCatalogEntry &g, int cx, int cy) {
-    const int ix = cx + 1;
-    const int iy = cy + 1;
-    const int dst_w = 250;
-    const int dst_h = 148;
-    const int fade_start = 137; /* 55 % von 250 px */
+    const int ix = sx_px(cx + 1);
+    const int iy = sy_px(cy + 1);
+    const int dst_w = sx_px(cx + 1 + 250) - ix;
+    const int dst_h = sy_px(cy + 1 + 148) - iy;
+    const int fade_start = (dst_w * 137) / 250; /* 55 % der Bildbreite */
     const int src_w = g.title_w;
     const int src_h = g.title_h;
     if (!g.has_title_image || src_w <= 0 || src_h <= 0 || g.title_pixels.size() < (size_t)(src_w * src_h)) {
@@ -3002,15 +3128,15 @@ static void draw_card_title_image(const GameCatalogEntry &g, int cx, int cy) {
 
     for (int dy = 0; dy < dst_h; ++dy) {
         int py = iy + dy;
-        if ((unsigned)py >= SCREEN_H) continue;
+        if ((unsigned)py >= (unsigned)g_fb_h) continue;
         int sy = (dy * vis_h) / dst_h;
         if (sy >= src_h) sy = src_h - 1;
         const uint32_t *src_row = &g.title_pixels[(size_t)sy * (size_t)src_w];
-        uint32_t *dst_row = &g_fb[py * SCREEN_W];
+        uint32_t *dst_row = &g_fb[py * g_fb_w];
 
         for (int dx = 0; dx < dst_w; ++dx) {
             int px = ix + dx;
-            if ((unsigned)px >= SCREEN_W) continue;
+            if ((unsigned)px >= (unsigned)g_fb_w) continue;
             int sx = (dx * src_w) / dst_w;
             uint32_t scol = src_row[sx];
 
@@ -4375,7 +4501,7 @@ static int draw_plain_detail_box(int bx, int by, int bw, const std::string &text
 }
 
 static void darken_framebuffer(int keep_factor_256) {
-    for (int i = 0; i < SCREEN_W * SCREEN_H; ++i) {
+    for (int i = 0; i < g_fb_w * g_fb_h; ++i) {
         uint32_t c = g_fb[i];
         int r = (((int)((c >> 16) & 0xFF)) * keep_factor_256) >> 8;
         int g = (((int)((c >> 8)  & 0xFF)) * keep_factor_256) >> 8;
@@ -5112,6 +5238,7 @@ static void render_modal_dialog(void) {
 }
 
 static void render_progress_modal(const std::string &title, const std::string &sub1, const std::string &cur_file, int percent) {
+    update_canvas_size();
     if (g_screen == SCREEN_SELECT_GAME) render_screen_select_game();
     else render_screen_settings();
 
@@ -5141,12 +5268,7 @@ static void render_progress_modal(const std::string &title, const std::string &s
     std::string fmsg = std::string(L("Schritt: ", "Step: ")) + clip_text_px_left(cur_file, mw - 120, FONT_13);
     draw_text_centered(mx + 20, my + 152, mw - 40, fmsg.c_str(), 0xFF9AA3B2u, FONT_13, false);
 
-    if (g_texture && g_renderer) {
-        SDL_UpdateTexture(g_texture, NULL, g_fb, SCREEN_W * (int)sizeof(uint32_t));
-        SDL_RenderClear(g_renderer);
-        SDL_RenderCopy(g_renderer, g_texture, NULL, NULL);
-        SDL_RenderPresent(g_renderer);
-    }
+    present_framebuffer();
 
     if (!g_screenshot_progress_path.empty() && !g_screenshot_progress_saved && percent >= 40) {
         save_framebuffer_bmp(g_screenshot_progress_path);
@@ -5155,6 +5277,7 @@ static void render_progress_modal(const std::string &title, const std::string &s
 }
 
 static void render_frame(void) {
+    update_canvas_size();
     if (g_screen == SCREEN_SELECT_GAME) {
         render_screen_select_game();
     } else {
@@ -5167,10 +5290,12 @@ static void render_frame(void) {
     } else if (g_modal_active) {
         render_modal_dialog();
     }
-    SDL_UpdateTexture(g_texture, NULL, g_fb, SCREEN_W * (int)sizeof(uint32_t));
-    SDL_RenderClear(g_renderer);
-    SDL_RenderCopy(g_renderer, g_texture, NULL, NULL);
-    SDL_RenderPresent(g_renderer);
+    present_framebuffer();
+}
+
+/* Waehrend am Fensterrand gezogen wird, steht die Hauptschleife still: hier wird trotzdem neu gezeichnet */
+static void redraw_on_resize(void) {
+    if (g_window && g_renderer && g_texture) render_frame();
 }
 
 static uint32_t png_crc32_buf(const uint8_t *buf, size_t len) {
@@ -5214,24 +5339,24 @@ static bool save_framebuffer_png(const std::string &png_path) {
     fwrite(sig, 1, 8, fp);
 
     uint8_t ihdr[13] = {
-        (uint8_t)((SCREEN_W >> 24) & 0xFF), (uint8_t)((SCREEN_W >> 16) & 0xFF),
-        (uint8_t)((SCREEN_W >> 8)  & 0xFF), (uint8_t)(SCREEN_W & 0xFF),
-        (uint8_t)((SCREEN_H >> 24) & 0xFF), (uint8_t)((SCREEN_H >> 16) & 0xFF),
-        (uint8_t)((SCREEN_H >> 8)  & 0xFF), (uint8_t)(SCREEN_H & 0xFF),
+        (uint8_t)((g_fb_w >> 24) & 0xFF), (uint8_t)((g_fb_w >> 16) & 0xFF),
+        (uint8_t)((g_fb_w >> 8)  & 0xFF), (uint8_t)(g_fb_w & 0xFF),
+        (uint8_t)((g_fb_h >> 24) & 0xFF), (uint8_t)((g_fb_h >> 16) & 0xFF),
+        (uint8_t)((g_fb_h >> 8)  & 0xFF), (uint8_t)(g_fb_h & 0xFF),
         8, 2, 0, 0, 0
     };
     png_write_chunk(fp, "IHDR", ihdr, 13);
 
-    const size_t raw_row = 1 + SCREEN_W * 3;
-    const size_t raw_len = raw_row * SCREEN_H;
+    const size_t raw_row = 1 + (size_t)g_fb_w * 3;
+    const size_t raw_len = raw_row * g_fb_h;
     std::vector<uint8_t> raw(raw_len);
     uint32_t s1 = 1, s2 = 0;
     size_t p = 0;
-    for (int y = 0; y < SCREEN_H; ++y) {
+    for (int y = 0; y < g_fb_h; ++y) {
         raw[p++] = 0;
         s2 = (s2 + s1) % 65521u;
-        for (int x = 0; x < SCREEN_W; ++x) {
-            uint32_t c = g_fb[y * SCREEN_W + x];
+        for (int x = 0; x < g_fb_w; ++x) {
+            uint32_t c = g_fb[y * g_fb_w + x];
             uint8_t r = (uint8_t)((c >> 16) & 0xFF);
             uint8_t g = (uint8_t)((c >> 8)  & 0xFF);
             uint8_t b = (uint8_t)(c         & 0xFF);
@@ -5362,8 +5487,8 @@ static bool save_framebuffer_bmp(const std::string &bmp_path) {
     if (!fp) fp = fopen(bmp_path.c_str(), "wb");
     if (!fp) return false;
 
-    uint32_t row_bytes = SCREEN_W * 3;
-    uint32_t img_size  = row_bytes * SCREEN_H;
+    uint32_t row_bytes = ((uint32_t)g_fb_w * 3 + 3) & ~3u; /* BMP-Zeilen sind auf 4 Bytes ausgerichtet */
+    uint32_t img_size  = row_bytes * g_fb_h;
     uint32_t file_size = 54 + img_size;
     unsigned char hdr[54];
     memset(hdr, 0, sizeof(hdr));
@@ -5371,22 +5496,22 @@ static bool save_framebuffer_bmp(const std::string &bmp_path) {
     *(uint32_t *)(hdr + 2)  = file_size;
     *(uint32_t *)(hdr + 10) = 54;
     *(uint32_t *)(hdr + 14) = 40;
-    *(int32_t  *)(hdr + 18) = SCREEN_W;
-    *(int32_t  *)(hdr + 22) = -SCREEN_H;
+    *(int32_t  *)(hdr + 18) = g_fb_w;
+    *(int32_t  *)(hdr + 22) = -g_fb_h;
     *(uint16_t *)(hdr + 26) = 1;
     *(uint16_t *)(hdr + 28) = 24;
     *(uint32_t *)(hdr + 34) = img_size;
     fwrite(hdr, 1, 54, fp);
 
-    unsigned char row[SCREEN_W * 3];
-    for (int y = 0; y < SCREEN_H; ++y) {
-        for (int x = 0; x < SCREEN_W; ++x) {
-            uint32_t c = g_fb[y * SCREEN_W + x];
+    std::vector<unsigned char> row(row_bytes, 0);
+    for (int y = 0; y < g_fb_h; ++y) {
+        for (int x = 0; x < g_fb_w; ++x) {
+            uint32_t c = g_fb[y * g_fb_w + x];
             row[x * 3 + 0] = (unsigned char)(c & 0xFF);
             row[x * 3 + 1] = (unsigned char)((c >> 8) & 0xFF);
             row[x * 3 + 2] = (unsigned char)((c >> 16) & 0xFF);
         }
-        fwrite(row, 1, row_bytes, fp);
+        fwrite(&row[0], 1, row_bytes, fp);
     }
     fclose(fp);
     return true;
@@ -8337,6 +8462,12 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    /* Eine frueher gespeicherte Groesse mit anderem Seitenverhaeltnis ohne Rand wiederherstellen */
+    SDL_Rect start = SDL_FitLogicalRect(g_win_w, g_win_h, SCREEN_W, SCREEN_H);
+    if (start.w >= MIN_WIN_W) {
+        g_win_w = start.w;
+        g_win_h = start.h;
+    }
     g_window = SDL_CreateWindow(
         "Das Schwarze Auge: Die Nordland-Trilogie - Starter " STARTER_VERSION,
         g_win_x, g_win_y,
@@ -8344,10 +8475,12 @@ int main(int argc, char **argv) {
         SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
     );
     g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
+    SDL_SetWindowMinimumSize(g_window, MIN_WIN_W, MIN_WIN_H);
     SDL_RenderSetLogicalSize(g_renderer, SCREEN_W, SCREEN_H);
     g_texture = SDL_CreateTexture(
         g_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_W, SCREEN_H
     );
+    SDL_SetResizeCallback(redraw_on_resize);
     SDL_ShowCursor(1);
 
     save_einstellungen_ini();
@@ -8449,6 +8582,7 @@ int main(int argc, char **argv) {
     }
 
     bool running = true;
+    Uint32 last_render = SDL_GetTicks();
     while (running) {
         if (g_watched_game_proc) {
             if (WaitForSingleObject(g_watched_game_proc, 0) == WAIT_OBJECT_0) {
@@ -8467,8 +8601,10 @@ int main(int argc, char **argv) {
             }
         }
 
+        bool had_event = false;
         SDL_Event ev;
         while (SDL_PollEvent(&ev)) {
+            had_event = true;
             if (ev.type == SDL_QUIT) {
                 save_einstellungen_ini();
                 running = false;
@@ -8506,7 +8642,12 @@ int main(int argc, char **argv) {
                 handle_keydown(ev.key, running);
             }
         }
-        render_frame();
+        /* Ohne Eingabe genuegen 4 statt bis zu 60 Bilder pro Sekunde, sonst kostet ein grosses Fenster dauernd
+         * Rechenzeit. Maus, Tastatur und Ziehen am Fenster zeichnen weiterhin sofort neu. */
+        if (had_event || SDL_GetTicks() - last_render >= 250) {
+            render_frame();
+            last_render = SDL_GetTicks();
+        }
         SDL_Delay(16);
     }
 
