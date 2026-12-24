@@ -407,16 +407,16 @@ struct struct_reqs {
 
 /* original attribute reqirements from SCHICK/BLADE
  * as used in the game and in the english handbook */
-static const struct struct_reqs g_reqs_orig[13][4] = {
+static const struct struct_reqs g_reqs_orig[13][6] = {
 	{ {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0} },	//DUMMY
 
-	{ {0, 12}, {3, 12}, {4, 12}, {7, 7}, },
+	{ {0, 12}, {3, 12}, {4, 12}, {7, 7}, {-1, 0}, },
 	{ {4, 12}, {5, 12}, {9,  7}, {-1, 0}, },
 	{ {0, 13}, {6, 12}, {13, 0x80 | 4}, {-1, 0}, },
 
 	{ {0, 12}, {3, 13}, {4, 13}, {-1, 0}, },
 	{ {0, 12}, {6, 13}, {7,  7}, {-1, 0}, },
-	{ {3, 12}, {6, 13}, {9, 0x80 | 4}, {10, 7}, },
+	{ {3, 12}, {6, 13}, {9, 0x80 | 4}, {10, 7}, {-1, 0}, },
 
 	{ {2, 13}, {5, 12}, {8, 0x80 | 4}, {-1, 0}, },
 	{ {0, 13}, {1, 12}, {11, 0x80 |4}, {-1, 0}, },
@@ -429,7 +429,7 @@ static const struct struct_reqs g_reqs_orig[13][4] = {
 
 /* attribute reqirements from SCHICK
  * as used in the german handbook */
-static const struct struct_reqs g_reqs_hb_de[13][4] = {
+static const struct struct_reqs g_reqs_hb_de[13][6] = {
 	{ {-1, 0}, {-1, 0}, {-1, 0}, {-1, 0} },	//DUMMY
 
 	{ {0, 12}, {3, 13}, {4, 13}, {-1, 0}, },
@@ -6513,6 +6513,7 @@ static int select_typus(volatile struct struct_hero *hero, const int level)
 		possible_types = 0;
 
 		for (i = 1; i <= 12; i++) {
+			// fprintf(stderr, "select_typus() attribute check for typus: %s\n", get_text(17 + i));
 			impossible = 0;
 			for (si = 0; si < 6; si++) {
 
@@ -6527,6 +6528,7 @@ static int select_typus(volatile struct struct_hero *hero, const int level)
 				is_upper = ((unsigned char)value & 0x80) ? 1 : 0;
 				v = (value & 0x7f);
 
+				// fprintf(stderr, "select_typus() req #%d: %d -> %d (%d)\n", si, att, v, is_upper);
 
 				if (is_upper) {
 					if (hero->attrib[att].normal > v) impossible = 1;
