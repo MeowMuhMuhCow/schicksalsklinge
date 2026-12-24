@@ -6360,7 +6360,6 @@ static int select_typus(volatile struct struct_hero *hero, const int level)
 		possible_types = 0;
 
 		for (i = 1; i <= 12; i++) {
-			// fprintf(stderr, "select_typus() attribute check for typus: %s\n", get_text(17 + i));
 			impossible = 0;
 			for (si = 0; si < 6; si++) {
 
@@ -6375,7 +6374,6 @@ static int select_typus(volatile struct struct_hero *hero, const int level)
 				is_upper = ((unsigned char)value & 0x80) ? 1 : 0;
 				v = (value & 0x7f);
 
-				// fprintf(stderr, "select_typus() req #%d: %d -> %d (%d)\n", si, att, v, is_upper);
 
 				if (is_upper) {
 					if (hero->attrib[att].normal > v) impossible = 1;

@@ -2997,7 +2997,7 @@ static inline bool point_in_rect(int px, int py, int rx, int ry, int rw, int rh)
 
 /* Kopfzeile (NACHTRAG 1 Etappe 6: Sprachumschalter entfernt, nur "Hilfe (F1)" rechts oben) */
 /* Versionsnummer des Starters (Aenderungen: AENDERUNGEN.md im Paket) */
-#define STARTER_VERSION "1.5"
+#define STARTER_VERSION "1.6"
 
 static const int HDR_HELP_X = 905;
 static const int HDR_HELP_Y = 29;
@@ -6086,6 +6086,48 @@ static HANDLE prepare_probenlog(const GameCatalogEntry &g, const std::string &ex
     return NULL;
 }
 
+/* Schiffsmusik (Fix 415): Ordner mit TRACK16.WAV oder der unveraenderten ZIP, nur nachsehen. Leer: nichts da. */
+static std::string schiffsmusik_ordner(const std::string &nativ, const std::string &dos, const std::string &spiel) {
+    const std::string orte[] = {g_exe_dir, g_starter_dir, nativ.empty() ? nativ : full_win_path(join_path(nativ, "..")),
+                                dos.empty() ? dos : full_win_path(join_path(dos, "..")), nativ, dos, spiel};
+    const char *namen[] = {"TRACK16.WAV", "dsa1mus_2021-04-26.zip"};
+    for (int n = 0; n < 2; ++n)
+        for (size_t i = 0; i < sizeof(orte) / sizeof(orte[0]); ++i)
+            if (!orte[i].empty() && file_exists_win(join_path(orte[i], namen[n]))) return full_win_path(orte[i]);
+    return "";
+}
+
+/* DOSBox: CD-Beschreibung mit Titel 16 nach Build\\Schiffsmusik schreiben lassen. Klappt es nicht: game.inst. */
+static std::string dos_cd_mit_schiffsmusik(const std::string &dos_dir, const std::string &gog, const std::string &spiel) {
+    std::string inst = join_path(gog, "game.inst"), script = join_path(dos_dir, "Patch\\schiffsmusik.ps1");
+    std::string build = join_path(dos_dir, "Build"), cue = join_path(build, "Schiffsmusik\\SCHICK16.CUE");
+    std::string ordner = schiffsmusik_ordner("", dos_dir, spiel);
+    if (ordner.empty() || !file_exists_win(script)) return inst;
+    DeleteFileA(utf8_to_win1252(cue).c_str());
+    _putenv(("HIER=" + utf8_to_win1252(dos_dir)).c_str());
+    _putenv(("GOG=" + utf8_to_win1252(gog)).c_str());
+    _putenv(("BUILD=" + utf8_to_win1252(build)).c_str());
+    _putenv(("DSA_SCHIFFSMUSIK=" + utf8_to_win1252(ordner)).c_str());
+    std::string cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + utf8_to_win1252(script) + "\"";
+    std::vector<char> line(cmd.begin(), cmd.end());
+    line.push_back('\0');
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof(si));
+    memset(&pi, 0, sizeof(pi));
+    si.cb = sizeof(si);
+    if (CreateProcessA(NULL, line.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, utf8_to_win1252(dos_dir).c_str(), &si, &pi)) {
+        if (WaitForSingleObject(pi.hProcess, 30000) != WAIT_OBJECT_0) TerminateProcess(pi.hProcess, 1);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+    _putenv("HIER=");
+    _putenv("GOG=");
+    _putenv("BUILD=");
+    _putenv("DSA_SCHIFFSMUSIK=");
+    return file_exists_win(cue) ? cue : inst;
+}
+
 static int launch_selected_game(
     GameCatalogEntry &g,
     bool force_missing_exe_test,
@@ -6237,6 +6279,7 @@ static int launch_selected_game(
     _putenv((g.chosen_probenlog && g.chosen_stufe != STUFE_ORIG) ? "PROBENLOG=1" : "PROBENLOG=0");
     if (g.id == "schicksalsklinge" || g.teil == 1) {
         _putenv(("DSA_CUE=" + g.chosen_cue).c_str());
+        _putenv(("DSA_SCHIFFSMUSIK=" + utf8_to_win1252(schiffsmusik_ordner(exe_dir, full_win_path(g.resolved_dos_dir), gamedir))).c_str());
         _putenv(("DSA_MUSIC=" + g.chosen_musik).c_str());
         _putenv(g.chosen_wsad ? "DSA_WSAD=1" : "DSA_WSAD=0");
         _putenv(g.chosen_drehen ? "DSA_DREHEN=1" : "DSA_DREHEN=0");
@@ -6315,6 +6358,7 @@ static int launch_selected_game(
     _putenv(("DSA_DREHEN=" + s_initial_env_drehen).c_str());
     if (g.teil == 1) {
         _putenv(("DSA_CUE=" + s_initial_env_cue).c_str());
+        _putenv("DSA_SCHIFFSMUSIK=");
         _putenv(("DSA_MUSIC=" + s_initial_env_musik).c_str());
         _putenv(("DSA_WSAD=" + s_initial_env_wsad).c_str());
     }
@@ -7217,7 +7261,8 @@ static int launch_dos_game(GameCatalogEntry &g) {
             fprintf(cfp, "[autoexec]\n@echo off\n");
             fprintf(cfp, "mount C \"%s\"\n", play_short.c_str());
             if (g.teil == 1 && file_exists_win(join_path(eff_gog, "game.inst"))) {
-                fprintf(cfp, "imgmount D \"%s\" -t iso\n", utf8_to_win1252(join_path(eff_gog, "game.inst")).c_str());
+                fprintf(cfp, "imgmount D \"%s\" -t iso\n", utf8_to_win1252(is_orig ? join_path(eff_gog, "game.inst")
+                        : dos_cd_mit_schiffsmusik(dos_dir, eff_gog, gamedir)).c_str());
             } else if (g.teil == 2 && file_exists_win(join_path(eff_gog, "gamea.ins"))) {
                 fprintf(cfp, "imgmount D \"%s\" \"%s\" -t iso\n",
                         utf8_to_win1252(join_path(eff_gog, "gamea.ins")).c_str(),

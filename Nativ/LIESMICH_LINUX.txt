@@ -1,7 +1,18 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.5 (24.12.2026)
+Version 1.0.6 (24.12.2026)
 ===========================================================================
+
+NEU IN 1.0.6
+------------
+- Fanpatch 1.5v. Schiffsmusik: TRACK16.WAV oder die unveraenderte ZIP des
+  Schiffsmusik-Patches von NRS neben dieses LIESMICH oder in den
+  Spielordner legen. Ab WICHTIG laeuft auf Schiffsreisen das eigene Stueck,
+  sonst wie bisher die Haendlermusik. Die Musik ist nicht im Paket.
+- Gaukler und Zwerge haben in der Heldenerschaffung dieselben Mindestwerte
+  wie unter DOS. Danke an kurisuke auf GitHub.
+- Der Mauszeiger haelt am Bildrand an und reagiert beim Umkehren sofort.
+  Danke an dsrys (auf GitHub gitrys).
 
 NEU IN 1.0.5
 ------------

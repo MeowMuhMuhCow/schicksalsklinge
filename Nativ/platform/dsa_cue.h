@@ -12,7 +12,7 @@ struct Track {
     std::string file;
     int64_t first = -1, end = -1;  // CD-Frames relativ zum aktuellen FILE
 };
-static Track tracks[16];
+static Track tracks[17];  // 2..15 wie auf der CD, 16 = eigene Schiffsmusik
 
 static FILE *open_read(const std::string &name) {
 #ifdef _WIN32
@@ -65,7 +65,7 @@ static bool parse(FILE *fp, const std::string &path) {
             indexed = false;
             std::string type = word(p);
             if (STRICMP(type.c_str(), "AUDIO") && !strstr(type.c_str(), "/2352")) binary = false;
-            audio = binary && !STRICMP(type.c_str(), "AUDIO") && number >= 2 && number <= 15
+            audio = binary && !STRICMP(type.c_str(), "AUDIO") && number >= 2 && number <= 16
                     ? &tracks[number] : NULL;
         } else if (!STRICMP(key.c_str(), "INDEX")) {
             int idx, min, sec, frame;
@@ -106,7 +106,7 @@ static void init(const char *path) {
 }
 
 static int read(int number, short **samples) {
-    if (number < 2 || number > 15 || tracks[number].first < 0) return 0;
+    if (number < 2 || number > 16 || tracks[number].first < 0) return 0;
     const Track &t = tracks[number];
     FILE *fp = open_read(t.file);
     if (!fp) return 0;

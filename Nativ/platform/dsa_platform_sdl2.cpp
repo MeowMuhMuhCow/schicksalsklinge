@@ -1273,6 +1273,7 @@ static void discover_game_dir(const char *explicit_dir) {
 }
 
 #include "schick_ndp.h"
+#include "schiffsmusik.h"
 
 // Vor dem Wechsel ins Spielstandverzeichnis einmal festlegen. Der andere Name
 // verhindert, dass die Spielsuche die Kopie als Installation erkennt.
@@ -2930,10 +2931,10 @@ static bool         g_midi_log = false;
 static uint32_t     g_midi_tick = 0;
 static int          g_music_mode = DSA_MUSIC_MODE_CD;
 static bool         g_prefer_cd = true;
-static bool         g_cd_from_image = false;
+static const char  *g_cd_source = "OGG"; /* OGG, CUE/BIN oder WAV (nur Schiffsmusik) */
 static bool         g_music_explicit = false;
 
-/* CD-Audio-Spuren (MUSIC/Track02..15.OGG der GOG-Fassung, übernommen nach MobileEyes Commit 4638425f, GPL v3) */
+/* CD-Audio-Spuren (MUSIC/Track02..15.OGG, dazu die eigene Spur 16, der GOG-Fassung, übernommen nach MobileEyes Commit 4638425f, GPL v3) */
 static int16_t     *g_cd_samples = NULL;
 static uint32_t     g_cd_frames  = 0;
 static uint32_t     g_cd_pos     = 0;
@@ -2941,6 +2942,12 @@ static int          g_cd_active  = 0;
 static int          g_cd_paused  = 0;
 static int          g_cd_current_track = 0;
 static int          g_cd_requested_track = 0; /* auch beim Synth fuer F10 merken */
+
+/* Schiffsmusik (Fix 415), einmal gelesen und dann im Speicher gehalten */
+static int16_t     *g_ship_samples = NULL;
+static uint32_t     g_ship_frames  = 0;
+static const char  *g_ship_source  = NULL;
+static bool         g_ship_checked = false;
 
 static uint8_t      g_chan_prog[16];
 static uint8_t      g_chan_vol[16];
@@ -3638,7 +3645,9 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
 
 static void dsa_update_window_title_music(void) {
     if (!g_window) return;
-    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? (g_cd_from_image ? "CD-Audio (CUE/BIN)" : "CD-Audio (OGG)")
+    char cd_str[32];
+    snprintf(cd_str, sizeof(cd_str), "CD-Audio (%s)", g_cd_source);
+    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? cd_str
                          : (g_music_mode == DSA_MUSIC_MODE_GM) ? "Synth (General MIDI)"
                          : (g_music_mode == DSA_MUSIC_MODE_OPL) ? "Synth (AdLib OPL2)" : "Aus";
     char title[256];
@@ -3665,25 +3674,48 @@ static bool cd_tracks_present(void) {
     }
     for (int i = 2; i <= 15; ++i) {
         if (cdimage::read(i, NULL)) {
-            g_cd_from_image = true;
+            g_cd_source = "CUE/BIN";
             return true;
         }
     }
     return false;
 }
 
-static int load_cd_track(int track_no) {
-    if (g_cd_active && g_cd_current_track == track_no && g_cd_samples) return 1;
+/* TRACK16.WAV oder die ZIP: neben dem Programm, im vom Starter genannten Ordner, im Spielordner (nur lesen). */
+static int read_ship_file(short **samples) {
+    const char *starter = getenv("DSA_SCHIFFSMUSIK");
+    char path[1024];
+    for (int zip = 0; zip < 2; ++zip) {
+        const char *name = zip ? schiffsmusik::ZIP : schiffsmusik::WAV;
+        for (int place = 0; place < 3; ++place) {
+            if (place == 0) build_tool_log_path(name, path, sizeof(path));
+            else if (place == 2) dsa_platform_resolve_path(name, path, sizeof(path));
+            else if (starter && starter[0]) snprintf(path, sizeof(path), "%s/%s", starter, name);
+            else continue;
+            int frames = schiffsmusik::read(path, zip != 0, samples);
+            if (frames) return frames;
+        }
+    }
+    return 0;
+}
+
+/* Titel als Stereo-PCM mit DSA_AUDIO_FREQ: OGG, dann CUE/BIN, Titel 16 dann auch TRACK16.WAV oder ZIP. */
+static int decode_cd_track(int track_no, int16_t **pcm, uint32_t *frames, const char **source) {
     char found_path[1024];
     cd_track_path(track_no, found_path, sizeof(found_path));
     int ch = 0, sr = 0;
     short *decoded = NULL;
     int n_frames = stb_vorbis_decode_filename(found_path, &ch, &sr, &decoded);
-    bool image = n_frames <= 0 || !decoded || ch <= 0 || sr <= 0;
-    if (image) {
+    *source = "OGG";
+    if (n_frames <= 0 || !decoded || ch <= 0 || sr <= 0) {
         free(decoded);
         decoded = NULL;
+        *source = "CUE/BIN";
         n_frames = cdimage::read(track_no, &decoded);
+        if (!n_frames && track_no == 16) {
+            *source = "WAV";
+            n_frames = read_ship_file(&decoded);
+        }
         if (!n_frames) return 0;
         sr = DSA_AUDIO_FREQ;
         ch = 2;
@@ -3711,10 +3743,39 @@ static int load_cd_track(int track_no) {
         }
         free(decoded);
     }
-    g_cd_from_image = image;
+    *pcm = stereo_pcm;
+    *frames = out_frames;
+    return 1;
+}
+
+int dsa_platform_has_ship_track(void) {
+    if (!g_ship_checked) {
+        g_ship_checked = true;
+        if (!decode_cd_track(16, &g_ship_samples, &g_ship_frames, &g_ship_source)) g_ship_samples = NULL;
+        if (getenv("DSA_AUDIO_LOG"))
+            fprintf(stderr, "[CD] Schiffsmusik=%s\n", g_ship_samples ? g_ship_source : "keine");
+    }
+    return g_ship_samples != NULL;
+}
+
+static int load_cd_track(int track_no) {
+    if (g_cd_active && g_cd_current_track == track_no && g_cd_samples) return 1;
+    int16_t *stereo_pcm = NULL;
+    uint32_t out_frames = 0;
+    if (track_no == 16) {
+        if (!dsa_platform_has_ship_track()) return 0;
+        stereo_pcm = (int16_t *)malloc((size_t)g_ship_frames * 4);
+        if (!stereo_pcm) return 0;
+        memcpy(stereo_pcm, g_ship_samples, (size_t)g_ship_frames * 4);
+        out_frames = g_ship_frames;
+        g_cd_source = g_ship_source;
+    } else {
+        const char *source;
+        if (!decode_cd_track(track_no, &stereo_pcm, &out_frames, &source)) return 0;
+        g_cd_source = source;
+    }
     if (getenv("DSA_AUDIO_LOG"))
-        fprintf(stderr, "[CD] track=%d source=%s frames=%u\n", track_no,
-                image ? "CUE/BIN" : "OGG", (unsigned)out_frames);
+        fprintf(stderr, "[CD] track=%d source=%s frames=%u\n", track_no, g_cd_source, (unsigned)out_frames);
 
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     if (g_cd_samples) {
@@ -3731,7 +3792,7 @@ static int load_cd_track(int track_no) {
 }
 
 int dsa_platform_play_cd_track(int track_no) {
-    if (track_no < 2 || track_no > 15) return 0;
+    if (track_no < 2 || track_no > 16) return 0;
     g_cd_requested_track = track_no;
     /* Bei einer Luecke nur fuer diesen Titel ausweichen. F10 und explizite
      * Synth-Auswahl dagegen bis zum naechsten manuellen Wechsel beibehalten. */
