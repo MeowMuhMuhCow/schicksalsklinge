@@ -1,7 +1,7 @@
 /* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)
  *
- * TESTSTAND (1.5v): 275 von 314 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 9 offen:
- * Nr. 3, 333, 415 und 461 bis 466. Weitere 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
+ * TESTSTAND (1.5w): 276 von 314 Korrekturen im Spiel getestet; 8 offen:
+ * Nr. 3, 333 und 461 bis 466. Weitere 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
  *
  * Stufenschalter (BCC -D..., Vorgabe: Original):
  *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)

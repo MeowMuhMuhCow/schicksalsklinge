@@ -1,6 +1,6 @@
 # Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge
 
-**Teststand 1.5v** · 275 von 314 Korrekturen von Andrean im Spiel getestet, 30 nicht gezielt prüfbar, 9 offen. Siehe BUGFIXES.md.
+**Teststand 1.5w** · 276 von 314 Korrekturen im Spiel getestet, 30 nicht gezielt prüfbar, 8 offen. Siehe BUGFIXES.md.
 
 Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus `Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.
 

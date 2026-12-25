@@ -54,6 +54,7 @@ static inline void SDL_SetFullscreenOverrideRes(int w, int h) {
 
 #include "dbopl.h"
 #include "dsa_cue.h"
+#include "dsa_renderer.h"
 
 static void dsa_save_bmp(const char *path);
 static void keyq_push(unsigned short bios_key);
@@ -1882,8 +1883,12 @@ int dsa_platform_init(const char *window_title, int width, int height, const cha
 
     if (g_initialized) return 0;
 
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_EVENTS) != 0) {
+    if (dsa_sdl_start(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_EVENTS) != 0) {
+#ifdef _WIN32
         return -1;
+#else
+        exit(1);
+#endif
     }
 
     if (width <= 0)  width  = 320;
@@ -1911,7 +1916,11 @@ int dsa_platform_init(const char *window_title, int width, int height, const cha
         win_w, win_h,
         win_flags
     );
-    g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
+    g_renderer = dsa_renderer_anlegen(g_window);
+    if (!g_renderer) {
+        SDL_Quit();
+        exit(1);
+    }
     SDL_RenderSetLogicalSize(g_renderer, g_width, g_height);
     g_texture = SDL_CreateTexture(
         g_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, g_width, g_height
