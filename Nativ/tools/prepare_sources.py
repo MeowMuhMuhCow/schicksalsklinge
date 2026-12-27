@@ -3617,6 +3617,17 @@ const uint8_t g_palette_fight2[32][3] = {
     )
     s75_p.write_text(s75_txt, encoding="latin-1")
 
+    # seg064.c: Fix 137 nativ in allen drei Stufen an. Ohne ihn bleibt das Tempo des Schnellseglers
+    # (Grundtempo -106) in 32 Bit negativ, der Hafen nennt dann z. B. "ETWA -23 STUNDEN".
+    # Fuer alle anderen Schiffe rechnen beide Zweige in 32 Bit dasselbe.
+    s64_p = SRC_DIR / "seg064.c"
+    s64_txt = s64_p.read_text(encoding="latin-1")
+    if s64_txt.count("#if FIX_0137\n") != 3 or s64_txt.count("#if !FIX_0137\n") != 1:
+        raise RuntimeError("[seg064.c:FIX_0137_nativ] Anzahl der Stellen stimmt nicht")
+    s64_txt = s64_txt.replace("#if FIX_0137\n", "#if FIX_0137 || !defined(__BORLANDC__)\n")
+    s64_txt = s64_txt.replace("#if !FIX_0137\n", "#if !FIX_0137 && defined(__BORLANDC__)\n")
+    s64_p.write_text(s64_txt, encoding="latin-1")
+
     # seg094.c: 16-bit vs 32-bit int read of town y coordinate
     s94_p = SRC_DIR / "seg094.c"
     s94_txt = s94_p.read_text(encoding="latin-1")
@@ -3923,6 +3934,10 @@ const uint8_t g_palette_fight2[32][3] = {
 			handle_input();
 #if !defined(__BORLANDC__)
 			if (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP) {
+				/* Menue sofort zeigen, die restliche Zeit dieses Schritts aber mitzaehlen */
+				for (; gs_travel_duration_per_step / 2 > gs_trv_i; gs_trv_i++) {
+					timewarp(MINUTES(2));
+				}
 				break;
 			}
 #endif""",
