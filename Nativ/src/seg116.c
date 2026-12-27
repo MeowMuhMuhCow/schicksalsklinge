@@ -798,7 +798,7 @@ void tevent_136(void)
 	dsa_trace_enter(1162, "seg116:tevent_136");
 	if (gs_met_unicorn_flag && gs_got_main_quest && gs_unicorn_get_map && !gs_unicorn_timer_hours) {
 
-#if FIX_0414
+#if FIX_0414 || !defined(__BORLANDC__)
 		/* Fix 414: Heldenzeiger aus der gespeicherten Heldenposition neu setzen, der Speicherzeiger im Spielstand gilt nach dem Laden nicht mehr */
 		gs_unicorn_hero_ptr = (uint8_t*)get_hero(gs_unicorn_hero_pos);
 #endif

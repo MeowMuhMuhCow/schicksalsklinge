@@ -3203,6 +3203,44 @@ void dsa_web_reload_savegame_names(void)
     )
     s29_p.write_text(s29_txt, encoding="latin-1")
 
+    # Fix 163, 164, 182, 414: ohne Fix liest das Spiel hier ueber einen nicht gesetzten Heldenzeiger.
+    # Unter DOS harmlos, nativ ein Absturz. Deshalb nativ in allen drei Stufen an.
+    for seg_name, fix_nr in (("seg113.c", "0163"), ("seg113.c", "0164"), ("seg116.c", "0414"), ("seg117.c", "0182")):
+        seg_p = SRC_DIR / seg_name
+        seg_txt = seg_p.read_text(encoding="latin-1")
+        seg_txt = replace_once(
+            seg_txt,
+            f"#if FIX_{fix_nr}\n",
+            f"#if FIX_{fix_nr} || !defined(__BORLANDC__)\n",
+            f"{seg_name}:FIX_{fix_nr}_nativ",
+        )
+        seg_p.write_text(seg_txt, encoding="latin-1")
+
+    # seg081.c: Armbrustfalle, hero_second ohne Fix 109 nicht immer gesetzt
+    s81_p = SRC_DIR / "seg081.c"
+    s81_txt = s81_p.read_text(encoding="latin-1")
+    s81_txt = replace_once(
+        s81_txt,
+        """			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+		}
+#endif
+""",
+        """			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+		}
+#if !defined(__BORLANDC__)
+		/* Nativ: steht keiner der Gruppe auf Platz 0/1, waere hero_second nicht gesetzt (Absturz) */
+		if (l3 != 1)
+		{
+			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+			l3 = (hero_second != NULL ? 2 : 1);
+		}
+#endif
+#endif
+""",
+        "seg081.c:armbrustfalle",
+    )
+    s81_p.write_text(s81_txt, encoding="latin-1")
+
     # seg030.c & seg031.c: states_offset relative to gs_dialog_states
     s30_p = SRC_DIR / "seg030.c"
     s30_txt = s30_p.read_text(encoding="latin-1")
