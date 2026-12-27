@@ -5688,12 +5688,7 @@ static void new_attributes(volatile struct struct_hero *hero, const int page, co
 	int values[8];
 	int pos_attribs[8];
 	int unset_attribs;
-	int full_refresh = 0;
 	signed char sex_bak;
-
-	/* set variable if hero has a typus */
-	if (hero->typus)
-		full_refresh = 1;
 
 	/* save the name of the hero */
 	strncpy(name_bak, (const char*)hero->name, 15);
@@ -5709,9 +5704,8 @@ static void new_attributes(volatile struct struct_hero *hero, const int page, co
 	/* restore the name of the hero */
 	strncpy((char*)hero->name, name_bak, 15);
 
-	if (full_refresh) {
-		print_values(hero, page, level);
-	}
+	/* always remove the old values from the screen */
+	print_values(hero, page, level);
 
 	att_ptr = &hero->attrib[0].normal;
 
@@ -6550,6 +6544,13 @@ static int select_typus(volatile struct struct_hero *hero, const int level)
 			} else {
 				infobox(get_text(31), 0);
 			}
+			/* restore attribute boni, nothing has been changed */
+			if (g_got_mu_bonus) {
+				hero->attrib[0].current = ++hero->attrib[0].normal;
+			}
+			if (g_got_ch_bonus) {
+				hero->attrib[2].current = ++hero->attrib[2].normal;
+			}
 			return 0;
 		}
 
@@ -6849,6 +6850,7 @@ static void inc_spell(volatile struct struct_hero *hero, const signed short spel
 		infobox(get_text(153), 0);
 		/* increment tries */
 		g_spell_incs[spell].tries++;
+		return;
 	}
 
 	/* show success */
@@ -6868,7 +6870,7 @@ static void inc_spell(volatile struct struct_hero *hero, const signed short spel
  */
 static void select_spell(volatile struct struct_hero *hero, const int page)
 {
-	int group = -1;
+	int group = 0;	/* pages 9 and 10 have no groups, -1 leaves the menu */
 
 	do {
 		int spell = -2;
