@@ -1,7 +1,14 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.8 (27.12.2026)
+Version 1.0.9 (31.12.2026)
 ===========================================================================
+
+NEU IN 1.0.9
+------------
+- Fanpatch 1.5x: 81 Tippfehler in den Spieltexten berichtigt (WICHTIG und
+  ALLES). Danke an dsrys (auf GitHub gitrys).
+- Im Endkampf fuehrt "Verlassen / Laden" in ALLES sofort zur Auswahl des
+  Spielstands. Danke an Andrean fuer den Hinweis.
 
 NEU IN 1.0.8
 ------------
