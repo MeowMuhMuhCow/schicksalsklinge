@@ -3029,7 +3029,11 @@ static uint32_t     g_ship_frames  = 0;
 static const char  *g_ship_source  = NULL;
 static bool         g_ship_checked = false;
 
-static uint8_t      g_chan_prog[16];
+/* Startinstrumente der Kanaele 2 bis 9 aus dem Originaltreiber ADLIB.ADV. COMBAT waehlt seine Instrumente
+ * nicht gleich am Anfang selbst, bei General MIDI ist es genauso. */
+static uint8_t      g_chan_prog[16] = { 0, 68, 48, 95, 78, 41, 3, 110, 122 };
+/* Klaenge, die ein Stueck bisher angemeldet hat (TIMB). Andere bleiben im Original stumm. */
+static bool         g_adlib_angemeldet[128];
 static uint8_t      g_chan_vol[16];
 static uint8_t      g_chan_expr[16];
 static uint8_t      g_chan_pan[16];
@@ -3132,8 +3136,14 @@ static void opl_all_notes_off(void) {
 static void opl_update_voice_volume(int v) {
     const OplVoice &vc = g_opl_voices[v];
     uint8_t ch = vc.channel & 0x0F;
-    int comp = ((int)vc.velocity * (int)g_chan_vol[ch] * (int)g_chan_expr[ch]) / (127 * 127);
-    comp = (comp * g_music_volume) / 127;
+    /* Rechnung und Tabelle aus ADLIB.ADV: Leiser Anschlag daempft nur wenig */
+    static const uint8_t anschlag[16] = {
+        82, 85, 88, 91, 94, 97, 100, 103, 106, 109, 112, 115, 118, 121, 124, 127
+    };
+    int comp = ((int)g_chan_vol[ch] * (int)g_chan_expr[ch]) >> 7;
+    if (comp) ++comp;
+    comp = (comp * (int)anschlag[(vc.velocity & 0x7F) >> 3]) >> 7;
+    if (comp) ++comp;
     if (comp < 0)   comp = 0;
     if (comp > 127) comp = 127;
 
@@ -3242,8 +3252,12 @@ static void xmi_reset_channels(void) {
     gm_all_notes_off();
     opl_all_notes_off();
     g_xmi_loop_depth = 0;
+    /* ADLIB.ADV stellt die Kanaele nur beim Laden des Treibers ein. Danach bleiben Instrument und
+     * Lautstaerke beim naechsten Stueck und bei der Wiederholung stehen. */
+    static bool eingestellt = false;
+    if (g_music_mode == DSA_MUSIC_MODE_OPL && eingestellt) return;
+    eingestellt = true;
     for (int c = 0; c < 16; ++c) {
-        g_chan_prog[c]    = 0;
         g_chan_vol[c]     = 127;
         g_chan_expr[c]    = 127;
         g_chan_pan[c]     = 64;
@@ -3316,6 +3330,7 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
         t = &g_adlib_drums[note & 0x7F];
         play_note = (int)(uint8_t)t->transpose;
     } else {
+        if (!g_adlib_angemeldet[g_chan_prog[ch] & 0x7F]) return;
         t = &g_adlib_patches[g_chan_prog[ch] & 0x7F];
         play_note = (int)note + (int)t->transpose;
     }
@@ -3534,7 +3549,8 @@ static void xmi_step_tick(void) {
                     if (g_music_mode == DSA_MUSIC_MODE_GM)
                         gm_send_short((uint8_t)(0xB0 | ch), 64, 0);
                 } else if (cc == 121) {
-                    g_chan_vol[ch]     = 100;
+                    /* ADLIB.ADV laesst die Lautstaerke dabei stehen (THORWAL, Kanal 7) */
+                    if (g_music_mode == DSA_MUSIC_MODE_GM) g_chan_vol[ch] = 100;
                     g_chan_expr[ch]    = 127;
                     g_chan_pan[ch]     = 64;
                     g_chan_bend[ch]    = 0;
@@ -3695,7 +3711,9 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
                     g_cd_pos = 0; /* Endlosschleife wie im Original / MobileEyes */
                 }
             } else if (use_opl) {
-                int32_t s_opl = (opl_buf[i] * 5) / 2;
+                /* F11/F12 wie bei der CD am fertigen Ton. Ueber die Klangregister
+                 * wuerden laute Instrumente staerker gedaempft als leise. */
+                int32_t s_opl = (int32_t)((float)((opl_buf[i] * 5) / 2) * mus_gain);
                 il += s_opl;
                 ir += s_opl;
             }
@@ -4213,6 +4231,19 @@ static void dsa_audio_shutdown(void) {
     if (g_voc_samples)  { free(g_voc_samples);  g_voc_samples  = NULL; }
 }
 
+/* TIMB nennt die Klaenge, die ein Stueck braucht: Anzahl (2 Byte), dann je Klang Nummer und Bank */
+static void adlib_klaenge_anmelden(const unsigned char *xmi_data, uint32_t evnt_off) {
+    for (uint32_t i = 0; i + 10 <= evnt_off; ++i) {
+        if (memcmp(xmi_data + i, "TIMB", 4) != 0) continue;
+        uint32_t anzahl = (uint32_t)xmi_data[i + 8] | ((uint32_t)xmi_data[i + 9] << 8);
+        for (uint32_t k = i + 10; anzahl > 0 && k + 2 <= evnt_off; k += 2, --anzahl) {
+            if (xmi_data[k + 1] == 0) g_adlib_angemeldet[xmi_data[k] & 0x7F] = true;
+        }
+        return;
+    }
+    memset(g_adlib_angemeldet, 1, sizeof(g_adlib_angemeldet)); /* ohne Liste alle erlauben */
+}
+
 int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int loop) {
     if (!xmi_data || xmi_len < 32) return 0;
     /* Suche EVNT-Chunk innerhalb des XMIDI-Puffers */
@@ -4239,6 +4270,7 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
     g_xmi_evnt_buf = (uint8_t *)malloc(evnt_len);
     if (g_xmi_evnt_buf) {
         memcpy(g_xmi_evnt_buf, xmi_data + evnt_off, evnt_len);
+        adlib_klaenge_anmelden(xmi_data, evnt_off);
         g_xmi_evnt_len   = evnt_len;
         g_midi_tick = 0;
         if (g_midi_log) fprintf(stderr, "[XMIDI] track=%d length=%u\n",
@@ -4281,10 +4313,6 @@ void dsa_platform_set_music_volume(int vol_0_127) {
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
         for (int c = 0; c < 16; ++c) {
             gm_update_channel_volume((uint8_t)c);
-        }
-    } else {
-        for (int v = 0; v < OPL_NUM_VOICES; ++v) {
-            if (g_opl_voices[v].active) opl_update_voice_volume(v);
         }
     }
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
