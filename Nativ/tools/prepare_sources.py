@@ -3694,6 +3694,80 @@ const uint8_t g_palette_fight2[32][3] = {
     )
     s96_p.write_text(s96_txt, encoding="latin-1")
 
+    # Nr. 24, 96, 200, 333, 338, 460: ohne Fix greift das Spiel hier auf ungueltigen Speicher zu.
+    # Unter DOS laeuft es meist weiter, nativ ist es ein Absturz. Deshalb nativ in allen drei Stufen abgesichert.
+    # Die uebrigen Aenderungen dieser Fixes bleiben in ihrer Stufe.
+    for seg_name, old, new, label in (
+        (
+            "seg038.c",
+            "#if !FIX_0024\n",
+            "#if !FIX_0024 && defined(__BORLANDC__)\n",
+            "FIX_0024_nativ",
+        ),
+        (
+            "seg055.c",
+            "#if !FIX_0338\n",
+            "#if !FIX_0338 && defined(__BORLANDC__)\n",
+            "FIX_0338_nativ",
+        ),
+        (
+            "seg100.c",
+            "#if FIX_0200\n",
+            "#if FIX_0200 || !defined(__BORLANDC__)\n",
+            "FIX_0200_nativ",
+        ),
+        (
+            # Im Original erscheint hier kein Fenster (siehe Fix 96), also nativ ohne Fix gar nicht erst formatieren
+            "seg077.c",
+            "#else\n\tsprintf(g_text_output_buf, get_tx(14), 10);",
+            "#elif defined(__BORLANDC__)\n\tsprintf(g_text_output_buf, get_tx(14), 10);",
+            "FIX_0096_nativ",
+        ),
+        (
+            "seg050.c",
+            "\tsigned int done = 0;\n\tsigned int randval;\n\n\twhile (!done) {\n\n"
+            "\t\t/* leave the loop if 3 tries failed or the talent value is 18 */\n",
+            "\tsigned int done = 0;\n\tsigned int randval;\n\n"
+            "#if !defined(__BORLANDC__)\n"
+            "\t/* Nativ: vor dem ersten Stufenanstieg zeigt g_inc_talents_counter noch auf NULL (Harikas Abschied, Nr. 460) */\n"
+            "\tstatic struct inc_states nativ_counter[TA__END];\n\n"
+            "\tif (!g_inc_talents_counter || g_inc_talents_counter == nativ_counter) {\n"
+            "\t\tnativ_counter[talent_id].tries = 0;\n"
+            "\t\tg_inc_talents_counter = nativ_counter;\n"
+            "\t}\n"
+            "#endif\n"
+            "\twhile (!done) {\n\n"
+            "\t\t/* leave the loop if 3 tries failed or the talent value is 18 */\n",
+            "FIX_0460_nativ",
+        ),
+        (
+            "seg031.c",
+            "\t/* load TOWN.LTX */\n",
+            "#if !defined(__BORLANDC__)\n"
+            "\tstatic char nativ_empty[250];\n\n"
+            "\t/* Nativ: Zeiger der vorigen Datei loeschen, siehe unten (Nr. 333) */\n"
+            "\tmemset(g_buffer9_ptr3, 0, 250 * sizeof(char*));\n"
+            "#endif\n"
+            "\t/* load TOWN.LTX */\n",
+            "FIX_0333_nativ_loeschen",
+        ),
+        (
+            "seg031.c",
+            "\t/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */\n",
+            "#if !defined(__BORLANDC__)\n"
+            "\t/* Nativ: SERSKE.LTX hat ohne Datenkorrektur 333 zu wenig Texte. Leerer Text statt Absturz, je Nummer an\n"
+            "\t * einer anderen Adresse: seg060.c fragt so lange nach, bis es zwei verschiedene Zeiger hat */\n"
+            "\tif (!ptr[gossip_id]) return &nativ_empty[gossip_id];\n"
+            "#endif\n"
+            "\t/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */\n",
+            "FIX_0333_nativ",
+        ),
+    ):
+        seg_p = SRC_DIR / seg_name
+        seg_txt = seg_p.read_text(encoding="latin-1")
+        seg_txt = replace_once(seg_txt, old, new, f"{seg_name}:{label}")
+        seg_p.write_text(seg_txt, encoding="latin-1")
+
     # seg100.c: enable FIX_0205 in native branch too
     s100_p = SRC_DIR / "seg100.c"
     s100_txt = s100_p.read_text(encoding="latin-1")
