@@ -141,5 +141,5 @@ Kampfproben live aus PROBEN.CSV im Klartext anzeigt.
 ---------------------------
 - Alt+Enter : Zwischen Vollbild und Fenstermodus umschalten
 - Tab       : Fenstergroesse (2x..5x) bzw. Skalierung umschalten
-- F11 / F12 : Musiklautstaerke leiser / lauter (mit Strg: Effektlautstaerke)
+- F11 / F12 : Gesamtlautstaerke (Musik und Geraeusche) leiser / lauter
 - --fenstermodus / --vollbild / --fenster=3 / --skalierung=ganzzahlig

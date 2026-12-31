@@ -147,6 +147,14 @@ signed int DNG06_handler(void)
 		{
 			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
 		}
+#if !defined(__BORLANDC__)
+		/* Nativ: steht keiner der Gruppe auf Platz 0/1, waere hero_second nicht gesetzt (Absturz) */
+		if (l3 != 1)
+		{
+			hero_second = (struct struct_hero*)get_second_hero_available_in_group();
+			l3 = (hero_second != NULL ? 2 : 1);
+		}
+#endif
 #endif
 
 		sprintf(g_dtp2, (char*)(l3 == 1 ? g_str_s_war : g_str_s_und_s_waren),

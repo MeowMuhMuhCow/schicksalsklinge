@@ -797,6 +797,13 @@ static void keyq_push(unsigned short bios_key) {
     }
 }
 
+/* Wartet dieselbe Taste schon ungelesen, kommt keine Tastenwiederholung dazu.
+ * Sonst laeuft das Spiel nach dem Loslassen weiter (z. B. beim fluessigen Drehen). */
+static int keyq_is_last(unsigned short bios_key) {
+    int last = (g_key_tail + KEY_QUEUE_CAP - 1) % KEY_QUEUE_CAP;
+    return g_key_head != g_key_tail && g_key_queue[last] == bios_key;
+}
+
 /* =========================================================================
  * 3. Spielverzeichnis & Dateipfad-Aufloesung
  * ========================================================================= */
@@ -2171,20 +2178,18 @@ static void poll_sdl_events_internal(void) {
                     break;
                 } else if (dos_sc == 0x57) { /* F11: Lautstaerke leiser */
                     int mv = dsa_platform_get_music_volume() - 12;
-                    int sv = dsa_platform_get_sfx_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
-                    dsa_platform_set_sfx_volume(sv < 0 ? 0 : sv);
                     break;
                 } else if (dos_sc == 0x58) { /* F12: Lautstaerke lauter */
                     int mv = dsa_platform_get_music_volume() + 12;
-                    int sv = dsa_platform_get_sfx_volume() + 12;
                     dsa_platform_set_music_volume(mv > 127 ? 127 : mv);
-                    dsa_platform_set_sfx_volume(sv > 127 ? 127 : sv);
                     break;
                 }
             }
             if (down && dos_sc != 0 && dos_sc != 0x2A && dos_sc != 0x36 && dos_sc != 0x1D && dos_sc != 0x38) {
-                keyq_push(((unsigned short)dos_sc << 8) | (unsigned short)ascii);
+                unsigned short bios_key = (unsigned short)(((unsigned short)dos_sc << 8) | (unsigned short)ascii);
+                if (!ev.key.repeat || !keyq_is_last(bios_key))
+                    keyq_push(bios_key);
             }
             break;
         }
@@ -2742,14 +2747,10 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
             } else if (ev.type == 'K') {
                 if (ev.key == 0x5700) {
                     int mv = dsa_platform_get_music_volume() - 12;
-                    int sv = dsa_platform_get_sfx_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
-                    dsa_platform_set_sfx_volume(sv < 0 ? 0 : sv);
                 } else if (ev.key == 0x5800) {
                     int mv = dsa_platform_get_music_volume() + 12;
-                    int sv = dsa_platform_get_sfx_volume() + 12;
                     dsa_platform_set_music_volume(mv > 127 ? 127 : mv);
-                    dsa_platform_set_sfx_volume(sv > 127 ? 127 : sv);
                 } else if (ev.key != 0x4300) {
                     keyq_push(ev.key);
                 }
@@ -3013,8 +3014,8 @@ static uint32_t     g_voc_len     = 0;
 static uint32_t     g_voc_pos     = 0;
 static int          g_voc_active  = 0;
 
-static int          g_music_volume = 100; /* 0..127 */
-static int          g_sfx_volume   = 105; /* 0..127 */
+static int          g_music_volume = 100; /* 0..127, Gesamtlautstaerke (F11/F12) */
+static int          g_sfx_volume   = 105; /* 0..127, setzt das Spiel vor jedem Geraeusch auf 90 */
 
 static uint32_t     g_stat_mixed_frames = 0;
 static uint32_t     g_stat_music_notes  = 0;
@@ -3613,7 +3614,8 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     int16_t *out = (int16_t *)stream;
     int frames = len / 4;
     const float samples_per_tick = (float)DSA_AUDIO_FREQ / 120.0f; /* 367.5 Samples pro 120-Hz-XMIDI-Tick */
-    float sfx_gain = (float)g_sfx_volume / 127.0f;
+    /* Geraeusche folgen F11/F12, bei der Vorgabe 100 bleiben sie so laut wie bisher */
+    float sfx_gain = (float)g_sfx_volume / 127.0f * (float)g_music_volume / 100.0f;
 
     int f = 0;
     while (f < frames) {
@@ -4058,7 +4060,6 @@ static void dsa_audio_init(void) {
         if (v < 0) v = 0;
         if (v > 100) v = 100;
         g_music_volume = (v * 127) / 100;
-        g_sfx_volume   = (v * 127) / 100;
     }
 
     cdimage::init(getenv("DSA_CUE"));
