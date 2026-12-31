@@ -761,11 +761,11 @@ static unsigned char sdl_scancode_to_dos(int sdl_sc, int sym, int mod, unsigned 
         0x00, 0x52, 0x47, 0x49, 0x53, 0x4F, 0x51, 0x4D, /* 72..79: Pause, Ins, Home, PgUp, Del, End, PgDn, Right */
         0x4B, 0x50, 0x48, 0x45, 0x35, 0x37, 0x4A, 0x4E, /* 80..87: Left, Down, Up, NumLk, KP/, KP*, KP-, KP+ */
         0x1C, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, /* 88..95: KPEnter, KP1..KP7 */
-        0x48, 0x49, 0x52, 0x53                          /* 96..99: KP8, KP9, KP0, KP. */
+        0x48, 0x49, 0x52, 0x53, 0x56                    /* 96..100: KP8, KP9, KP0, KP., < > */
     };
     unsigned char xt = 0;
     unsigned char asc = 0;
-    if (sdl_sc >= 0 && sdl_sc < 100) {
+    if (sdl_sc >= 0 && sdl_sc <= 100) {
         xt = hid_to_xt[sdl_sc];
     }
     if ((mod & KMOD_CTRL) && xt >= 0x3B && xt <= 0x44) {
@@ -784,14 +784,43 @@ static unsigned char sdl_scancode_to_dos(int sdl_sc, int sym, int mod, unsigned 
         asc = (unsigned char)sym;
     } else if (sym >= 0xC0 && sym <= 0xFF) {
         asc = win1252_to_cp437((unsigned char)sym);
+    } else if (sdl_sc >= 84 && sdl_sc <= 88) {
+        asc = (unsigned char)"/*-+\r"[sdl_sc - 84]; /* Ziffernblock: / * - + Enter */
+    } else if (sdl_sc >= 89 && sdl_sc <= 99 && (mod & KMOD_NUM) && !(mod & KMOD_SHIFT)) {
+        asc = (unsigned char)"1234567890."[sdl_sc - 89]; /* Ziffernblock mit Num */
     }
     if (out_ascii) *out_ascii = asc;
     return xt;
 }
 
+static int g_key_text_slot = -1; /* Platz der zuletzt gedrueckten Taste, siehe keyq_set_text */
+
+#ifndef _WIN32
+/* SDL2 meldet erst die Taste, dann das getippte Zeichen (Tastaturbelegung, Umschalt, AltGr).
+ * Wartet die Taste noch ungelesen, bekommt sie dieses Zeichen. */
+static void keyq_set_text(const char *utf8) {
+    const unsigned char *t = (const unsigned char *)utf8;
+    int slot = g_key_text_slot;
+    unsigned char old, c = 0;
+
+    g_key_text_slot = -1;
+    if (slot < 0 || g_key_head == g_key_tail || (slot + 1) % KEY_QUEUE_CAP != g_key_tail) return;
+    old = (unsigned char)(g_key_queue[slot] & 0xFF);
+    if (old != 0 && old < 32) return; /* Strg+Buchstabe, Enter, Esc, Rueckschritt */
+
+    if (t[0] >= 32 && t[0] <= 126 && !t[1]) {
+        c = t[0];
+    } else if ((t[0] == 0xC2 || t[0] == 0xC3) && t[1] && !t[2]) {
+        c = win1252_to_cp437((unsigned char)(((t[0] & 3) << 6) | (t[1] & 0x3F)));
+    }
+    if (c) g_key_queue[slot] = (unsigned short)((g_key_queue[slot] & 0xFF00) | c);
+}
+#endif
+
 static void keyq_push(unsigned short bios_key) {
     int next = (g_key_tail + 1) % KEY_QUEUE_CAP;
     if (next != g_key_head) {
+        g_key_text_slot = g_key_tail;
         g_key_queue[g_key_tail] = bios_key;
         g_key_tail = next;
     }
@@ -2134,6 +2163,7 @@ static void poll_sdl_events_internal(void) {
         case SDL_KEYUP: {
             if (g_replay_active) break;
             int down = (ev.type == SDL_KEYDOWN);
+            if (down) g_key_text_slot = -1;
             unsigned char dos_sc = 0;
             unsigned char ascii = 0;
             Uint16 mod = ev.key.keysym.mod;
@@ -2193,6 +2223,12 @@ static void poll_sdl_events_internal(void) {
             }
             break;
         }
+
+#ifndef _WIN32
+        case SDL_TEXTINPUT:
+            if (!g_replay_active) keyq_set_text(ev.text.text);
+            break;
+#endif
         }
     }
 }
