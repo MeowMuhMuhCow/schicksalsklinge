@@ -468,6 +468,10 @@
  * FIX_0464   alles    egal      -       ja         Kraeuterplatz am Hjaldorval (Oberorken <-> Felsteyn) kommt nie vor, statt dessen der Ork-Monolith vom Thossel
  * FIX_0465   alles    egal      -       ja         Endkampf: Garzlokhs Satz vor dem Kampf (FEATURE8.LTX, Text 16) wird nie gezeigt
  * FIX_0466   alles    egal      -       ja         Speerwurf prueft Schusswaffen statt Wurfwaffen
+ * FIX_0469   alles    egal      -       ja         Orkangriff am 27. Peraine
+ * FIX_0470   alles    egal      -       ja         Zusage beim Hetmann
+ * FIX_0471   alles    egal      -       ja         Eliane nach erneutem Klopfen
+ * FIX_0472   alles    egal      -       ja         Geschlecht fester Informanten
  * FIX_0468   alles    egal      -       ja         Endkampf: VERLASSEN / LADEN zeigt vor dem Laden Text und Bild der Niederlage
  */
 #ifndef S_FIX_H
@@ -1782,6 +1786,18 @@
 #endif
 #ifndef FIX_0468
 #define FIX_0468 FIX_STUFE_A
+#endif
+#ifndef FIX_0469
+#define FIX_0469 FIX_STUFE_A
+#endif
+#ifndef FIX_0470
+#define FIX_0470 FIX_STUFE_A
+#endif
+#ifndef FIX_0471
+#define FIX_0471 FIX_STUFE_A
+#endif
+#ifndef FIX_0472
+#define FIX_0472 FIX_STUFE_A
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):

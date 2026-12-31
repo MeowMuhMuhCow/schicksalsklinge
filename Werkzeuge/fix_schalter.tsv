@@ -439,3 +439,8 @@ nr	schalter	titel	sicherheit	kategorie	exploit	stufe	umgesetzt	aenderung	grund	d
 466	FIX_0466	Speerwurf prüft das falsche Talent	sicher	egal	nein	alles	ja	Beim Werfen beider Speere gilt Wurfwaffen.	Wie Sternenschweif Nr. 387	SEG041.C
 467	-	81 Tippfehler in 78 Spieltexten	sicher	egal	nein	wichtig	ja	Datenpatch SCHICK.DAT.ndp, alle Stellen in Werkzeuge/textkorrekturen.tsv	gefunden und berichtigt von gitrys (GitHub, Pull Request 19)	SCHICK.DAT
 468	FIX_0468	Laden im Endkampf zeigt vorher die Niederlage	sicher	egal	nein	alles	ja	"Verlassen / Laden" ist keine Niederlage, gleich die Auswahl des Spielstands zeigen	gemeldet von Andrean	SEG116.C
+469	FIX_0469	Orkangriff zehn Tage zu früh	sicher	egal	nein	alles	ja	Ohne Sieg über den Orkchampion vom 16. auf den 17. und vom 26. auf den 27. Peraine warten. Erst beim zweiten Wechsel endet das Spiel.	gitrys	SEG002.C
+470	FIX_0470	Zweite Zusage beim Hetmann	sicher	egal	nein	alles	ja	Beim Hetmann die zweite Zusage wählen und den weiteren Auftrag mit der ersten Antwort vergleichen. Beide führen zur Annahme.	gitrys	SEG069.C
+471	FIX_0471	Eliane wiederholt die Frage nach ihrer Identität	sicher	egal	nein	alles	ja	Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung.	gitrys	SEG030.C
+472	FIX_0472	Falsche Anrede für feste Informanten	sicher	egal	nein	alles	ja	In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen.	gitrys	SEG031.C SEG060.C
+473	FIX_0473	Jurge wohnt in Skjal	sicher	mittel	nein	wichtig	ja (NDP)	Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal.	gitrys	SCHICK.DAT

@@ -3241,6 +3241,11 @@ void dsa_web_reload_savegame_names(void)
     )
     s81_p.write_text(s81_txt, encoding="latin-1")
 
+    # Auch ein ungenutztes Argument von sprintf muss gueltig sein.
+    s81_txt = replace_once(s81_txt, "hero_first->alias, hero_second->alias);\n\n\t\tstrcat(g_dtp2, get_tx(6))",
+                           "hero_first->alias, l3 > 1 ? hero_second->alias : hero_first->alias);\n\n\t\tstrcat(g_dtp2, get_tx(6))", "Armbrust: Einzelheld")
+    s81_p.write_text(s81_txt, encoding="latin-1")
+
     # seg030.c & seg031.c: states_offset relative to gs_dialog_states
     s30_p = SRC_DIR / "seg030.c"
     s30_txt = s30_p.read_text(encoding="latin-1")
@@ -3252,6 +3257,11 @@ void dsa_web_reload_savegame_names(void)
     )
     s30_p.write_text(s30_txt, encoding="latin-1")
 
+    # Der native Tabellenlader stellt diese Tabelle in allen Stufen global bereit.
+    tab = SRC_DIR / "seg031.c"
+    tab.write_text(replace_once(tab.read_text(encoding="latin-1"), '#if FIX_0472\nconst struct struct_informer_tab g_informer_tab[15] = {\n#else\nstatic const struct struct_informer_tab g_informer_tab[15] = {\n#endif', "static const struct struct_informer_tab g_informer_tab[15] = {", "Informantentabelle"), encoding="latin-1")
+    tav = SRC_DIR / "seg060.c"
+    tav.write_text(tav.read_text(encoding="latin-1").replace("extern const struct struct_informer_tab", "extern struct struct_informer_tab"), encoding="latin-1")
     s31_p = SRC_DIR / "seg031.c"
     s31_txt = s31_p.read_text(encoding="latin-1")
     s31_txt = replace_once(
@@ -3778,6 +3788,14 @@ const uint8_t g_palette_fight2[32][3] = {
         seg_txt = seg_p.read_text(encoding="latin-1")
         seg_txt = replace_once(seg_txt, old, new, f"{seg_name}:{label}")
         seg_p.write_text(seg_txt, encoding="latin-1")
+
+    # Abbruch auch bei einer stehengebliebenen Zufallsfolge oder nur einem Geruecht.
+    p60 = SRC_DIR / "seg060.c"
+    t60 = p60.read_text(encoding="latin-1")
+    t60 = replace_once(t60, "gossip_ptr1 = (uint8_t*)load_current_town_gossip();",
+                       "int retries = 32;\n\t\t\t\tgossip_ptr1 = (uint8_t*)load_current_town_gossip();", "Geruechte")
+    t60 = replace_once(t60, "while (gossip_ptr1 == gossip_ptr2);", "while (gossip_ptr1 == gossip_ptr2 && --retries);", "Geruechte: Abbruch")
+    p60.write_text(t60, encoding="latin-1")
 
     # seg100.c: enable FIX_0205 in native branch too
     s100_p = SRC_DIR / "seg100.c"

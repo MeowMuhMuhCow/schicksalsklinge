@@ -1,7 +1,10 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.9 (31.12.2026)
+Version 1.0.10 (31.12.2026)
 ===========================================================================
+
+NEU IN 1.0.10
+- Jurge, Orkangriff, Hetmann, Eliane und Tavernen. Die Ports behandeln fehlende Helden, Reiseunterbrechungen, Tasteneingaben und AdLib-Wiedergabe genauer.
 
 NEU IN 1.0.9
 ------------
@@ -141,5 +144,5 @@ Kampfproben live aus PROBEN.CSV im Klartext anzeigt.
 ---------------------------
 - Alt+Enter : Zwischen Vollbild und Fenstermodus umschalten
 - Tab       : Fenstergroesse (2x..5x) bzw. Skalierung umschalten
-- F11 / F12 : Gesamtlautstaerke (Musik und Geraeusche) leiser / lauter
+- F11 / F12 : Musiklautstaerke leiser / lauter (mit Strg: Effektlautstaerke)
 - --fenstermodus / --vollbild / --fenster=3 / --skalierung=ganzzahlig

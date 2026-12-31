@@ -529,11 +529,11 @@ static unsigned char sdl_scancode_to_dos(int sdl_sc, int sym, int mod, unsigned 
         0x00, 0x52, 0x47, 0x49, 0x53, 0x4F, 0x51, 0x4D, /* 72..79: Pause, Ins, Home, PgUp, Del, End, PgDn, Right */
         0x4B, 0x50, 0x48, 0x45, 0x35, 0x37, 0x4A, 0x4E, /* 80..87: Left, Down, Up, NumLk, KP/, KP*, KP-, KP+ */
         0x1C, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, /* 88..95: KPEnter, KP1..KP7 */
-        0x48, 0x49, 0x52, 0x53                          /* 96..99: KP8, KP9, KP0, KP. */
+        0x48, 0x49, 0x52, 0x53, 0x56                    /* 96..100: KP8, KP9, KP0, KP., < > */
     };
     unsigned char xt = 0;
     unsigned char asc = 0;
-    if (sdl_sc >= 0 && sdl_sc < 100) {
+    if (sdl_sc >= 0 && sdl_sc <= 100) {
         xt = hid_to_xt[sdl_sc];
     }
     if (sym == 'y' || sym == 'Y') {
@@ -555,17 +555,53 @@ static unsigned char sdl_scancode_to_dos(int sdl_sc, int sym, int mod, unsigned 
         asc = (unsigned char)sym;
     } else if (sym >= 0xC0 && sym <= 0xFF) {
         asc = win1252_to_cp437((unsigned char)sym);
+    } else if (sdl_sc >= 84 && sdl_sc <= 88) {
+        asc = (unsigned char)"/*-+\r"[sdl_sc - 84]; /* Ziffernblock: / * - + Enter */
+    } else if (sdl_sc >= 89 && sdl_sc <= 99 && (mod & KMOD_NUM) && !(mod & KMOD_SHIFT)) {
+        asc = (unsigned char)"1234567890."[sdl_sc - 89]; /* Ziffernblock mit Num */
     }
     if (out_ascii) *out_ascii = asc;
     return xt;
 }
 
+static int g_key_text_slot = -1; /* Platz der zuletzt gedrueckten Taste, siehe keyq_set_text */
+
+#ifndef _WIN32
+/* SDL2 meldet erst die Taste, dann das getippte Zeichen (Tastaturbelegung, Umschalt, AltGr).
+ * Wartet die Taste noch ungelesen, bekommt sie dieses Zeichen. */
+static void keyq_set_text(const char *utf8) {
+    const unsigned char *t = (const unsigned char *)utf8;
+    int slot = g_key_text_slot;
+    unsigned char old, c = 0;
+
+    g_key_text_slot = -1;
+    if (slot < 0 || g_key_head == g_key_tail || (slot + 1) % KEY_QUEUE_CAP != g_key_tail) return;
+    old = (unsigned char)(g_key_queue[slot] & 0xFF);
+    if (old != 0 && old < 32) return; /* Strg+Buchstabe, Enter, Esc, Rueckschritt */
+
+    if (t[0] >= 32 && t[0] <= 126 && !t[1]) {
+        c = t[0];
+    } else if ((t[0] == 0xC2 || t[0] == 0xC3) && t[1] && !t[2]) {
+        c = win1252_to_cp437((unsigned char)(((t[0] & 3) << 6) | (t[1] & 0x3F)));
+    }
+    if (c) g_key_queue[slot] = (unsigned short)((g_key_queue[slot] & 0xFF00) | c);
+}
+#endif
+
 static void keyq_push(unsigned short bios_key) {
     int next = (g_key_tail + 1) % KEY_QUEUE_CAP;
     if (next != g_key_head) {
+        g_key_text_slot = g_key_tail;
         g_key_queue[g_key_tail] = bios_key;
         g_key_tail = next;
     }
+}
+
+/* Wartet dieselbe Taste schon ungelesen, kommt keine Tastenwiederholung dazu.
+ * Sonst laeuft das Spiel nach dem Loslassen weiter (z. B. beim fluessigen Drehen). */
+static int keyq_is_last(unsigned short bios_key) {
+    int last = (g_key_tail + KEY_QUEUE_CAP - 1) % KEY_QUEUE_CAP;
+    return g_key_head != g_key_tail && g_key_queue[last] == bios_key;
 }
 
 /* =========================================================================
@@ -1552,6 +1588,7 @@ static void poll_sdl_events_internal(void) {
         case SDL_KEYDOWN:
         case SDL_KEYUP: {
             int down = (ev.type == SDL_KEYDOWN);
+            if (down) g_key_text_slot = -1;
             unsigned char dos_sc = 0;
             unsigned char ascii = 0;
             Uint16 mod = ev.key.keysym.mod;
@@ -1599,23 +1636,27 @@ static void poll_sdl_events_internal(void) {
                     break;
                 } else if (dos_sc == 0x57) { /* F11: Lautstaerke leiser */
                     int mv = dsa_platform_get_music_volume() - 12;
-                    int sv = dsa_platform_get_sfx_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
-                    dsa_platform_set_sfx_volume(sv < 0 ? 0 : sv);
                     break;
                 } else if (dos_sc == 0x58) { /* F12: Lautstaerke lauter */
                     int mv = dsa_platform_get_music_volume() + 12;
-                    int sv = dsa_platform_get_sfx_volume() + 12;
                     dsa_platform_set_music_volume(mv > 127 ? 127 : mv);
-                    dsa_platform_set_sfx_volume(sv > 127 ? 127 : sv);
                     break;
                 }
             }
             if (down && dos_sc != 0 && dos_sc != 0x2A && dos_sc != 0x36 && dos_sc != 0x1D && dos_sc != 0x38) {
-                keyq_push(((unsigned short)dos_sc << 8) | (unsigned short)ascii);
+                unsigned short bios_key = (unsigned short)(((unsigned short)dos_sc << 8) | (unsigned short)ascii);
+                if (!ev.key.repeat || !keyq_is_last(bios_key))
+                    keyq_push(bios_key);
             }
             break;
         }
+
+#ifndef _WIN32
+        case SDL_TEXTINPUT:
+            if (!g_replay_active) keyq_set_text(ev.text.text);
+            break;
+#endif
         }
     }
 }
@@ -2163,14 +2204,10 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
             } else if (ev.type == 'K') {
                 if (ev.key == 0x5700) {
                     int mv = dsa_platform_get_music_volume() - 12;
-                    int sv = dsa_platform_get_sfx_volume() - 12;
                     dsa_platform_set_music_volume(mv < 0 ? 0 : mv);
-                    dsa_platform_set_sfx_volume(sv < 0 ? 0 : sv);
                 } else if (ev.key == 0x5800) {
                     int mv = dsa_platform_get_music_volume() + 12;
-                    int sv = dsa_platform_get_sfx_volume() + 12;
                     dsa_platform_set_music_volume(mv > 127 ? 127 : mv);
-                    dsa_platform_set_sfx_volume(sv > 127 ? 127 : sv);
                 } else if (ev.key != 0x4300) {
                     keyq_push(ev.key);
                 }
@@ -2426,7 +2463,11 @@ static uint32_t     g_stat_cd_underruns = 0;
 static double       g_stat_last_switch_ms = 0.0;
 static double       g_stat_max_switch_ms  = 0.0;
 
+/* Startinstrumente der Kanaele 2 bis 9 aus dem Originaltreiber ADLIB.ADV. COMBAT waehlt seine Instrumente
+ * nicht gleich am Anfang selbst, bei General MIDI ist es genauso. */
 static uint8_t      g_chan_prog[16];
+/* Klaenge, die ein Stueck bisher angemeldet hat (TIMB). Andere bleiben im Original stumm. */
+static bool         g_adlib_angemeldet[128];
 static uint8_t      g_chan_vol[16];
 static uint8_t      g_chan_expr[16];
 static uint8_t      g_chan_pan[16];
@@ -2448,8 +2489,8 @@ static uint32_t     g_voc_len     = 0;
 static uint32_t     g_voc_pos     = 0;
 static int          g_voc_active  = 0;
 
-static int          g_music_volume = 100; /* 0..127 */
-static int          g_sfx_volume   = 105; /* 0..127 */
+static int          g_music_volume = 100; /* 0..127, Gesamtlautstaerke (F11/F12) */
+static int          g_sfx_volume   = 105; /* 0..127, setzt das Spiel vor jedem Geraeusch auf 90 */
 
 static uint32_t     g_stat_mixed_frames = 0;
 static uint32_t     g_stat_music_notes  = 0;
@@ -2528,8 +2569,14 @@ static void opl_all_notes_off(void) {
 static void opl_update_voice_volume(int v) {
     const OplVoice &vc = g_opl_voices[v];
     uint8_t ch = vc.channel & 0x0F;
-    int comp = ((int)vc.velocity * (int)g_chan_vol[ch] * (int)g_chan_expr[ch]) / (127 * 127);
-    comp = (comp * g_music_volume) / 127;
+    /* Rechnung und Tabelle aus ADLIB.ADV: Leiser Anschlag daempft nur wenig */
+    static const uint8_t anschlag[16] = {
+        82, 85, 88, 91, 94, 97, 100, 103, 106, 109, 112, 115, 118, 121, 124, 127
+    };
+    int comp = ((int)g_chan_vol[ch] * (int)g_chan_expr[ch]) >> 7;
+    if (comp) ++comp;
+    comp = (comp * (int)anschlag[(vc.velocity & 0x7F) >> 3]) >> 7;
+    if (comp) ++comp;
     if (comp < 0)   comp = 0;
     if (comp > 127) comp = 127;
 
@@ -2638,9 +2685,14 @@ static void xmi_reset_channels(void) {
     gm_all_notes_off();
     opl_all_notes_off();
     g_xmi_loop_depth = 0;
+    static bool eingestellt = false;
+    static const uint8_t start[16] = { 0, 68, 48, 95, 78, 41, 3, 110, 122 };
+    bool opl = g_music_mode == DSA_MUSIC_MODE_OPL;
+    if (opl && eingestellt) return;
+    eingestellt = opl;
     for (int c = 0; c < 16; ++c) {
-        g_chan_prog[c]    = 0;
-        g_chan_vol[c]     = 100;
+        g_chan_prog[c]    = opl ? start[c] : 0;
+        g_chan_vol[c]     = opl ? 127 : 100;
         g_chan_expr[c]    = 127;
         g_chan_pan[c]     = 64;
         g_chan_sustain[c] = 0;
@@ -2725,6 +2777,7 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
         t = &g_adlib_drums[note & 0x7F];
         play_note = (int)(uint8_t)t->transpose;
     } else {
+        if (!g_adlib_angemeldet[g_chan_prog[ch] & 0x7F]) return;
         t = &g_adlib_patches[g_chan_prog[ch] & 0x7F];
         play_note = (int)note + (int)t->transpose;
     }
@@ -2982,7 +3035,8 @@ static void xmi_step_tick(void) {
                         }
                     }
                 } else if (cc == 121) {
-                    g_chan_vol[ch]     = 100;
+                    /* ADLIB.ADV laesst die Lautstaerke dabei stehen (THORWAL, Kanal 7) */
+                    if (g_music_mode == DSA_MUSIC_MODE_GM) g_chan_vol[ch] = 100;
                     g_chan_expr[ch]    = 127;
                     g_chan_pan[ch]     = 64;
                     g_chan_sustain[ch] = 0;
@@ -3151,7 +3205,7 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     int16_t *out = (int16_t *)stream;
     int frames = len / 4;
     const float samples_per_tick = (float)DSA_AUDIO_FREQ / 120.0f; /* 367.5 Samples pro 120-Hz-XMIDI-Tick */
-    float sfx_gain = (float)g_sfx_volume / 127.0f;
+    float sfx_gain = (float)g_sfx_volume / 127.0f * (float)g_music_volume / 100.0f;
     int had_cd_underrun = 0;
 
     int f = 0;
@@ -3190,7 +3244,9 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
                     had_cd_underrun = 1;
                 }
             } else if (use_opl) {
-                int32_t s_opl = (opl_buf[i] * 5) / 2;
+                /* F11/F12 wie bei der CD am fertigen Ton. Ueber die Klangregister
+                 * wuerden laute Instrumente staerker gedaempft als leise. */
+                int32_t s_opl = (int32_t)((float)((opl_buf[i] * 5) / 2) * mus_gain);
                 il += s_opl;
                 ir += s_opl;
             }
@@ -3447,7 +3503,6 @@ static void dsa_audio_init(void) {
         if (v < 0) v = 0;
         if (v > 100) v = 100;
         g_music_volume = (v * 127) / 100;
-        g_sfx_volume   = (v * 127) / 100;
     }
 
     const char *env_mus = getenv("DSA_MUSIC");
@@ -3566,6 +3621,19 @@ static void dsa_audio_shutdown(void) {
     if (g_voc_samples)  { free(g_voc_samples);  g_voc_samples  = NULL; }
 }
 
+/* TIMB nennt die Klaenge, die ein Stueck braucht: Anzahl (2 Byte), dann je Klang Nummer und Bank */
+static void adlib_klaenge_anmelden(const unsigned char *xmi_data, uint32_t evnt_off) {
+    for (uint32_t i = 0; i + 10 <= evnt_off; ++i) {
+        if (memcmp(xmi_data + i, "TIMB", 4) != 0) continue;
+        uint32_t anzahl = (uint32_t)xmi_data[i + 8] | ((uint32_t)xmi_data[i + 9] << 8);
+        for (uint32_t k = i + 10; anzahl > 0 && k + 2 <= evnt_off; k += 2, --anzahl) {
+            if (xmi_data[k + 1] == 0) g_adlib_angemeldet[xmi_data[k] & 0x7F] = true;
+        }
+        return;
+    }
+    memset(g_adlib_angemeldet, 1, sizeof(g_adlib_angemeldet)); /* ohne Liste alle erlauben */
+}
+
 int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int loop) {
     if (!xmi_data || xmi_len < 32) return 0;
     /* Suche EVNT-Chunk innerhalb des XMIDI-Puffers */
@@ -3594,6 +3662,7 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
     g_xmi_evnt_buf = (uint8_t *)malloc(evnt_len);
     if (g_xmi_evnt_buf) {
         memcpy(g_xmi_evnt_buf, xmi_data + evnt_off, evnt_len);
+        adlib_klaenge_anmelden(xmi_data, evnt_off);
         g_xmi_evnt_len   = evnt_len;
         g_xmi_pos        = 0;
         g_xmi_wait_ticks = 0;
@@ -3633,10 +3702,6 @@ void dsa_platform_set_music_volume(int vol_0_127) {
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
         for (int c = 0; c < 16; ++c) {
             gm_update_channel_volume((uint8_t)c);
-        }
-    } else {
-        for (int v = 0; v < OPL_NUM_VOICES; ++v) {
-            if (g_opl_voices[v].active) opl_update_voice_volume(v);
         }
     }
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);

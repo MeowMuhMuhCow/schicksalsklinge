@@ -1,6 +1,6 @@
 # Die Schicksalsklinge – Bugfix-Fassung: Änderungsliste
 
-**Version 1.5x vom 31.12.2026** · inoffiziell · zur deutschen GOG-Fassung 3.02 · **Teststand: 281 von 316 Korrekturen von einem Menschen im Spiel getestet (Andrean, Crystals-Forum, Nr. 415 von MiauKuh), 30 nicht gezielt prüfbar, 5 offen** ([Teststand](#teststand))
+**Version 1.5y vom 31.12.2026** · inoffiziell · zur deutschen GOG-Fassung 3.02 · **Teststand: 281 von 321 Korrekturen von einem Menschen im Spiel getestet (Andrean, Crystals-Forum, Nr. 415 von MiauKuh), 30 nicht gezielt prüfbar, 10 offen** ([Teststand](#teststand))
 
 ## So geht's
 
@@ -22,6 +22,10 @@ Die Spielstände der Bugfix-Fassung liegen in eigenen Ordnern unter `Build\`. Al
 | **ALLES** | zusätzlich viele kleine Fehler ohne große Spielwirkung |
 | **ORIGINAL MIT PROBENLOG** | nichts: das unveränderte Original, nur mit Probenlog. Würfelt genau wie das Original (zum Vergleichen). Start: `BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat`, Linux `bash Linux/starten.sh original` |
 | **TEST** (nur zum Prüfen, nicht zum Spielen) | wie ALLES, aber seltene Ereignisse gezielt erreichbar: Straßenhändler etwa 1:9 je Schritt statt 1:900 (Nr. 65, 332), Olvir/Treborn-Begegnung jeden Reisetag, davon 3 von 4 Treborn Kolberg (Nr. 338, 341), in der Alten Zwingfeste auf Ebene 1, Feld (1,2) Kampf `DTHO05` mit Druide (Spruchbuch 1: Böser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36) sowie auf der Route Phexcaer–Skelellen die Olimone-Begegnung sofort bei Meile 1 (Nr. 171), seit 1.5q zusätzlich der Taschendieb etwa 1:9 je Schritt (Nr. 64), seit 1.5r in der Speisekammer der Alten Zwingfeste (Ebene 1, Feld 7,6) zuerst eine Testtruhe mit langen Gegenstandsnamen (Nr. 216), seit 1.5x auf Ebene 1, Felder (10,1) und (13,4), ein einzelner Lindwurm (Nr. 462). Sonst unverändert. Start: `BLADEM_TEST_CHANCEN_STARTEN.bat`, Linux `bash Linux/starten.sh test` |
+
+## Neu in Version 1.5y
+
+Jurge, Orkangriff, Hetmann, Eliane und Tavernen. Die Ports behandeln fehlende Helden, Reiseunterbrechungen, Tasteneingaben und AdLib-Wiedergabe genauer.
 
 ## Neu in Version 1.5x: Tippfehler und Laden im Endkampf
 
@@ -384,9 +388,9 @@ Abgleich mit der Zauberliste im Lösungsbuch zur Schicksalsklinge. Zauber, die d
 
 | | ganz behoben | teilweise | Summe |
 |---|---:|---:|---:|
-| WICHTIG (steckt auch in ALLES) | 152 | 6 | 158 |
-| nur in ALLES | 147 | 9 | 156 |
-| **ALLES gesamt** | **299** | **15** | **314** |
+| WICHTIG (steckt auch in ALLES) | 154 | 6 | 160 |
+| nur in ALLES | 152 | 9 | 161 |
+| **ALLES gesamt** | **306** | **15** | **321** |
 
 **126** dieser Fehler standen schon im Projekt [Bright-Eyes](https://github.com/Henne/Bright-Eyes) (meist als „Original-Bug N“ im Quelltext), bei **31** stammt auch die Behebung von dort. Die Liste nennt das bei jedem Eintrag, mit der Bright-Eyes-Nummer, soweit es eine gibt.
 
@@ -394,18 +398,29 @@ Davon 40 **Exploits** (Fehler, die dem Spieler nützen, z. B. Geld oder Werte au
 
 ## Teststand
 
-**Stand 31.12.2026 zur Version 1.5x.** Andrean hat in Beitrag 206 die Nummern 461, 463, 464, 465 und 466 bestätigt. Für Nr. 3, 333, 462, 467 und 468 fehlt noch der Spieltest durch einen Menschen. Das Zurückladen der Textdatei bei 263 lässt sich nicht gesondert sichtbar auslösen. W gilt für beide Stufen, A nur für ALLES.
+**Stand 31.12.2026 zur Version 1.5y.** Andrean hat in Beitrag 206 die Nummern 461, 463, 464, 465 und 466 bestätigt. Für Nr. 3, 333, 462 und 467 bis 473 fehlt noch der Spieltest durch einen Menschen. Das Zurückladen der Textdatei bei 263 lässt sich nicht gesondert sichtbar auslösen. W gilt für beide Stufen, A nur für ALLES.
 
 | | Anzahl | Nummern |
 |---|---:|---|
 | **von einem Menschen im Spiel getestet** (Andrean, Crystals-Forum; Nr. 415 MiauKuh), bei 263 mit Vorbehalt | 281 | W: 11 15 18 22 25 34 36 38 39 40 43 45 48 49 50 51 52 53 54 59 63 65 66 67 68 72 76 79 80 84 87 88 90 91 92 94 97 102 105 106 110 111 114 117 119 120 121 122 124 126 127 136 137 139 142 149 150 151 152 153 158 159 162 164 165 166 167 170 177 178 179 180 181 184 185 186 189 190 191 192 197 199 207 211 212 213 214 218 220 221 222 225 233 234 235 238 240 243 244 248 249 250 253 254 255 256 259 260 264 269 270 273 274 309 313 316 319 322 337 339 341 346 351 354 355 357 362 367 368 372 379 382 383 385 401 402 404 414 415 426 432 433 437 440 441 452 453 454 455 461 463<br>A: 8 12 13 14 16 17 27 31 32 41 46 47 56 57 60 62 64 69 70 71 77 78 81 82 83 85 86 89 93 95 96 98 101 107 108 109 113 115 116 128 129 130 132 135 138 145 148 156 160 163 168 171 183 187 188 193 195 200 201 202 203 205 206 208 210 216 217 223 224 226 237 245 246 258 263 265 266 280 282 296 304 306 308 312 327 332 334 336 338 343 347 352 353 358 361 369 371 375 386 390 394 397 398 400 403 405 407 410 418 425 434 435 439 442 444 445 446 447 448 449 450 451 456 457 458 459 460 464 465 466 |
-| Noch offen | 5 | W: 3 333 467<br>A: 462 468 |
+| Noch offen | 10 | W: 3 333 467 473<br>A: 462 468 469 470 471 472 |
 | Im Spiel nicht gezielt prüfbar | 30 | W: 7 30 174 196 229<br>A: 9 19 20 24 28 61 133 182 227 230 231 242 251 252 275 281 284 287 288 289 292 293 294 298 299 |
-| **zusammen** | **316** | |
+| **zusammen** | **321** | |
 
 Wie man jede Nummer prüft, wie wir sie nachgestellt haben und warum manche nicht gezielt prüfbar sind, steht bei der Nummer unter „So prüfst du es“.
 
 ## Alle Änderungen nach Spielbereich
+
+### Nachtrag 1.5y (5)
+
+| Nr. | Fehler und Prüfung | Stufe |
+|---|---|---|
+| 469 | **Orkangriff zehn Tage zu früh** – Das Spiel endet schon am 17. Peraine im Jahr 17 Hal. Die Hinweise nennen den 27.<br>*So prüfst du es:* Ohne Sieg über den Orkchampion vom 16. auf den 17. und vom 26. auf den 27. Peraine warten. Erst beim zweiten Wechsel endet das Spiel.<br>*offen* | A |
+| 470 | **Zweite Zusage beim Hetmann** – Wer den baldigen Aufbruch verspricht, erhält den Auftrag trotzdem nicht.<br>*So prüfst du es:* Beim Hetmann die zweite Zusage wählen und den weiteren Auftrag mit der ersten Antwort vergleichen. Beide führen zur Annahme.<br>*offen* | A |
+| 471 | **Eliane wiederholt die Frage nach ihrer Identität** – Nach der hartnäckigen Nachfrage springt Eliane zurück zur Abweisung.<br>*So prüfst du es:* Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung.<br>*offen* | A |
+| 472 | **Falsche Anrede für feste Informanten** – Auch bei bekannten Personen entscheidet ein Würfel über das Geschlecht.<br>*So prüfst du es:* In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen.<br>*offen* | A |
+| 473 | **Jurge wohnt in Skjal** – Das Schwarze Auge am Einsiedlersee nennt Breida.<br>*So prüfst du es:* Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal.<br>*offen* | W |
+
 
 *Stufe W = schon in WICHTIG, A = nur in ALLES, nein = zurückgenommen (nicht mehr enthalten). 💰 = Exploit. „So prüfst du es“ sagt, wo man die Behebung im Spiel sieht. „Bright-Eyes“ = der Fehler stand schon in Bright-Eyes, „Behebung aus Bright-Eyes“ = auch die Behebung stammt von dort.*
 

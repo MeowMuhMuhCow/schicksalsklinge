@@ -1,5 +1,7 @@
 # Das Schwarze Auge: Die Schicksalsklinge — Nativer Port (V3.02de)
 
+Nativ 1.11 · Fanpatch 1.5y. Jurge, Orkangriff, Hetmann, Eliane und Tavernen. Die Ports behandeln fehlende Helden, Reiseunterbrechungen, Tasteneingaben und AdLib-Wiedergabe genauer.
+
 **Nativ 1.10 · Fanpatch 1.5x.** 81 Tippfehler in den Spieltexten sind berichtigt (WICHTIG und ALLES). Im Endkampf führt „Verlassen / Laden“ in ALLES sofort zur Auswahl des Spielstands. Vorhandene Helden und Spielstände laden weiter. SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
 
 Willkommen beim nativen C/SDL2-Port von **Das Schwarze Auge: Die Schicksalsklinge** (deutsche CD-/Disketten-Version V3.02de, 1992/1993 Attic Entertainment Software).

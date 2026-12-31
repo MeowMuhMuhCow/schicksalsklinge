@@ -158,7 +158,7 @@ signed int DNG06_handler(void)
 #endif
 
 		sprintf(g_dtp2, (char*)(l3 == 1 ? g_str_s_war : g_str_s_und_s_waren),
-			hero_first->alias, hero_second->alias);
+			hero_first->alias, l3 > 1 ? hero_second->alias : hero_first->alias);
 
 		strcat(g_dtp2, get_tx(6)); /* "VON ARMBRUSTBOLZEN GETROFFEN. JETZT KÖNNT IHR AUCH DIE LÖCHER AN DE..." */
 

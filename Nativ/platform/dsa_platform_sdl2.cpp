@@ -3031,7 +3031,7 @@ static bool         g_ship_checked = false;
 
 /* Startinstrumente der Kanaele 2 bis 9 aus dem Originaltreiber ADLIB.ADV. COMBAT waehlt seine Instrumente
  * nicht gleich am Anfang selbst, bei General MIDI ist es genauso. */
-static uint8_t      g_chan_prog[16] = { 0, 68, 48, 95, 78, 41, 3, 110, 122 };
+static uint8_t      g_chan_prog[16];
 /* Klaenge, die ein Stueck bisher angemeldet hat (TIMB). Andere bleiben im Original stumm. */
 static bool         g_adlib_angemeldet[128];
 static uint8_t      g_chan_vol[16];
@@ -3255,10 +3255,13 @@ static void xmi_reset_channels(void) {
     /* ADLIB.ADV stellt die Kanaele nur beim Laden des Treibers ein. Danach bleiben Instrument und
      * Lautstaerke beim naechsten Stueck und bei der Wiederholung stehen. */
     static bool eingestellt = false;
-    if (g_music_mode == DSA_MUSIC_MODE_OPL && eingestellt) return;
-    eingestellt = true;
+    static const uint8_t start[16] = { 0, 68, 48, 95, 78, 41, 3, 110, 122 };
+    bool opl = g_music_mode == DSA_MUSIC_MODE_OPL;
+    if (opl && eingestellt) return;
+    eingestellt = opl;
     for (int c = 0; c < 16; ++c) {
-        g_chan_vol[c]     = 127;
+        g_chan_prog[c]    = opl ? start[c] : 0;
+        g_chan_vol[c]     = opl ? 127 : 127;
         g_chan_expr[c]    = 127;
         g_chan_pan[c]     = 64;
         g_chan_bend[c]    = 0;
