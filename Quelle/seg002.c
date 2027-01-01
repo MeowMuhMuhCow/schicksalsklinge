@@ -3154,7 +3154,11 @@ void set_mod_slot(const signed int slot_no, const int32_t timer_value, const uin
 #else
 	uint8_t huge *mod_ptr;
 #endif
+#if !defined(__BORLANDC__)
+	signed char target = 0;
+#else
 	signed char target;
+#endif
 	signed int i;
 	signed int new_target;
 

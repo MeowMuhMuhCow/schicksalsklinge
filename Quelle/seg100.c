@@ -272,8 +272,15 @@ void spell_hexenknoten(void)
 	signed int x;
 	signed int y;
 	signed int no;
+#if !defined(__BORLANDC__)
+	static signed int s_hexenknoten_height = 0;
+	static signed int s_hexenknoten_width = 0;
+	signed int height = 0;
+	signed int width = 0;
+#else
 	signed int height;
 	signed int width;
+#endif
 	struct nvf_extract_desc nvf;
 
 	if (g_fightobj_buf_freespace < 0x240L) {
@@ -307,6 +314,10 @@ void spell_hexenknoten(void)
 
 	if (g_hexenknoten_gfx_buf) {
 		rp = g_hexenknoten_gfx_buf;
+#if !defined(__BORLANDC__)
+		width = s_hexenknoten_width;
+		height = s_hexenknoten_height;
+#endif
 		/* TODO: graphic bug if cast more than once */
 		/* Ursache: width und height werden nur im else-Zweig von process_nvf_extraction()
 		 * gesetzt, hier bleiben sie uninitialisiert und gehen so in g_fig_list_elem.
@@ -323,6 +334,10 @@ void spell_hexenknoten(void)
 		process_nvf_extraction(&nvf);
 
 		g_hexenknoten_gfx_buf = g_fightobj_buf_seek_ptr;
+#if !defined(__BORLANDC__)
+		s_hexenknoten_width = width;
+		s_hexenknoten_height = height;
+#endif
 		/* move pointer further */
 		g_fightobj_buf_seek_ptr += width * height + 8;
 		g_fightobj_buf_freespace -= width * height + 8L;
