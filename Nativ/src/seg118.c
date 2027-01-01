@@ -353,6 +353,12 @@ void tevent_078(void)
 				/* TODO: Original-Bug: all heroes die, even if they are not in the current group */
 			/* (ausserdem wird hero_disappear() auch fuer leere Plaetze aufgerufen und zaehlt
 			 *  gs_total_hero_counter und gs_group_member_counts entsprechend oft herunter) */
+#if FIX_0184
+				/* Fix 184: die Reise ist zu Ende (wie beim Tod der Gruppe in sub_hero_le()), sonst
+				 * laeuft sie mit der naechsten Gruppe weiter, die gar nicht hier ist */
+				gs_travel_detour = 99;
+#endif
+
 				hero = get_hero(0);
 				for (tmp = 0; tmp <= 6; tmp++, hero++)
 				{
