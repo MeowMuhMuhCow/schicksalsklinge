@@ -537,7 +537,13 @@ signed int game_options(void)
 		GUI_print_text(get_tx(gs_town_id - 1)); /* MAPTEXT.LTX 0..51: Ortsname */
 
 		/* Textdatei der Stadt wieder laden (MAPTEXT.LTX hatte sie verdraengt) */
+#if FIX_0474 || !defined(__BORLANDC__)
+		/* Fix 474: wirklich die Texte laden, nicht den Stadtplan. Nach dem Laden eines Spielstands im Tempel
+		 * holt sonst niemand mehr die richtige Datei, "TALENT ANWENDEN" liest dann Texte aus dem Stadtplan */
+		load_tx(gs_town_id + ARCHIVE_FILE_CITY_LTX);
+#else
 		load_tx(gs_town_id + (ARCHIVE_FILE_CITY_DAT-1));
+#endif
 
 		g_pic_copy.x1 = 0;
 		g_pic_copy.y1 = 0;

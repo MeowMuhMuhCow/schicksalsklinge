@@ -18,7 +18,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 154 | 6 | 28 | - |
+| wichtig (kritisch + mittel) | 159 | 6 | 28 | - |
 | alles (zusaetzlich egal) | 152 | 9 | 76 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
@@ -490,3 +490,8 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 471 | Eliane wiederholt die Frage nach ihrer Identität | egal | nein | alles | ja | Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung. | SEG030.C |
 | 472 | Falsche Anrede für feste Informanten | egal | nein | alles | ja | In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen. | SEG031.C SEG060.C |
 | 473 | Jurge wohnt in Skjal | mittel | nein | wichtig | ja (NDP) | Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal. | SCHICK.DAT |
+| 474 | Nach dem Laden im Tempel Texte aus dem Stadtplan | kritisch | nein | wichtig | ja | In der Stadt über "SPIELSTAND" einen im Tempel gespeicherten Stand laden, dort "TALENT ANWENDEN", "HEILEN GIFT". Im Heldenbogen stehen danach alle Menüeinträge. | SEG025.C |
+| 475 | Leiche zwischen Rovamund und Nordvest: Absturz beim zweiten Untersuchen | kritisch | nein | wichtig | ja | Die Leiche untersuchen, einen früheren Stand laden und sie ohne Neustart noch einmal untersuchen. | SEG110.C |
+| 476 | Falscher Ort nach Umkehr und Höhle | mittel | nein | wichtig | ja | Gruppe teilen. Die eine reist nach Felsteyn, die andere von Orkanger aus los, kehrt um und besucht die Höhle. Am Ausgang steht sie wieder in Orkanger. | SEG093.C |
+| 477 | Getümmel im Endkampf gilt nach dem Laden weiter | mittel | nein | wichtig | ja | Im Endkampf das Getümmel auslösen, laden und den Endkampf noch einmal beginnen. Er fängt wieder als Zweikampf an. | SEG116.C |
+| 478 | Endkampf: toter Held tritt mit Grimring an | mittel | nein | wichtig | ja | Ein toter Held trägt Grimring. Zum Zweikampf tritt der erste handlungsfähige Held der Gruppe an. | SEG116.C |

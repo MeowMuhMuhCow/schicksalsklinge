@@ -942,6 +942,15 @@ signed int do_travel_mode(void)
 					{
 						if (gs_travel_detour && gs_travel_detour != 99)
 						{
+#if FIX_0476
+							/* Fix 476: umgekehrt ist das Ziel der Ausgangsort. Der Dungeon setzt die Gruppe am Ausgang
+							 * auf gs_travel_destination_*, dort stuende sonst noch die letzte Ankunft (auch die einer
+							 * anderen Gruppe). Feld und Blickrichtung wie in leave_location() */
+							gs_journey_destination_town_id = gs_travel_destination_town_id = gs_town_id;
+							gs_travel_destination_x = gs_x_bak;
+							gs_travel_destination_y = gs_y_bak;
+							gs_travel_destination_viewdir = gs_viewdir;
+#endif
 							DNG_enter_dungeon(gs_travel_detour);
 						}
 						break;
