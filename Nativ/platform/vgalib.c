@@ -43,6 +43,8 @@ void sdl_exit_video(void)
  * Jetzt wird ein Bild, das nur waehrend dieser kurzen Luecke entsteht, nicht gezeigt - man sieht erst das fertige Bild
  * mit Zeiger (auch bei gleichzeitigem Palettenwechsel, z. B. beim Verlassen eines Hauses). Bleibt der Zeiger laenger
  * aus (Zwischensequenzen, Ueberblendungen), wird nach 300 ms normal gezeigt.
+ * Solange das neue Bild wartet, warten auch seine Farben (siehe set_palette): sonst stand das alte Bild bis zu 300 ms
+ * in den Farben des neuen da, z. B. die Reisekarte beim Kampfbeginn.
  * g_port_fix_stufe kommt aus dem Spielcode (FIX_BUGS der jeweiligen Stufe), ORIG bleibt unveraendert. */
 extern const int g_port_fix_stufe;
 extern signed int g_mouse_refresh_flag;
@@ -60,12 +62,38 @@ static int zeiger_luecke_aussetzen(void)
 	return (jetzt - g_zeiger_aus_seit) < 300;
 }
 
+/* Farben, die zu einem noch nicht gezeigten Bild gehoeren */
+static unsigned char g_pal_wartend[256 * 3];
+static int           g_pal_wartet = 0;
+static int           g_pal_schritte = 0;
+static uint32_t      g_pal_zuletzt = 0;
+
+static void wartende_farben_setzen(void)
+{
+	if (g_pal_wartet) {
+		dsa_platform_set_palette_range(0, 256, g_pal_wartend);
+		g_pal_wartet = 0;
+	}
+}
+
+/* 1 = es wartet ein anderes Bild. Nur der ausgeblendete Zeiger (hoechstens 16 x 16 Punkte) zaehlt nicht. */
+static int neues_bild_wartet(void)
+{
+	int i, n = 0;
+	if (!g_vga_memstart) return 0;
+	for (i = 0; i < O_WIDTH * O_HEIGHT; i++) {
+		if (g_shown_vga[i] != g_vga_memstart[i] && ++n > 16 * 16) return 1;
+	}
+	return 0;
+}
+
 static void sync_and_present_now(void)
 {
 	if (zeiger_luecke_aussetzen()) {
 		dsa_platform_poll_events_only();
 		return;
 	}
+	wartende_farben_setzen();
 	unsigned char *vram = dsa_platform_get_vram();
 	if (g_vga_memstart && vram && g_vga_memstart != vram) {
 		memcpy(vram, g_vga_memstart, O_WIDTH * O_HEIGHT);
@@ -116,7 +144,35 @@ int sdl_get_ratio(void)
 void set_palette(const unsigned char *pointer, const unsigned char first_color, const unsigned short colors)
 {
 	if (!pointer || colors == 0) return;
-	dsa_platform_set_palette_range((int)first_color, (int)colors, pointer);
+	if (g_port_fix_stufe >= 1) {
+		const int anzahl = first_color + colors > 256 ? 256 - first_color : colors;
+		const int luecke = zeiger_luecke_aussetzen();
+		/* wirkt erst mit dem naechsten Bild; nur wenn bei ausgeblendetem Zeiger gar kein neues Bild wartet, sofort */
+		if (!g_pal_wartet) {
+			dsa_platform_get_palette_range(0, 256, g_pal_wartend);
+			g_pal_schritte = 0;
+		}
+		if (memcmp(g_pal_wartend + 3 * first_color, pointer, 3 * anzahl)) {
+			memcpy(g_pal_wartend + 3 * first_color, pointer, 3 * anzahl);
+			g_pal_wartet = 1;
+			if (luecke) {
+				const uint32_t jetzt = dsa_platform_get_ticks_ms();
+				if (!neues_bild_wartet()) {
+					wartende_farben_setzen();
+				} else if (!g_pal_schritte || jetzt - g_pal_zuletzt >= 10) {
+					g_pal_zuletzt = jetzt;
+					/* eine Ueberblendung (Farbwechsel bei jedem Bildaufbau) soll weiterlaufen,
+					 * der Zeiger bleibt dabei ohnehin aus */
+					if (++g_pal_schritte >= 4) {
+						g_zeiger_aus_seit = jetzt - 300;
+						sync_and_present_now();
+					}
+				}
+			}
+		}
+	} else {
+		dsa_platform_set_palette_range((int)first_color, (int)colors, pointer);
+	}
 	g_pal_dirty = 1;
 	if (g_pal_logic) {
 		sync_and_present_now();

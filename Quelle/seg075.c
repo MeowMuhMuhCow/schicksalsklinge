@@ -1628,6 +1628,9 @@ void DNG_enter_dungeon(const signed int dungeon_id)
 	signed int viewdir;
 	signed int i;
 	uint8_t *ptr;
+#if FIX_0337
+	const signed int in_smithy = (gs_town_loc_type == LOCTYPE_SMITH);
+#endif
 
 	switch (dungeon_id) {
 
@@ -1702,6 +1705,13 @@ mark2:			   goto mark1;
 #else
 		memset(g_renderbuf_ptr, 0, 3 * 0x20);
 		memcpy(g_renderbuf_ptr + 500, gs_palette_floor, 3 * 0x20);
+#endif
+
+#if FIX_0337
+		/* Fix 337: Gurthag spricht jetzt in der Schmiede statt vor der Tuer, also die Farben der Schmiede ausblenden */
+		if (in_smithy) {
+			memcpy(g_renderbuf_ptr + 500, (uint8_t*)g_ani_palette, 3 * 0x20);
+		}
 #endif
 
 		for (i = 0; i < 0x40; i++) {
