@@ -2480,7 +2480,11 @@ static void dawning(void)
 
 		/* in a town */
 		if (gs_town_id && !gs_dungeon_id && !gs_town_loc_type && !gs_show_travel_map &&
-			!g_event_ani_busy && !g_special_screen && (g_pp20_index == ARCHIVE_FILE_PLAYM_UK))
+			!g_event_ani_busy && !g_special_screen &&
+#if FIX_0488
+			!g_fading_state && /* Fix 488: nicht mitten ins Aus- und Einblenden */
+#endif
+			(g_pp20_index == ARCHIVE_FILE_PLAYM_UK))
 		{
 			wait_for_vsync();
 
@@ -2510,7 +2514,11 @@ static void nightfall(void)
 
 		/* in a town */
 		if (gs_town_id && !gs_dungeon_id && !gs_town_loc_type && !gs_show_travel_map &&
-			!g_event_ani_busy && !g_special_screen && (g_pp20_index == ARCHIVE_FILE_PLAYM_UK))
+			!g_event_ani_busy && !g_special_screen &&
+#if FIX_0488
+			!g_fading_state && /* Fix 488: nicht mitten ins Aus- und Einblenden */
+#endif
+			(g_pp20_index == ARCHIVE_FILE_PLAYM_UK))
 		{
 			wait_for_vsync();
 

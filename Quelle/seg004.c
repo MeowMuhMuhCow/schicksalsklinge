@@ -113,6 +113,10 @@ void init_ani(uint16_t mode)
 		call_mouse_bg();
 #endif
 
+#if FIX_0492
+		/* Fix 492: erst das alte Bild loeschen, sonst steht es kurz mit schwarzem Boden da */
+		do_fill_rect(g_vga_memstart, g_ani_posx, g_ani_posy, g_ani_posx + g_ani_width - 1, g_ani_posy + g_ani_height - 1, 0);
+#endif
 		clear_ani_pal();
 
 		/* set flag for pic_copy() */

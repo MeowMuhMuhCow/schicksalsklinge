@@ -585,6 +585,12 @@ signed int enter_location_daspota(void)
 				} else if (locations_tab_ptr->locdata == 12) {
 					do_fight(FIGHT_ID_DASP12B);
 				}
+#if FIX_0487
+				/* Fix 487: Ortsbild ausblenden wie bei den anderen Haeusern */
+				else {
+					copy_palette();
+				}
+#endif
 
 				leave_location();
 
@@ -696,6 +702,12 @@ void do_special_buildings(void)
 		} else if (typeindex == 27) {
 			PHX_stadthaus();
 		}
+#if FIX_0487
+		/* Fix 487: diese drei zeigen ein Ortsbild */
+		if (typeindex == 3 || typeindex == 18 || typeindex == 23) {
+			copy_palette();
+		}
+#endif
 
 
 	} else if (gs_town_id == TOWN_ID_EINSIEDLERSEE) {
@@ -706,6 +718,9 @@ void do_special_buildings(void)
 			init_ani(1);
 			do_talk(18, 0);
 			disable_ani();
+#if FIX_0487
+			copy_palette(); /* Fix 487 */
+#endif
 		}
 	}
 
@@ -2162,6 +2177,13 @@ void town_fade_and_colors(void)
 	signed int i;
 	uint8_t *dst;
 	uint8_t *pal_ptr;
+
+#if FIX_0487
+	/* Fix 487: 1 heisst "Farben sind schon schwarz". Nach Stufenanstieg, Lager oder Tod der Gruppe stimmt das nicht */
+	if (g_fading_state == 1) {
+		g_fading_state = 3;
+	}
+#endif
 
 	if (g_fading_state == 2) {
 

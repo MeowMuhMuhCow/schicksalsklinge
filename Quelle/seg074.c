@@ -185,6 +185,12 @@ void show_automap(void)
 		g_request_refresh = 1;
 
 		clear_ani_pal();
+#if FIX_0487
+		/* Fix 487: die Bodenfarben sind jetzt schwarz, also die Strasse einblenden */
+		if (gs_town_id && !gs_dungeon_id) {
+			g_fading_state = 3;
+		}
+#endif
 
 	} else {
 		GUI_output(get_ttx(772)); /* "IM MOMENT KÖNNT IHR EUCH ABSOLUT NICHT ORIENTIEREN!" */

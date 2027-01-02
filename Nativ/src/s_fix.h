@@ -469,6 +469,12 @@
  * FIX_0465   alles    egal      -       ja         Endkampf: Garzlokhs Satz vor dem Kampf (FEATURE8.LTX, Text 16) wird nie gezeigt
  * FIX_0466   alles    egal      -       ja         Speerwurf prueft Schusswaffen statt Wurfwaffen
  * FIX_0469   alles    egal      -       ja         Orkangriff am 27. Peraine
+ * FIX_0487   alles    egal      -       ja         Strasse erscheint kurz in den Farben des vorigen Bilds
+ * FIX_0488   alles    egal      -       ja         Daemmerung stoert das Aus- und Einblenden in der Stadt
+ * FIX_0489   alles    egal      -       ja         Abfahrt im Hafen: Seekarte zuerst grau
+ * FIX_0490   alles    egal      -       ja         Reisekarte kurz in den Farben des vorigen Bilds
+ * FIX_0491   alles    egal      -       ja         Reisekarte zu Heldenbogen: Bildschirm kurz dunkelgruen
+ * FIX_0492   alles    egal      -       ja         Ortsbild: Boden der Strasse wird vorher schwarz
  * FIX_0470   alles    egal      -       ja         Zusage beim Hetmann
  * FIX_0471   alles    egal      -       ja         Eliane nach erneutem Klopfen
  * FIX_0472   alles    egal      -       ja         Geschlecht fester Informanten
@@ -1789,6 +1795,24 @@
 #endif
 #ifndef FIX_0469
 #define FIX_0469 FIX_STUFE_A
+#endif
+#ifndef FIX_0487
+#define FIX_0487 FIX_STUFE_A
+#endif
+#ifndef FIX_0488
+#define FIX_0488 FIX_STUFE_A
+#endif
+#ifndef FIX_0489
+#define FIX_0489 FIX_STUFE_A
+#endif
+#ifndef FIX_0490
+#define FIX_0490 FIX_STUFE_A
+#endif
+#ifndef FIX_0491
+#define FIX_0491 FIX_STUFE_A
+#endif
+#ifndef FIX_0492
+#define FIX_0492 FIX_STUFE_A
 #endif
 #ifndef FIX_0470
 #define FIX_0470 FIX_STUFE_A

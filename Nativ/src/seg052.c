@@ -358,6 +358,13 @@ void do_area_camp(void)
 
 	gs_town_loc_type_bak = LOCTYPE_NONE;
 
+#if FIX_0487
+	/* Fix 487: in der Stadt das Lagerbild ausblenden wie bei den anderen Orten */
+	if (gs_town_id && !gs_dungeon_id) {
+		copy_palette();
+	}
+#endif
+
 	/* Original-Bug 26: After leaving a camp in town/dungeon-mode, the party is rotated by 180 degrees. This does not make sense. */
 	leave_location();
 #if FIX_0047
