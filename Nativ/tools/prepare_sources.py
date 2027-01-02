@@ -3715,7 +3715,7 @@ const uint8_t g_palette_fight2[32][3] = {
     )
     s96_p.write_text(s96_txt, encoding="latin-1")
 
-    # Nr. 24, 96, 200, 333, 338, 460: ohne Fix greift das Spiel hier auf ungueltigen Speicher zu.
+    # Nr. 24, 96, 200, 333, 338, 460, 474: ohne Fix greift das Spiel hier auf ungueltigen Speicher zu.
     # Unter DOS laeuft es meist weiter, nativ ist es ein Absturz. Deshalb nativ in allen drei Stufen abgesichert.
     # Die uebrigen Aenderungen dieser Fixes bleiben in ihrer Stufe.
     for seg_name, old, new, label in (
@@ -3736,6 +3736,12 @@ const uint8_t g_palette_fight2[32][3] = {
             "#if FIX_0200\n",
             "#if FIX_0200 || !defined(__BORLANDC__)\n",
             "FIX_0200_nativ",
+        ),
+        (
+            "seg025.c",
+            "#if FIX_0474\n",
+            "#if FIX_0474 || !defined(__BORLANDC__)\n",
+            "FIX_0474_nativ",
         ),
         (
             # Im Original erscheint hier kein Fenster (siehe Fix 96), also nativ ohne Fix gar nicht erst formatieren

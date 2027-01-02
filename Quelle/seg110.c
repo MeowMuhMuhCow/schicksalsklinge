@@ -219,9 +219,19 @@ void tevent_014(void)
 
 void tevent_014_chest(struct struct_chest* chest)
 {
+#if FIX_0475
+	/* Fix 475: loot.content und loot.func liegen an derselben Stelle. Nach dem Fund den Aufruf wiederherstellen,
+	 * sonst springt die naechste Untersuchung (nach dem Laden) in die Liste der Gegenstaende */
+	void (*func_bak)(struct struct_chest*) = chest->loot.func;
+#endif
+
 	chest->loot.content = gs_tevent014_chest;
 
 	loot_chest(chest, get_tx2(47), get_tx2(48)); /* "BEIM DURCHSTÖBERN DES GEPÄCKS FINDET IHR F..." / "AUSSER EIN PAAR VERMODERTEN GEBEINEN GIBT..." */
+
+#if FIX_0475
+	chest->loot.func = func_bak;
+#endif
 }
 
 /* Rovamund <-> Nordvest: Herberge "Am Ingval" */

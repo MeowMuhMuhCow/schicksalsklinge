@@ -473,6 +473,11 @@
  * FIX_0471   alles    egal      -       ja         Eliane nach erneutem Klopfen
  * FIX_0472   alles    egal      -       ja         Geschlecht fester Informanten
  * FIX_0468   alles    egal      -       ja         Endkampf: VERLASSEN / LADEN zeigt vor dem Laden Text und Bild der Niederlage
+ * FIX_0474   wichtig  kritisch  -       ja         Nach dem Laden eines Tempel-Spielstands: Texte aus dem Stadtplan statt aus der Textdatei, Absturz bei TALENT ANWENDEN
+ * FIX_0475   wichtig  kritisch  -       ja         Leiche Rovamund <-> Nordvest: der Aufruf ist nach dem ersten Fund ueberschrieben, Absturz nach dem Laden
+ * FIX_0476   wichtig  mittel    -       ja         Umkehr unterwegs, dann Dungeon: die Gruppe landet im Ort der letzten Ankunft, auch dem einer anderen Gruppe
+ * FIX_0477   wichtig  mittel    -       ja         Endkampf: das Getuemmel aus einem frueheren Versuch gilt nach dem Laden weiter
+ * FIX_0478   wichtig  mittel    -       ja         Endkampf: traegt ein toter Held Grimring, steht niemand gegen Garzlokh
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1798,6 +1803,21 @@
 #endif
 #ifndef FIX_0472
 #define FIX_0472 FIX_STUFE_A
+#endif
+#ifndef FIX_0474
+#define FIX_0474 FIX_STUFE_W
+#endif
+#ifndef FIX_0475
+#define FIX_0475 FIX_STUFE_W
+#endif
+#ifndef FIX_0476
+#define FIX_0476 FIX_STUFE_W
+#endif
+#ifndef FIX_0477
+#define FIX_0477 FIX_STUFE_W
+#endif
+#ifndef FIX_0478
+#define FIX_0478 FIX_STUFE_W
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):

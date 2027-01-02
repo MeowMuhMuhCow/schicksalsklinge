@@ -621,6 +621,15 @@ void tevent_144(void)
 			load_in_head(44);
 			memmove(g_buffer10_ptr, g_dtp2, 0x400);
 
+#if FIX_0478
+			/* Fix 478: traegt ein toter oder kampfunfaehiger Held Grimring, tritt der erste handlungsfaehige
+			 * Held der Gruppe an (wie Fix 38). Ein NSC nicht, der lehnt den Zweikampf immer wieder ab. */
+			if (!check_hero(get_hero(grimring_hero_pos)) &&
+				((hero = get_first_hero_available_in_group()) != get_hero(6)))
+			{
+				grimring_hero_pos = get_hero_pos(hero);
+			}
+#endif
 			hero = get_hero(grimring_hero_pos);
 
 			sprintf(g_dtp2, get_tx2(10), hero->alias); /* "VOR EUCH LIEGT EIN RIESIGES HEERLAGER - UND IHR KÖNNTET SCHWÖREN, A..." */
@@ -654,6 +663,15 @@ void tevent_144(void)
 #endif
 				}
 
+#if FIX_0478
+				/* Fix 478: wie oben, das Schwert kann den Traeger gewechselt haben */
+				if (!check_hero(get_hero(grimring_hero_pos)) &&
+					((hero = get_first_hero_available_in_group()) != get_hero(6)))
+				{
+					grimring_hero_pos = get_hero_pos(hero);
+				}
+#endif
+
 				if (grimring_hero_pos == 6) {
 
 					sprintf(g_dtp2, get_tx2(38), get_hero(6)->alias); /* "<ICH LASSE MICH VON EUCH NICHT SO TIEF IN DIE SACHE HINEINZIEHEN>,..." */
@@ -670,6 +688,10 @@ void tevent_144(void)
 			tevent_144_unused();
 #endif
 			final_intro();
+#if FIX_0477
+			/* Fix 477: das Getuemmel aus einem frueheren Endkampf gilt nicht fuer diesen */
+			g_finalfight_tumult = 0;
+#endif
 			if (!TRV_fight_event(FIGHT_ID_F144, 144)) {
 				/* you won the final fight */
 #if !defined(__BORLANDC__)
