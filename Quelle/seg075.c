@@ -1140,6 +1140,7 @@ void DNG_timestep(const signed int forward)
 	signed int viewdir;
 #if FIX_0084
 	signed int i;
+	signed int dungeon_id;
 	struct struct_hero *hero;
 #endif
 
@@ -1157,17 +1158,29 @@ void DNG_timestep(const signed int forward)
 			GUI_output(get_tx(23)); /* SHIP.DTX: "URPLÖTZLICH BEGINNT DAS GESAMTE SCHIFF ZU BEBEN..." */
 		}
 
+#if FIX_0084
+		dungeon_id = gs_dungeon_id;
+#endif
 		gs_dungeon_id = DUNGEON_ID_NONE;
 
 #if FIX_0084
-		/* Fix 84: nur die Helden der Gruppe im Dungeon kommen um (wie beim verlorenen Kampf auf Reisen:
-		 * hero_disappear(), dann GRP_switch_to_next(2)); sind keine Helden mehr da, ist das Spiel aus */
+		/* Fix 84: nur die Helden im Dungeon kommen um, auch die einer zweiten Gruppe dort (wie beim
+		 * verlorenen Kampf auf Reisen: hero_disappear(), dann GRP_switch_to_next(2)); sind keine
+		 * Helden mehr da, ist das Spiel aus */
 		gs_deathtrap = 0;
 
 		hero = get_hero(0);
 		for (i = 0; i <= 6; i++, hero++) {
-			if ((hero->typus != HERO_TYPE_NONE) && (hero->group_id == gs_active_group_id)) {
+			if ((hero->typus != HERO_TYPE_NONE) &&
+				((hero->group_id == gs_active_group_id) || (gs_groups_dungeon_id[hero->group_id] == dungeon_id)))
+			{
 				hero_disappear(hero, i, -2);
+
+				if (hero->group_id != gs_active_group_id) {
+					/* hero_disappear() zaehlt immer die aktive Gruppe herunter */
+					gs_group_member_counts[gs_active_group_id]++;
+					gs_group_member_counts[hero->group_id]--;
+				}
 			}
 		}
 
