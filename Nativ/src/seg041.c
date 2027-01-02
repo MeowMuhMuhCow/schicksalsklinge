@@ -584,7 +584,7 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 				/* REMARK: enemy_p is only set if attack_hero == 0. If a (renegade) hero hits another
 				 * hero with a weapon poisoned with Angstgift, an uninitialized pointer is written here.
 				 * Original-Bug? */
-#if FIX_0030
+#if FIX_0030 || !defined(__BORLANDC__)
 				/* Fix 30: Angstgift wirkt nur auf Gegner, beim Helden ist enemy_p nicht gesetzt */
 				if (!attack_hero) {
 					enemy_p->flags.scared = 1;

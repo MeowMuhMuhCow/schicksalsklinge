@@ -100,7 +100,7 @@ void FIG_loot_enemies(void)
 
 	g_autofight = 0;
 
-#if FIX_0015
+#if FIX_0015 || !defined(__BORLANDC__)
 	/* Fix 15: auch loot_names[30] belegen, dorthin schreibt "MEHR" auf Seite 2 bei genau 30 Stueck */
 	for (loot_num = 0; loot_num < 31; loot_num++) {
 #else

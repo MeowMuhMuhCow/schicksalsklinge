@@ -3204,8 +3204,10 @@ void dsa_web_reload_savegame_names(void)
     s29_p.write_text(s29_txt, encoding="latin-1")
 
     # Fix 163, 164, 182, 414: ohne Fix liest das Spiel hier ueber einen nicht gesetzten Heldenzeiger.
+    # Fix 15, 30: ohne Fix schreibt es ueber einen nicht gesetzten Zeiger (Beuteliste, Angstgift).
     # Unter DOS harmlos, nativ ein Absturz. Deshalb nativ in allen drei Stufen an.
-    for seg_name, fix_nr in (("seg113.c", "0163"), ("seg113.c", "0164"), ("seg116.c", "0414"), ("seg117.c", "0182")):
+    for seg_name, fix_nr in (("seg113.c", "0163"), ("seg113.c", "0164"), ("seg116.c", "0414"), ("seg117.c", "0182"),
+                            ("seg035.c", "0015"), ("seg041.c", "0030")):
         seg_p = SRC_DIR / seg_name
         seg_txt = seg_p.read_text(encoding="latin-1")
         seg_txt = replace_once(
