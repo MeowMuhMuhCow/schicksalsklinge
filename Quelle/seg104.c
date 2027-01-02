@@ -136,6 +136,37 @@ signed int hero_has_ingredients(struct struct_hero *hero, const signed int recip
 	struct struct_recipe *r_ptr = &g_alchemy_recipes[recipe_id];
 	signed int inv_slot;
 
+#if FIX_0482
+	/* Fix 482: nur zaehlen statt alles wegzunehmen und zurueckzugeben. Ein ueberladener Held oder ein voller Rucksack
+	 * (Flasche war in der Hand) nahm nichts zurueck: Zutaten weg, auch wenn danach gar nicht gebraut wurde */
+	signed int j;
+	signed int count;
+
+	while ((r_ptr->ingredients[i] != -1) && retval) {
+
+		count = 0;
+
+		for (inv_slot = 0; inv_slot < NR_HERO_INVENTORY_SLOTS; inv_slot++) {
+			if (hero->inventory[inv_slot].item_id == r_ptr->ingredients[i]) {
+				count += (g_itemsdat[r_ptr->ingredients[i]].flags.stackable ? hero->inventory[inv_slot].quantity : 1);
+			}
+		}
+
+		/* doppelte Zutaten */
+		for (j = 0; j <= i; j++) {
+			if (r_ptr->ingredients[j] == r_ptr->ingredients[i]) {
+				count--;
+			}
+		}
+
+		if (count < 0) {
+			retval = 0;
+			g_alchemy_missing_item = r_ptr->ingredients[i];
+		}
+
+		i++;
+	}
+#else
 	/* loop over ingredients */
 	while ((r_ptr->ingredients[i] != -1) && retval) {
 
@@ -167,6 +198,7 @@ signed int hero_has_ingredients(struct struct_hero *hero, const signed int recip
 		give_new_item_to_hero(hero, r_ptr->ingredients[i], 1, 1);
 		i--;
 	}
+#endif
 
 	return retval;
 }
@@ -185,19 +217,41 @@ void hero_use_ingredients(struct struct_hero *hero, const signed int recipe_id)
 
 		inv_slot = inv_slot_of_item(hero, r_ptr->ingredients[i]);
 
+#if FIX_0482
+		/* Fix 482: mit Platz -1 loeschte drop_item() den Speicher vor dem Inventar, dort stehen elf Zauberfertigkeiten */
+		if (inv_slot == -1) {
+			i++;
+			continue;
+		}
+#elif !defined(__BORLANDC__)
+		/* Nativ: drop_item() nimmt zwei der Zauberfertigkeiten als Gegenstandsnummer und liest damit weit hinter
+		 * g_itemsdat, das stuerzt je nach Werten ab. DOS laeuft weiter. Hier nur das Loeschen wie unter DOS */
+		if (inv_slot == -1) {
+			memset((char*)hero->inventory - sizeof(struct inventory), 0, sizeof(struct inventory));
+		} else
+#endif
+
 		/* drop the needed item */
 		drop_item(hero, inv_slot, 1);
 
 		/* exchange wine- or brandybottles into glass flask */
 		if ((r_ptr->ingredients[i] == ITEM_ID_WEINFLASCHE) || (r_ptr->ingredients[i] == ITEM_ID_SCHNAPSFLASCHE))
 		{
+#if FIX_0482
+			give_new_item_to_hero(hero, ITEM_ID_GLASFLASCHE, 2, 1); /* 2 = auch wenn der Held ueberladen ist, wie beim Austrinken */
+#else
 			give_new_item_to_hero(hero, ITEM_ID_GLASFLASCHE, 1, 1);
+#endif
 		}
 
 		/* exchange oil into bronze flask */
 		if (r_ptr->ingredients[i] == ITEM_ID_OEL)
 		{
+#if FIX_0482
+			give_new_item_to_hero(hero, ITEM_ID_BRONZEFLASCHE, 2, 1);
+#else
 			give_new_item_to_hero(hero, ITEM_ID_BRONZEFLASCHE, 1, 1);
+#endif
 		}
 
 		i++;
@@ -211,6 +265,12 @@ signed int do_alchemy(struct struct_hero* hero, const signed int recipe_id, cons
 	 * Returns 1 on success, else 0. */
 {
 	struct struct_recipe *r_ptr = &g_alchemy_recipes[recipe_id];
+#if FIX_0482
+	struct inventory item_bak;
+	signed int result_item;
+	signed int flag_success;
+	const signed int bottle_slot = inv_slot_of_item(hero, r_ptr->ingredients[0]);
+#endif
 
 	hero_use_ingredients(hero, recipe_id);
 
@@ -223,11 +283,33 @@ signed int do_alchemy(struct struct_hero* hero, const signed int recipe_id, cons
 	hero->recipe_id = 0;
 	hero->alchemy_inn_typeindex = 0;
 
+#if FIX_0482
+	/* Fix 482: Trank oder leere Flasche auch einem ueberladenen Helden geben */
+	flag_success = ((test_talent(hero, TA_ALCHIMIE, r_ptr->handicap) > 0) && (flag_abort == 0));
+	result_item = (flag_success ? r_ptr->outcome : r_ptr->ingredients[0]);
+
+	if (!give_new_item_to_hero(hero, result_item, 2, 1) &&
+		(bottle_slot != -1) && (bottle_slot < HERO_INVENTORY_SLOT_KNAPSACK_1))
+	{
+		/* Rucksack voll, die Flasche war in der Hand: dorthin kommt auch das Ergebnis.
+		 * give_new_item_to_hero() fuellt nur den Rucksack, deshalb kurz dessen ersten Platz frei machen */
+		item_bak = hero->inventory[HERO_INVENTORY_SLOT_KNAPSACK_1];
+		memset(&hero->inventory[HERO_INVENTORY_SLOT_KNAPSACK_1], 0, sizeof(struct inventory));
+		give_new_item_to_hero(hero, result_item, 2, 1);
+		hero->inventory[bottle_slot] = hero->inventory[HERO_INVENTORY_SLOT_KNAPSACK_1];
+		hero->inventory[HERO_INVENTORY_SLOT_KNAPSACK_1] = item_bak;
+	}
+
+	if (flag_success)
+	{
+		/* success */
+#else
 	if ((test_talent(hero, TA_ALCHIMIE, r_ptr->handicap) > 0) && (flag_abort == 0))
 	{
 		/* success */
 
 		give_new_item_to_hero(hero, r_ptr->outcome, 1, 1);
+#endif
 
 		sprintf(g_dtp2, get_ttx(731), hero->alias, (char*)GUI_name_inflect_with_article( /* "%s GELINGT DAS BRAUEN %s." */
 			INFLECT_INDEFINITE_ARTICLE | INFLECT_SINGULAR | INFLECT_2ND_CASE,
@@ -240,7 +322,9 @@ signed int do_alchemy(struct struct_hero* hero, const signed int recipe_id, cons
 	} else {
 		/* failure */
 		/* give first ingredient back, which is always the bottle (glass or bronze). */
+#if !FIX_0482
 		give_new_item_to_hero(hero, r_ptr->ingredients[0], 1, 1);
+#endif
 
 		sprintf(g_dtp2,	get_ttx(732), hero->alias, (char*)GUI_name_inflect_with_article( /* "%s GELINGT ES LEIDER NICHT %s HERZUSTELLEN." */
 			INFLECT_INDEFINITE_ARTICLE | INFLECT_SINGULAR | INFLECT_4TH_CASE,

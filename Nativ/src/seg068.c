@@ -314,7 +314,12 @@ void THO_arsenal(void)
 
 		if (answer == 2) {
 
+#if FIX_0485
+			/* Fix 485: kleiner als -1 ist ein uebergelaufenes Budget aus einem aelteren Spielstand */
+			if (gs_arsenal_money < 0) {
+#else
 			if (gs_arsenal_money == -1) {
+#endif
 
 				/* calculate the maximal shopping price [10-60] D */
 				if ((gs_arsenal_money = 15 * gs_subvention) < 10) {
@@ -325,13 +330,23 @@ void THO_arsenal(void)
 
 			sprintf(g_dtp2 + 0x400, get_tx2(3), gs_arsenal_money); /* "<HOLLA, DAS IST JA SCHON SEIT JAHREN NICHT MEHR VORGEKOMMEN. HABEN..." */
 
+#if FIX_0485
+			/* Fix 485: gs_arsenal_money hat 16 Bit. Wer hier eigene Waffen verkauft, kommt ueber 327 Dukaten. In Heller
+			 * lief das Budget dann ueber, wurde negativ, danach 0, und das Zeughaus war fuer immer geschlossen */
+			GUI_dialog_na(0, (char*)(g_dtp2 + 0x400));
+#else
 			gs_arsenal_money *= 100;
 			GUI_dialog_na(0, (char*)(g_dtp2 + 0x400));
+#endif
 			/* REMARK: the budget replaces the party money during do_merchant(). There the debt check
 			 * for Thorwal (Stoerrebrandt) still works, so 50 D of debts can be paid from the budget.
 			 * The rest of the budget is stored in whole ducats, smaller amounts are lost. */
 			p_money = get_party_money();
+#if FIX_0485
+			set_party_money(gs_arsenal_money * 100L);
+#else
 			set_party_money(gs_arsenal_money);
+#endif
 
 			gs_town_typeindex = MERCHANT_TYPEINDEX_THORWAL_ZEUGHAUS;
 			tw_bak = g_textbox_width;
@@ -339,8 +354,12 @@ void THO_arsenal(void)
 
 			do_merchant();
 
+#if FIX_0485
+			gs_arsenal_money = (signed int)(get_party_money() / 100);
+#else
 			gs_arsenal_money = (signed int)get_party_money();
 			gs_arsenal_money /= 100;
+#endif
 			g_textbox_width = tw_bak;
 			set_party_money(p_money);
 
@@ -381,12 +400,21 @@ void THO_magistracy(void)
 
 			if (!gs_got_letter_jad) {
 
+#if !FIX_0484
 				gs_got_letter_jad = 1;
+#endif
 
 				GUI_output(get_tx2(14)); /* "WENIGE MINUTEN SPÄTER BETRITT EINE ABENTEUERLICH AUSSEHENDE THORWAL..." */
 
 				/* get "LETTER FROM JADRA" */
+#if FIX_0484
+				/* Fix 484: erst merken, wenn jemand das Schreiben genommen hat (volle Rucksaecke und "Nein") */
+				if (give_new_item_to_group(ITEM_ID_SCHREIBEN_VON_JADRA, 1, 1)) {
+					gs_got_letter_jad = 1;
+				}
+#else
 				give_new_item_to_group(ITEM_ID_SCHREIBEN_VON_JADRA, 1, 1);
+#endif
 
 			} else {
 				GUI_output(get_tx2(15)); /* "<IHR HABT DOCH SCHON ALLES, WAS IHR BRAUCHT.>" */

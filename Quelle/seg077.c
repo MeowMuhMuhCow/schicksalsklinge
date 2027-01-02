@@ -391,7 +391,14 @@ void DNG01_chest06_loot(struct struct_chest* chest)
 	{
 #endif
 	/* ITEM: the GOLDEN KEY */
+#if FIX_0483
+	/* Fix 483: bei vollen Rucksaecken und "Nein" bleibt der Schluessel in der Truhe, vorher war er fuer immer weg */
+	if (!give_new_item_to_group(ITEM_ID_GOLDSCHLUESSEL, 1, 1)) {
+		return;
+	}
+#else
 	give_new_item_to_group(ITEM_ID_GOLDSCHLUESSEL, 1, 1);
+#endif
 
 	/* Original-Bug: The string 14 from SHIP.DTX needs a pointer to the name of the hero, not an integer.
 	 */
@@ -444,7 +451,12 @@ void DNG01_chest06_open(struct struct_chest* chest)
 			/* Original-Bug: enable the extra loot, here 10 AP */
 #if FIX_0097
 			/* Fix 97: die Zusatzbelohnung (10 AP) freischalten (Bright-Eyes-Fix) */
+#if FIX_0483
+			/* Fix 483: die Truhe gilt erst als geoeffnet, wenn der Schluessel genommen wurde */
+			g_get_extra_loot = gs_dng01_key_taken;
+#else
 			g_get_extra_loot = 1;
+#endif
 #endif
 		} else if (chest->trap){
 
