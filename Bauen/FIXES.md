@@ -18,7 +18,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 154 | 6 | 28 | - |
+| wichtig (kritisch + mittel) | 156 | 6 | 28 | - |
 | alles (zusaetzlich egal) | 152 | 9 | 76 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
@@ -490,3 +490,5 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 471 | Eliane wiederholt die Frage nach ihrer Identität | egal | nein | alles | ja | Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung. | SEG030.C |
 | 472 | Falsche Anrede für feste Informanten | egal | nein | alles | ja | In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen. | SEG031.C SEG060.C |
 | 473 | Jurge wohnt in Skjal | mittel | nein | wichtig | ja (NDP) | Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal. | SCHICK.DAT |
+| 479 | Karte ansehen ohne Kartenteil, danach Absturz in der Stadt | kritisch | nein | wichtig | ja | Ohne Kartenteil im Optionsmenü "KARTE ANSEHEN" wählen, danach in einer Stadt das erste Kartenteil bekommen. Die Häuser bleiben heil. | SEG025.C |
+| 480 | Stadtmenü mit neun Punkten nach einer verschlossenen Tür | kritisch | nein | wichtig | ja | Gruppe teilen. Die eine steht im Dungeon vor einer verschlossenen Tür, "TÜR ÖFFNEN", "NÄCHSTE GRUPPE". Das Stadtmenü der anderen hat sieben Punkte. | SEG066.C |

@@ -545,6 +545,9 @@ void item_ignite(void)
 #if FIX_0225
 		/* Fix 225: Oel und Laterne beim Benutzer suchen, nicht beim letzten Zauberer */
 		inv_slot = inv_slot_of_item(g_itemuser, ITEM_ID_OEL);
+#elif !defined(__BORLANDC__)
+		/* Nativ: bis zum ersten Zauber zeigt g_spelluser auf NULL. DOS findet dort kein Oel */
+		inv_slot = (get_spelluser() ? inv_slot_of_item(get_spelluser(), ITEM_ID_OEL) : -1);
 #else
 		inv_slot = inv_slot_of_item(get_spelluser(), ITEM_ID_OEL);
 #endif

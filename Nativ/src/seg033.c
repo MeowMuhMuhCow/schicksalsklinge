@@ -446,7 +446,7 @@ void FIG_menu(struct struct_hero *hero, const signed int hero_pos, signed int x,
 									 * (index outside g_enemy_sheets). Original-Bug? */
 									if (target_object_id != -99) {
 
-#if FIX_0011
+#if FIX_0011 || !defined(__BORLANDC__)
 										/* Fix 11: Deko-Objekte (Id >= 50, nicht begehbar) wie im Angriffszweig abweisen */
 										if ((target_object_id < 0) || (target_object_id >= 50)) {
 #else
