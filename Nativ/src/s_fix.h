@@ -473,6 +473,9 @@
  * FIX_0471   alles    egal      -       ja         Eliane nach erneutem Klopfen
  * FIX_0472   alles    egal      -       ja         Geschlecht fester Informanten
  * FIX_0468   alles    egal      -       ja         Endkampf: VERLASSEN / LADEN zeigt vor dem Laden Text und Bild der Niederlage
+ * FIX_0486   wichtig  mittel    -       ja         Skelettarius auf das Feld eines geflohenen Wolfs: Zombie ohne Feld, der Kampf endet nie
+ * FIX_0494   wichtig  mittel    -       ja         Letzter handlungsfaehiger Held veraengstigt: Kampf sofort verloren, die Gruppe verschwindet
+ * FIX_0495   wichtig  mittel    -       ja         Axxeleratus, Saft Kraft, Ignifaxius, Plumbumbarum auf Helden mit Fernwaffe treffen falsche Werte
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1798,6 +1801,15 @@
 #endif
 #ifndef FIX_0472
 #define FIX_0472 FIX_STUFE_A
+#endif
+#ifndef FIX_0486
+#define FIX_0486 FIX_STUFE_W
+#endif
+#ifndef FIX_0494
+#define FIX_0494 FIX_STUFE_W
+#endif
+#ifndef FIX_0495
+#define FIX_0495 FIX_STUFE_W
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):

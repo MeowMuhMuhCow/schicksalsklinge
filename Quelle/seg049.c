@@ -327,7 +327,7 @@ void GRP_switch_to_next(const signed int mode)
 	signed int group_id;
 	signed int done = 0;
 	signed int dng_level;
-#if FIX_0244
+#if FIX_0244 || !defined(__BORLANDC__)
 	signed int tries = 0;
 	signed int jailed = 0;	/* 1 = eine Gruppe sitzt im Kerker, 2 = schon bis 6 Uhr gewartet */
 #endif
@@ -364,6 +364,14 @@ void GRP_switch_to_next(const signed int mode)
 				break;
 			}
 		}
+#elif !defined(__BORLANDC__)
+		/* Nativ: unter DOS laeuft die Uhr im Timer-Interrupt weiter. Sitzt eine Gruppe im Kerker, kommt sie um 6 Uhr frei
+		 * und die Suche endet. Nativ steht die Uhr in dieser Schleife, deshalb hier bis 6 Uhr vorstellen */
+		if ((++tries > 6) && (mode != 0) && (jailed == 1)) {
+
+			timewarp_until_time_of_day(HOURS(6));
+			jailed = 2;
+		}
 #endif
 
 		if (gs_group_member_counts[group_id] != 0) {
@@ -377,7 +385,7 @@ void GRP_switch_to_next(const signed int mode)
 					if (get_hero(hero_pos)->jail) {
 						/* hero is in prison */
 						state = 2;
-#if FIX_0244
+#if FIX_0244 || !defined(__BORLANDC__)
 						if (!jailed) {
 							jailed = 1;
 						}

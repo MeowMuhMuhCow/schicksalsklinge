@@ -33,6 +33,14 @@
 #include "seg096.h"
 #include "seg102.h"
 
+#if FIX_0495
+/* Fix 495: fuer Schuss- und Wurfwaffen gibt es keinen AT/PA-Wert, at_talent_bonus[7] ist schon ein fremdes Feld. Im
+ * Nahkampf kaempft so ein Held waffenlos, also gilt der Zauber diesen Werten */
+#define ATPA_TYPE(hero) ((hero)->weapon_type <= WEAPON_TYPE_ZWEIHAENDER ? (hero)->weapon_type : WEAPON_TYPE_WAFFENLOS)
+#else
+#define ATPA_TYPE(hero) hero->weapon_type
+#endif
+
 static signed int g_mspell_ae_cost = -1; // ds:0xaccc
 
 signed int g_spelltest_result;			// ds:0xe5b2
@@ -947,11 +955,11 @@ void mspell_ignifaxius(void)
 
 		/* AT - level / 2 */
 		mod_slot = get_free_mod_slot();
-		set_mod_slot(mod_slot, HOURS(1), (uint8_t*)&get_spelltarget()->at_talent_bonus[get_spelltarget()->weapon_type], -level / 2, (signed char)hero_pos);
+		set_mod_slot(mod_slot, HOURS(1), (uint8_t*)&get_spelltarget()->at_talent_bonus[ATPA_TYPE(get_spelltarget())], -level / 2, (signed char)hero_pos);
 
 		/* PA - level / 2 */
 		mod_slot = get_free_mod_slot();
-		set_mod_slot(mod_slot, HOURS(1), (uint8_t*)&get_spelltarget()->pa_talent_bonus[get_spelltarget()->weapon_type], -level / 2, (signed char)hero_pos);
+		set_mod_slot(mod_slot, HOURS(1), (uint8_t*)&get_spelltarget()->pa_talent_bonus[ATPA_TYPE(get_spelltarget())], -level / 2, (signed char)hero_pos);
 
 	} else {
 		/* target is an enemy */
@@ -991,7 +999,7 @@ void mspell_plumbumbarum(void)
 
 		/* AT - 3 for 1 hour (der Heldenzauber wirkt nur 5 Kampfrunden) */
 		mod_slot = get_free_mod_slot();
-		set_mod_slot(mod_slot, HOURS(1), (uint8_t*)&get_spelltarget()->at_talent_bonus[get_spelltarget()->weapon_type], -3, (signed char)hero_pos);
+		set_mod_slot(mod_slot, HOURS(1), (uint8_t*)&get_spelltarget()->at_talent_bonus[ATPA_TYPE(get_spelltarget())], -3, (signed char)hero_pos);
 
 		/* prepare message */
 		sprintf(g_dtp2, get_tx(94), get_spelltarget()->alias); /* "%sS ATTACKE SINKT UM 3 PUNKTE!" */

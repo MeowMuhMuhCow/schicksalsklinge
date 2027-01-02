@@ -42,6 +42,14 @@
 #include "seg098.h"
 #include "seg105.h"
 
+#if FIX_0495
+/* Fix 495: fuer Schuss- und Wurfwaffen gibt es keinen AT/PA-Wert, at_talent_bonus[7] ist schon ein fremdes Feld. Im
+ * Nahkampf kaempft so ein Held waffenlos, also gilt der Zauber diesen Werten */
+#define ATPA_TYPE(hero) ((hero)->weapon_type <= WEAPON_TYPE_ZWEIHAENDER ? (hero)->weapon_type : WEAPON_TYPE_WAFFENLOS)
+#else
+#define ATPA_TYPE(hero) hero->weapon_type
+#endif
+
 struct analues_item g_analues_items[28]; // ds:0xac3c
 
 
@@ -631,7 +639,13 @@ void spell_skelettarius(void)
 	g_spelltarget_e = &g_enemy_sheets[get_spelluser()->target_object_id - 10];
 
 	/* check if the enemy is dead */
+#if FIX_0486
+	/* Fix 486: ein geflohener Gegner gilt auch als tot, hat aber noch LE und liegt nicht auf dem Feld. Ueber das
+	 * stehengebliebene Hinterteil (Nr. 5) entstand sonst ein Zombie ohne Feld, und der Kampf endete nie */
+	if (!g_spelltarget_e->flags.dead || (g_spelltarget_e->le > 0)) {
+#else
 	if (!g_spelltarget_e->flags.dead) {
+#endif
 
 		/* prepare message */
 		/* der Text hat kein %s: der Name wird uebergeben, erscheint aber nicht */
@@ -761,13 +775,13 @@ void spell_axxeleratus(void)
 		/* AT + 2 for 1 minute (= 10 rounds of fighting) */
 		mod_slot = get_free_mod_slot();
 		set_mod_slot(mod_slot, MINUTES(1),
-			(uint8_t*)&get_spelltarget()->at_talent_bonus[get_spelltarget()->weapon_type],
+			(uint8_t*)&get_spelltarget()->at_talent_bonus[ATPA_TYPE(get_spelltarget())],
 			2, (signed char)hero_pos);
 
 		/* PA + 2 for 1 minute (= 10 rounds of fighting) */
 		mod_slot = get_free_mod_slot();
 		set_mod_slot(mod_slot, MINUTES(1),
-			(uint8_t*)&get_spelltarget()->pa_talent_bonus[get_spelltarget()->weapon_type],
+			(uint8_t*)&get_spelltarget()->pa_talent_bonus[ATPA_TYPE(get_spelltarget())],
 			2, (signed char)hero_pos);
 
 		/* set Axxeleratus flag (yields +4 BP, second action phase per round of fighting) for 1 minute (= 10 rounds of fighting) */
