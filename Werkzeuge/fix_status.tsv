@@ -3,7 +3,6 @@ nr	umgesetzt	grund (bei teilweise/nein; bei ja optional)
 2	nein	braucht eine Fernkampftabelle im Datensegment
 3	ja	MONSTER.DAT, alle 19 MR-Würfelbytes von FF auf 11, Zuschläge unverändert. Sechs Ergänzungen in 1.5u. Gemeinsamer Datenpatch ab WICHTIG.
 4	nein	residentes Modul seg005 hat keinen Platz (die Behebung wuerde das Segment um 6 Byte verlaengern, dort gibt es keinen toten Code zum Ausgleich)
-5	nein	residentes Modul seg005 hat keinen Platz (+68 Byte, kein toter Code zum Ausgleich); der Teil fuer den Patzer-Tod steht unter Nr. 8 (seg032)
 10	nein	Mit allen 7 Plaetzen koennte der NSC allein durch einen anderen Ausgang fliehen und eine reine NSC-Gruppe bilden - die kennt das Spiel nicht (siehe Nr. 80, 243); ohne Fix bleibt der NSC bei der Restgruppe, folgenlos
 21	nein	Absicht unklar (unsicher): ob Gegner im Handgemenge nicht schiessen duerfen, ist eine Regelfrage
 26	nein	das Zielfeld liegt im Datensegment (darf nicht wachsen); die 10 Byte dahinter (g_fig_enemy_parry_action_used[0..9]) werden nie benutzt, lange Wege brauchen die 20 Byte - folgenlos

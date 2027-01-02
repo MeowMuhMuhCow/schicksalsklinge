@@ -17,7 +17,7 @@
  * FIX_0002   wichtig  mittel    -       nein       Wurfwaffe Schneidzahn hat keine Entfernungstabelle
  * FIX_0003   wichtig  Daten     -       ja (NDP)   MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewuerfelt
  * FIX_0004   alles    egal      -       nein       Doppelgegner ueberschreibt beim Zug ueber eine Leiche deren Feldinhalt
- * FIX_0005   alles    egal      -       nein       Schwanzteil fliehender oder selbst getoeteter Doppelgegner bleibt auf dem Feld
+ * FIX_0005   alles    egal      -       ja         Schwanzteil fliehender oder selbst getoeteter Doppelgegner bleibt auf dem Feld
  * (6)        -        egal      -       kein Fehler "Orig_BUG: I had this loop running infinitely"
  * FIX_0007   wichtig  kritisch  -       ja         Heldenzug ohne verbliebene Heldenphasen: Endlosschleife moeglich
  * FIX_0008   alles    egal      -       ja         Schwanzteil eines durch eigenen Patzer getoeteten Doppelgegners bleibt stehen

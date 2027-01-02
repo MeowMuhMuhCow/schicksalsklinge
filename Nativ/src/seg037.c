@@ -123,6 +123,16 @@ void prepare_enemy_ani(struct enemy_sheet *enemy, const signed int enemy_id)
 	int16_t *ani_index_ptr;
 
 	signed int i;
+#if FIX_0005
+	struct struct_fighter *p_tail;
+	signed int x;
+	signed int y;
+	signed int j;
+	signed int object_id;
+	signed int last_x = -1; /* Feld, von dem aus der Kopf den letzten Schritt macht */
+	signed int last_y = -1;
+	signed int below[2]; /* was dort liegt (0) und auf dem Feld dahinter (1) */
+#endif
 
 	g_fig_ani_tracks[FANI_TRACK_ID_ACTOR_1_BASE][0] = 0;
 	g_fig_ani_tracks[FANI_TRACK_ID_ACTOR_1_BASE][242] = enemy->actor_sprite_id;
@@ -208,10 +218,54 @@ void prepare_enemy_ani(struct enemy_sheet *enemy, const signed int enemy_id)
 		p_fighter = FIG_get_fighter(enemy->fighter_id);
 
 		FIG_set_ani_track_id_base(g_fig_double_size_fighter_id_table[p_fighter->double_size], FANI_TRACK_ID_ACTOR_1_TAIL);
+
+#if FIX_0005
+		/* Fix 5: Flieht der Gegner mit dem letzten Schritt, entfernt draw_fight_screen() (seg005) beide Kaempfer, aber nicht
+		 * den Schwanz vom Schachbrett. In seg005 ist dafuer kein Platz. Der Schwanz steht dann auf dem letzten Feld des
+		 * Kopfs oder auf dem dahinter. Merken, was dort liegt, zum Beispiel eine Leiche */
+		if ((g_fig_move_pathdir[0] != -1) && FIG_search_obj_on_cb(enemy_id + 10, &last_x, &last_y)) {
+
+			for (i = 0; g_fig_move_pathdir[i + 1] != -1; i++) {
+				last_x += g_fig_viewdir_offsets5.offset[g_fig_move_pathdir[i]].x;
+				last_y += g_fig_viewdir_offsets5.offset[g_fig_move_pathdir[i]].y;
+			}
+
+			p_tail = FIG_get_fighter(g_fig_double_size_fighter_id_table[p_fighter->double_size]);
+
+			for (j = 0; j < 2; j++) {
+
+				x = last_x - j * g_fig_viewdir_offsets5.offset[g_fig_move_pathdir[i]].x;
+				y = last_y - j * g_fig_viewdir_offsets5.offset[g_fig_move_pathdir[i]].y;
+				object_id = 0;
+
+				if ((x >= 0) && (x < 25) && (y >= 0) && (y < 24)) {
+
+					object_id = get_cb_val(x, y);
+
+					/* steht er jetzt selbst dort, zaehlt das, was unter ihm liegt */
+					if (object_id == enemy_id + 10) {
+						object_id = p_fighter->object_id;
+					} else if (object_id == enemy_id + 30) {
+						object_id = p_tail->object_id;
+					}
+				}
+
+				below[j] = (object_id > 0) ? object_id : 0;
+			}
+		}
+#endif
 	}
 
 	/* draw_fight_screen */
 	draw_fight_screen(0);
+
+#if FIX_0005
+	/* nach der Flucht gilt der Gegner als tot, sein Kopf ist schon weg */
+	if ((last_x != -1) && enemy->flags.dead && FIG_search_obj_on_cb(enemy_id + 30, &x, &y)) {
+		FIG_set_cb_object(y, x, below[((x == last_x) && (y == last_y)) ? 0 : 1]);
+	}
+#endif
+
 	memset(&g_fig_ani_tracks[FANI_TRACK_ID_ACTOR_1_BASE], -1, 243);
 	memset(&g_fig_ani_tracks[FANI_TRACK_ID_ACTOR_1_TAIL], -1, 243);
 	FIG_init_list_elem(enemy_id + 10);
