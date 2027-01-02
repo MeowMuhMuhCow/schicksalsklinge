@@ -19,7 +19,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
 | wichtig (kritisch + mittel) | 154 | 6 | 28 | - |
-| alles (zusaetzlich egal) | 152 | 9 | 76 | - |
+| alles (zusaetzlich egal) | 153 | 9 | 75 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
@@ -32,7 +32,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 2 | Wurfwaffe Schneidzahn hat keine Entfernungstabelle | mittel | nein | wichtig | nein | braucht eine Fernkampftabelle im Datensegment |  |
 | 3 | MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewürfelt | mittel | nein | wichtig | ja | MONSTER.DAT, alle 19 MR-Würfelbytes von FF auf 11, Zuschläge unverändert. Sechs Ergänzungen in 1.5u. Gemeinsamer Datenpatch ab WICHTIG. | SCHICK.DAT.ndp |
 | 4 | Doppelgegner überschreibt beim Zug über eine Leiche deren Feldinhalt | egal | nein | alles | nein | residentes Modul seg005 hat keinen Platz (die Behebung wuerde das Segment um 6 Byte verlaengern, dort gibt es keinen toten Code zum Ausgleich) |  |
-| 5 | Schwanzteil fliehender oder selbst getöteter Doppelgegner bleibt auf dem Feld | egal | nein | alles | nein | residentes Modul seg005 hat keinen Platz (+68 Byte, kein toter Code zum Ausgleich); der Teil fuer den Patzer-Tod steht unter Nr. 8 (seg032) |  |
+| 5 | Schwanzteil fliehender oder selbst getöteter Doppelgegner bleibt auf dem Feld | egal | nein | alles | ja | Schwanzteil eines geflohenen Doppelgegners nach der Bewegung vom Schachbrett nehmen (in seg037, weil seg005 keinen Platz hat); der Teil fuer den Patzer-Tod steht unter Nr. 8 (seg032) | SEG037.C |
 | 6 | „Orig_BUG: I had this loop running infinitely“ | egal | nein | - | kein Fehler | laut Raster kein Fehler |  |
 | 7 | Heldenzug ohne verbliebene Heldenphasen: Endlosschleife möglich | kritisch | nein | wichtig | ja | erst auf 0 Heldenphasen pruefen und den Zug an die Gegner geben (wie im Gegnerzweig) | SEG032.C |
 | 8 | Schwanzteil eines durch eigenen Patzer getöteten Doppelgegners bleibt stehen | egal | nein | alles | ja | Schwanzteil eines durch eigenen Patzer getoeteten Doppelgegners vom Schachbrett nehmen | SEG032.C |
