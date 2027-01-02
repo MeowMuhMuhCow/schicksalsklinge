@@ -3670,7 +3670,11 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     int frames = len / 4;
     const float samples_per_tick = (float)DSA_AUDIO_FREQ / 120.0f; /* 367.5 Samples pro 120-Hz-XMIDI-Tick */
     /* Geraeusche folgen F11/F12, bei der Vorgabe 100 bleiben sie so laut wie bisher */
-    float sfx_gain = (float)g_sfx_volume / 127.0f * (float)g_music_volume / 100.0f;
+    float laut = (float)g_music_volume / 100.0f;
+    /* General MIDI: Controller 7 wirkt quadratisch, halber Wert ist ein Viertel der Lautstaerke */
+    if (g_music_mode == DSA_MUSIC_MODE_GM) laut *= laut;
+    float sfx_gain = (float)g_sfx_volume / 127.0f * laut;
+    if (sfx_gain > 1.0f) sfx_gain = 1.0f;
 
     int f = 0;
     while (f < frames) {
