@@ -1785,6 +1785,14 @@ signed int town_step(void)
 	g_new_menu_icons[4] = MENU_ICON_MAP;
 	g_new_menu_icons[5] = MENU_ICON_MAGIC;
 	g_new_menu_icons[6] = MENU_ICON_CAMP;
+#if FIX_0480
+	/* Fix 480: nach "NAECHSTE GRUPPE" aus einem Dungeon stehen hier noch "SCHLOSS KNACKEN" und "FORAMEN" der
+	 * verschlossenen Tuer. Das Stadtmenue zaehlte sie mit (9 Punkte, aber nur 8 Texte) und bot einen Markt an */
+	if (g_new_menu_icons[8] != MENU_ICON_NONE) {
+		g_new_menu_icons[7] = g_new_menu_icons[8] = MENU_ICON_NONE;
+		g_redraw_menuicons = 1;
+	}
+#endif
 
 	if (g_request_refresh != 0) {
 

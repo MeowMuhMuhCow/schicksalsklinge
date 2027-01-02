@@ -357,14 +357,24 @@ void do_inn(void)
 
 			init_ani(0);
 
+#if FIX_0437 || defined(__BORLANDC__)
 			GUI_print_loc_line(get_tx(gs_town_locdata));
+#else
+			/* Nativ: nach einem Gruppenwechsel steht hier noch die Nummer der alten Gruppe, beim Wegweiser weit
+			 * hinter den 150 Texten. Leere Zeile wie unter DOS */
+			GUI_print_loc_line(((gs_town_locdata >= 0) && (gs_town_locdata < 150) && get_tx(gs_town_locdata)) ? get_tx(gs_town_locdata) : (char*)"");
+#endif
 
 			g_request_refresh = redraw_locline = 0;
 		}
 
 		if (redraw_locline != 0) {
 
+#if FIX_0437 || defined(__BORLANDC__)
 			GUI_print_loc_line(get_tx(gs_town_locdata));
+#else
+			GUI_print_loc_line(((gs_town_locdata >= 0) && (gs_town_locdata < 150) && get_tx(gs_town_locdata)) ? get_tx(gs_town_locdata) : (char*)"");
+#endif
 
 			redraw_locline = 0;
 		}

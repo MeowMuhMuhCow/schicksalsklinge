@@ -627,6 +627,11 @@ signed int game_options(void)
 
 			g_renderbuf_in_use_flag = 1;
 			show_treasure_map();
+#if FIX_0479 || !defined(__BORLANDC__)
+			/* Fix 479: ohne Kartenteil kehrt show_treasure_map() sofort zurueck und der Merker bliebe gesetzt. Das erste
+			 * Kartenteil baut das Bild danach im falschen Puffer auf und ueberschreibt die Haeuser der Stadt */
+			g_renderbuf_in_use_flag = 0;
+#endif
 			g_special_screen = 1;
 
 		} else if (g_action_id == ACTION_ID_ICON_5) {

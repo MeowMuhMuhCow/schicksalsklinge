@@ -1568,6 +1568,14 @@ signed int town_step(void)
 	g_new_menu_icons[4] = MENU_ICON_MAP;
 	g_new_menu_icons[5] = MENU_ICON_MAGIC;
 	g_new_menu_icons[6] = MENU_ICON_CAMP;
+#if FIX_0480
+	/* Fix 480: nach "NAECHSTE GRUPPE" aus einem Dungeon stehen hier noch "SCHLOSS KNACKEN" und "FORAMEN" der
+	 * verschlossenen Tuer. Das Stadtmenue zaehlte sie mit (9 Punkte, aber nur 8 Texte) und bot einen Markt an */
+	if (g_new_menu_icons[8] != MENU_ICON_NONE) {
+		g_new_menu_icons[7] = g_new_menu_icons[8] = MENU_ICON_NONE;
+		g_redraw_menuicons = 1;
+	}
+#endif
 
 	if (g_request_refresh != 0) {
 
@@ -1621,7 +1629,12 @@ signed int town_step(void)
 		i = GUI_radio(get_ttx(570), (signed char)options, /* "STADT OPTIONEN" */
 				get_ttx(535), get_ttx(536), get_ttx(537), /* "GRUPPE TEILEN" / "GRUPPEN VEREINEN" / "NÄCHSTE GRUPPE" */
 				get_ttx(538), get_ttx(539), get_ttx(213), /* "SPIELSTAND" / "KARTE" / "ZAUBER SPRECHEN" */
+#if defined(__BORLANDC__)
 				get_ttx(306), get_ttx(569)) - 1; /* "LAGER" / "MARKT BESUCHEN" */
+#else
+				/* Nativ: ohne Fix 480 zaehlt options bis 9. Leerer neunter Punkt wie unter DOS */
+				get_ttx(306), get_ttx(569), "") - 1;
+#endif
 
 		if (i != -2) {
 			g_action_id = i + ACTION_ID_ICON_1;

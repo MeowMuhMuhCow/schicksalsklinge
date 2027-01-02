@@ -3789,6 +3789,71 @@ const uint8_t g_palette_fight2[32][3] = {
         seg_txt = replace_once(seg_txt, old, new, f"{seg_name}:{label}")
         seg_p.write_text(seg_txt, encoding="latin-1")
 
+    # Nr. 11, 225, 437, 479, 480: auch hier laeuft DOS weiter und nativ stuerzt ab, also nativ in allen drei Stufen
+    # abgesichert. Bei 225, 437 und 480 nur der Zugriff selbst, das Spiel verhaelt sich in der Stufe Original wie unter DOS.
+    for seg_name, old, new, label in (
+        (
+            "seg033.c",
+            "#if FIX_0011\n",
+            "#if FIX_0011 || !defined(__BORLANDC__)\n",
+            "FIX_0011_nativ",
+        ),
+        (
+            "seg107.c",
+            "#else\n\t\tinv_slot = inv_slot_of_item(get_spelluser(), ITEM_ID_OEL);\n",
+            "#elif !defined(__BORLANDC__)\n"
+            "\t\t/* Nativ: bis zum ersten Zauber zeigt g_spelluser auf NULL. DOS findet dort kein Oel */\n"
+            "\t\tinv_slot = (get_spelluser() ? inv_slot_of_item(get_spelluser(), ITEM_ID_OEL) : -1);\n"
+            "#else\n\t\tinv_slot = inv_slot_of_item(get_spelluser(), ITEM_ID_OEL);\n",
+            "FIX_0225_nativ",
+        ),
+        (
+            "seg054.c",
+            "\t\t\tGUI_print_loc_line(get_tx(gs_town_locdata));\n\n\t\t\tg_request_refresh = redraw_locline = 0;\n",
+            "#if FIX_0437 || defined(__BORLANDC__)\n"
+            "\t\t\tGUI_print_loc_line(get_tx(gs_town_locdata));\n"
+            "#else\n"
+            "\t\t\t/* Nativ: nach einem Gruppenwechsel steht hier noch die Nummer der alten Gruppe, beim Wegweiser weit\n"
+            "\t\t\t * hinter den 150 Texten. Leere Zeile wie unter DOS */\n"
+            "\t\t\tGUI_print_loc_line(((gs_town_locdata >= 0) && (gs_town_locdata < 150) && get_tx(gs_town_locdata)) ? get_tx(gs_town_locdata) : (char*)\"\");\n"
+            "#endif\n"
+            "\n\t\t\tg_request_refresh = redraw_locline = 0;\n",
+            "FIX_0437_nativ",
+        ),
+        (
+            "seg054.c",
+            "\t\t\tGUI_print_loc_line(get_tx(gs_town_locdata));\n\n\t\t\tredraw_locline = 0;\n",
+            "#if FIX_0437 || defined(__BORLANDC__)\n"
+            "\t\t\tGUI_print_loc_line(get_tx(gs_town_locdata));\n"
+            "#else\n"
+            "\t\t\tGUI_print_loc_line(((gs_town_locdata >= 0) && (gs_town_locdata < 150) && get_tx(gs_town_locdata)) ? get_tx(gs_town_locdata) : (char*)\"\");\n"
+            "#endif\n"
+            "\n\t\t\tredraw_locline = 0;\n",
+            "FIX_0437_nativ_neuzeichnen",
+        ),
+        (
+            "seg025.c",
+            "#if FIX_0479\n",
+            "#if FIX_0479 || !defined(__BORLANDC__)\n",
+            "FIX_0479_nativ",
+        ),
+        (
+            "seg066.c",
+            "\t\t\t\tget_ttx(306), get_ttx(569)) - 1; /* \"LAGER\" / \"MARKT BESUCHEN\" */\n",
+            "#if defined(__BORLANDC__)\n"
+            "\t\t\t\tget_ttx(306), get_ttx(569)) - 1; /* \"LAGER\" / \"MARKT BESUCHEN\" */\n"
+            "#else\n"
+            "\t\t\t\t/* Nativ: ohne Fix 480 zaehlt options bis 9. Leerer neunter Punkt wie unter DOS */\n"
+            "\t\t\t\tget_ttx(306), get_ttx(569), \"\") - 1;\n"
+            "#endif\n",
+            "FIX_0480_nativ",
+        ),
+    ):
+        seg_p = SRC_DIR / seg_name
+        seg_txt = seg_p.read_text(encoding="latin-1")
+        seg_txt = replace_once(seg_txt, old, new, f"{seg_name}:{label}")
+        seg_p.write_text(seg_txt, encoding="latin-1")
+
     # Abbruch auch bei einer stehengebliebenen Zufallsfolge oder nur einem Geruecht.
     p60 = SRC_DIR / "seg060.c"
     t60 = p60.read_text(encoding="latin-1")
