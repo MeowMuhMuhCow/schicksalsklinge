@@ -18,7 +18,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 154 | 6 | 28 | - |
+| wichtig (kritisch + mittel) | 158 | 6 | 28 | - |
 | alles (zusaetzlich egal) | 152 | 9 | 76 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
@@ -490,3 +490,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 471 | Eliane wiederholt die Frage nach ihrer Identität | egal | nein | alles | ja | Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung. | SEG030.C |
 | 472 | Falsche Anrede für feste Informanten | egal | nein | alles | ja | In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen. | SEG031.C SEG060.C |
 | 473 | Jurge wohnt in Skjal | mittel | nein | wichtig | ja (NDP) | Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal. | SCHICK.DAT |
+| 482 | Brauen löscht Zauberfertigkeiten und Zutaten | kritisch | nein | wichtig | ja | Mit einem überladenen Helden brauen. Der Trank ist im Gepäck, die Zauberfertigkeiten bleiben, und es kostet erst Zutaten, wenn wirklich gebraut wird. | SEG104.C |
+| 483 | Goldschlüssel im Totenschiff geht verloren | mittel | nein | wichtig | ja | Mit vollen Rucksäcken die Rätseltruhe öffnen und "Nein" sagen. Der Goldschlüssel bleibt in der Truhe und lässt sich später holen. | SEG077.C |
+| 484 | Schreiben von Jadra geht verloren | mittel | nein | wichtig | ja | Mit vollen Rucksäcken zu Jadra gehen und "Nein" sagen. Beim nächsten Besuch gibt es das Schreiben wieder. | SEG068.C |
+| 485 | Zeughaus schließt für immer, wenn das Budget überläuft | mittel | nein | wichtig | ja | Im Zeughaus von Thorwal eigene Waffen für mehr als 327 Dukaten verkaufen. Das Budget bleibt erhalten, das Zeughaus bleibt offen. | SEG068.C |

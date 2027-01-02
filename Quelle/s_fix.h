@@ -473,6 +473,10 @@
  * FIX_0471   alles    egal      -       ja         Eliane nach erneutem Klopfen
  * FIX_0472   alles    egal      -       ja         Geschlecht fester Informanten
  * FIX_0468   alles    egal      -       ja         Endkampf: VERLASSEN / LADEN zeigt vor dem Laden Text und Bild der Niederlage
+ * FIX_0482   wichtig  kritisch  -       ja         Brauen mit ueberladenem Helden oder Flasche in der Hand: Zutaten und Trank weg, elf Zauberfertigkeiten geloescht
+ * FIX_0483   wichtig  mittel    -       ja         Goldschluessel im Totenschiff bei vollen Rucksaecken und "Nein" fuer immer weg
+ * FIX_0484   wichtig  mittel    -       ja         Schreiben von Jadra bei vollen Rucksaecken und "Nein" fuer immer weg
+ * FIX_0485   wichtig  mittel    -       ja         Zeughaus: Budget laeuft nach Verkaeufen ab 328 Dukaten ueber, das Zeughaus ist dann fuer immer geschlossen
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -1798,6 +1802,18 @@
 #endif
 #ifndef FIX_0472
 #define FIX_0472 FIX_STUFE_A
+#endif
+#ifndef FIX_0482
+#define FIX_0482 FIX_STUFE_W
+#endif
+#ifndef FIX_0483
+#define FIX_0483 FIX_STUFE_W
+#endif
+#ifndef FIX_0484
+#define FIX_0484 FIX_STUFE_W
+#endif
+#ifndef FIX_0485
+#define FIX_0485 FIX_STUFE_W
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
