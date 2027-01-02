@@ -244,6 +244,10 @@ void TRV_inside_herb_place(void)
 	dsa_trace_enter(1019, "seg109:TRV_inside_herb_place");
 	signed int hero_pos;
 
+#if FIX_0481
+	/* Fix 481: Bild melden, sonst setzen dawning()/nightfall() hier die Farben der Stadt */
+	g_event_ani_busy = 1;
+#endif
 	load_ani(1);
 	draw_main_screen();
 	init_ani(0);
@@ -268,6 +272,9 @@ void TRV_inside_herb_place(void)
 
 	disable_ani();
 	g_request_refresh = 1;
+#if FIX_0481
+	g_event_ani_busy = 0;
+#endif
 }
 
 /**
@@ -346,6 +353,10 @@ void TRV_found_replenish_place(const signed int herb_hint)
 
 	if (answer == 1) {
 
+#if FIX_0481
+		/* Fix 481: Bild melden, sonst setzen dawning()/nightfall() hier die Farben der Stadt */
+		g_event_ani_busy = 1;
+#endif
 		load_ani(1);
 		draw_main_screen();
 		init_ani(0);
@@ -388,6 +399,9 @@ void TRV_found_replenish_place(const signed int herb_hint)
 		disable_ani();
 
 		g_request_refresh = 1;
+#if FIX_0481
+		g_event_ani_busy = 0;
+#endif
 	}
 }
 
@@ -405,6 +419,10 @@ void TRV_found_inn(const signed int inn_name_tx, const signed int inn_typeindex)
 /* Aufgeloest: es ist keine town_id, sondern die Textnummer des Namens (s. o.); die Aufrufer
  * schreiben TOWN_ID_..., weil deren Zahlenwerte zufaellig passen. */
 {
+#if FIX_0481
+	/* Fix 481: Bild melden, sonst setzen dawning()/nightfall() hier die Farben der Stadt */
+	g_event_ani_busy = 1;
+#endif
 	load_ani(12);
 	draw_main_screen();
 	init_ani(0);
@@ -424,6 +442,9 @@ void TRV_found_inn(const signed int inn_name_tx, const signed int inn_typeindex)
 
 	disable_ani();
 	g_request_refresh = 1;
+#if FIX_0481
+	g_event_ani_busy = 0;
+#endif
 }
 
 /**
@@ -436,6 +457,10 @@ signed int TRV_enter_hut_question(void)
 	dsa_trace_enter(1022, "seg109:TRV_enter_hut_question");
 	signed int answer;
 
+#if FIX_0481
+	/* Fix 481: Bild melden, sonst setzen dawning()/nightfall() hier die Farben der Stadt */
+	g_event_ani_busy = 1;
+#endif
 	load_ani(8);
 	draw_main_screen();
 	init_ani(0);
@@ -444,6 +469,9 @@ signed int TRV_enter_hut_question(void)
 
 	disable_ani();
 	g_request_refresh = 1;
+#if FIX_0481
+	g_event_ani_busy = 0;
+#endif
 
 	return answer;
 }

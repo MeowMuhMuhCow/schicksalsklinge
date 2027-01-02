@@ -846,6 +846,10 @@ void tevent_107(void)
 	signed int answer;
 	struct struct_hero *hero;
 
+#if FIX_0481
+	/* Fix 481: Bild melden, sonst setzen dawning()/nightfall() hier die Farben der Stadt */
+	g_event_ani_busy = 1;
+#endif
 	load_ani(1);
 	draw_main_screen();
 	init_ani(0);
@@ -901,6 +905,9 @@ void tevent_107(void)
 
 	disable_ani();
 	g_request_refresh = 1;
+#if FIX_0481
+	g_event_ani_busy = 0;
+#endif
 }
 
 /* Phexcaer <-> Skelellen: entrance to the dungeon 'orc cave' */
