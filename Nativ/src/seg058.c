@@ -162,7 +162,14 @@ void repair_screen(struct smith_descr *smith, const signed int smith_id)
 	struct nvf_extract_desc nvf;
 
 	/* check if this smith has an item in repair */
+#if !defined(__BORLANDC__) && !FIX_0065
+	/* Nativ: nach dem Strassenhaendler steht hier 93 (Nr. 65), gs_smith_repairitems hat 50 Plaetze. Unter DOS liegt dort
+	 * fast immer 0, nativ liegen dort die laufenden Zauber, und die falsche Gegenstandsnummer stuerzt ab. Wie unter DOS
+	 * hat der Schmied dann nichts in Arbeit */
+	if ((smith_id < 50) && gs_smith_repairitems[smith_id].item_id) {
+#else
 	if (gs_smith_repairitems[smith_id].item_id) {
+#endif
 
 		if (gs_smith_repairitems[smith_id].pickup_time > gs_day_timer) {
 
@@ -456,15 +463,25 @@ void repair_screen(struct smith_descr *smith, const signed int smith_id)
 									GUI_output(get_ttx(492)); /* "<INGERIMM MÖGE MIR VERZEIHEN!@ICH NEHME EUER ANGEBOT AN!>" */
 								}
 
+#if !defined(__BORLANDC__) && !FIX_0065
+								/* Nativ: nicht in die laufenden Zauber schreiben (siehe oben). Der Gegenstand ist wie unter DOS weg */
+								if (smith_id < 50)
+#endif
 								gs_smith_repairitems[smith_id].item_id = item_id;
 
 								if (gs_day_timer > HOURS(14)) {
 
+#if !defined(__BORLANDC__) && !FIX_0065
+									if (smith_id < 50)
+#endif
 									gs_smith_repairitems[smith_id].pickup_time = HOURS(23);
 									GUI_output(get_ttx(490)); /* "<ALLES KLAR. ABER HEUTE WIRD DAS NICHTS MEHR.@KOMMT MORGEN WIEDER!>" */
 
 								} else {
 
+#if !defined(__BORLANDC__) && !FIX_0065
+									if (smith_id < 50)
+#endif
 									gs_smith_repairitems[smith_id].pickup_time = gs_day_timer + HOURS(6);
 									GUI_output(get_ttx(491)); /* "<ICH MACH MICH GLEICH AN DIE ARBEIT.@KOMMT IN 6 STUNDEN WIEDER VORB..." */
 								}

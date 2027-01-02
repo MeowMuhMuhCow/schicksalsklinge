@@ -18,7 +18,7 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 154 | 6 | 28 | - |
+| wichtig (kritisch + mittel) | 157 | 6 | 28 | - |
 | alles (zusaetzlich egal) | 152 | 9 | 76 | - |
 | - (laut Raster kein Fehler) | - | - | - | 37 |
 
@@ -490,3 +490,6 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 471 | Eliane wiederholt die Frage nach ihrer Identität | egal | nein | alles | ja | Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung. | SEG030.C |
 | 472 | Falsche Anrede für feste Informanten | egal | nein | alles | ja | In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen. | SEG031.C SEG060.C |
 | 473 | Jurge wohnt in Skjal | mittel | nein | wichtig | ja (NDP) | Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal. | SCHICK.DAT |
+| 486 | Skelettarius auf ein geflohenes Tier: der Kampf endet nie | mittel | nein | wichtig | ja | Im Kampf gegen Wölfe einen Wolf fliehen lassen und Skelettarius auf das leere Feld wirken, das noch sein Bild zeigt. Es kommt "IST DOCH GARNICHT TOT", kein Zombie, keine AE. | SEG099.C |
+| 494 | Der letzte Held bekommt Angst: Kampf sofort verloren | mittel | nein | wichtig | ja | Der letzte handlungsfähige Held wird durch Horriphobus oder Angstgift verängstigt. Er läuft vom Feld, und der Kampf endet als Flucht. | SEG032.C |
+| 495 | Zauber auf Schützen verändern falsche Kampfwerte | mittel | nein | wichtig | ja | Axxeleratus auf einen Helden mit Bogen, danach das Schwert ziehen und den Zauber ablaufen lassen. Die AT des Schwerts bleibt gleich. | SEG099.C SEG100.C SEG102.C |

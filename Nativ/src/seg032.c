@@ -333,7 +333,13 @@ signed int FIG_get_first_active_hero(void)
 
 		if ((hero_i->typus != HERO_TYPE_NONE) && (hero_i->group_id == gs_active_group_id) &&
 			!hero_i->flags.dead && !hero_i->flags.petrified && !hero_i->flags.renegade &&
+#if FIX_0494
+			/* Fix 494: ein veraengstigter Held laeuft erst noch vom Feld (FIG_menu()), danach steht action_id auf
+			 * FIG_ACTION_FLEE. Vorher war der Kampf sofort verloren, wenn er der letzte handlungsfaehige war */
+			(!hero_i->flags.scared || (hero_i->action_id != FIG_ACTION_FLEE)) && !hero_i->flags.unconscious)
+#else
 			!hero_i->flags.scared && !hero_i->flags.unconscious)
+#endif
 		{
 			return i;
 		}

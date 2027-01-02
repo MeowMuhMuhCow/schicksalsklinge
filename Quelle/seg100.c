@@ -35,6 +35,14 @@
 #include "seg099.h"
 #include "seg105.h"
 
+#if FIX_0495
+/* Fix 495: fuer Schuss- und Wurfwaffen gibt es keinen AT/PA-Wert, at_talent_bonus[7] ist schon ein fremdes Feld. Im
+ * Nahkampf kaempft so ein Held waffenlos, also gilt der Zauber diesen Werten */
+#define ATPA_TYPE(hero) ((hero)->weapon_type <= WEAPON_TYPE_ZWEIHAENDER ? (hero)->weapon_type : WEAPON_TYPE_WAFFENLOS)
+#else
+#define ATPA_TYPE(hero) hero->weapon_type
+#endif
+
 static unsigned char *g_hexenknoten_gfx_buf = NULL; // ds:0xacc8; /* wird nur in spell_hexenknoten() gesetzt und nie wieder auf NULL, auch nicht bei Kampfende */
 
 /* Clairvoyance / Hellsicht */
@@ -680,12 +688,12 @@ void spell_ignifaxius(void)
 		/* get an AT/PA-Malus of -level / 2 for the current weapon and one hour */
 		mod_slot = get_free_mod_slot();
 		set_mod_slot(mod_slot, HOURS(1),
-			(uint8_t*)&get_spelltarget()->at_talent_bonus[get_spelltarget()->weapon_type],
+			(uint8_t*)&get_spelltarget()->at_talent_bonus[ATPA_TYPE(get_spelltarget())],
 			-level / 2, (signed char)hero_pos);
 
 		mod_slot = get_free_mod_slot();
 		set_mod_slot(mod_slot, HOURS(1),
-			(uint8_t*)&get_spelltarget()->pa_talent_bonus[get_spelltarget()->weapon_type],
+			(uint8_t*)&get_spelltarget()->pa_talent_bonus[ATPA_TYPE(get_spelltarget())],
 			-level / 2, (signed char)hero_pos);
 
 	} else {
@@ -739,7 +747,7 @@ void spell_plumbumbarum(void)
 			/* give a short AT-malus of -3 to the current weapon of the target */
 			mod_slot = get_free_mod_slot();
 			set_mod_slot(mod_slot, FIGHT_ROUNDS(5),
-				(uint8_t*)&get_spelltarget()->at_talent_bonus[get_spelltarget()->weapon_type],
+				(uint8_t*)&get_spelltarget()->at_talent_bonus[ATPA_TYPE(get_spelltarget())],
 				-3, (signed char)hero_pos);
 
 			/* prepare the message */
@@ -793,14 +801,14 @@ void spell_saft_kraft(void)
 	mod_slot = get_free_mod_slot();
 
 	set_mod_slot(mod_slot, FIGHT_ROUNDS(rounds),
-		(uint8_t*)&get_spelltarget()->at_talent_bonus[get_spelltarget()->weapon_type],
+		(uint8_t*)&get_spelltarget()->at_talent_bonus[ATPA_TYPE(get_spelltarget())],
 		5, (signed char)target);
 
 	/* -5 on PA of the current weapon */
 	mod_slot = get_free_mod_slot();
 
 	set_mod_slot(mod_slot, FIGHT_ROUNDS(rounds),
-		(uint8_t*)&get_spelltarget()->pa_talent_bonus[get_spelltarget()->weapon_type],
+		(uint8_t*)&get_spelltarget()->pa_talent_bonus[ATPA_TYPE(get_spelltarget())],
 		-5, (signed char)target);
 
 	/* +5 extra damage */
