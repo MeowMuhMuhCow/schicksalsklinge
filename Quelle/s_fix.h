@@ -472,6 +472,7 @@
  * FIX_0470   alles    egal      -       ja         Zusage beim Hetmann
  * FIX_0471   alles    egal      -       ja         Eliane nach erneutem Klopfen
  * FIX_0472   alles    egal      -       ja         Geschlecht fester Informanten
+ * FIX_0481   alles    egal      -       ja         Reise in der Daemmerung: Landschaftsbild steht in den Farben der Stadt
  * FIX_0468   alles    egal      -       ja         Endkampf: VERLASSEN / LADEN zeigt vor dem Laden Text und Bild der Niederlage
  */
 #ifndef S_FIX_H
@@ -1795,6 +1796,9 @@
 #endif
 #ifndef FIX_0471
 #define FIX_0471 FIX_STUFE_A
+#endif
+#ifndef FIX_0481
+#define FIX_0481 FIX_STUFE_A
 #endif
 #ifndef FIX_0472
 #define FIX_0472 FIX_STUFE_A

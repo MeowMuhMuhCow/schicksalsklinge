@@ -489,4 +489,5 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 470 | Zweite Zusage beim Hetmann | egal | nein | alles | ja | Beim Hetmann die zweite Zusage wählen und den weiteren Auftrag mit der ersten Antwort vergleichen. Beide führen zur Annahme. | SEG069.C |
 | 471 | Eliane wiederholt die Frage nach ihrer Identität | egal | nein | alles | ja | Bei Eliane Windenbek hartnäckig bleiben, bis sie sich zu erkennen gibt. Nun folgt die normale Vorstellung. | SEG030.C |
 | 472 | Falsche Anrede für feste Informanten | egal | nein | alles | ja | In der Taverne nach Ragna oder Algrid und danach nach Jurge fragen. Über mehrere Versuche müssen die Anreden zur Person passen. | SEG031.C SEG060.C |
+| 481 | Reise in der Dämmerung: Landschaftsbild in den Farben der Stadt | egal | nein | alles | ja | Von Tjoila Richtung Breida reisen und gegen 20 Uhr am Bachlauf nach Nahrung suchen. Himmel und Wiese behalten ihre Farben. | SEG109.C SEG113.C SEG116.C |
 | 473 | Jurge wohnt in Skjal | mittel | nein | wichtig | ja (NDP) | Am Einsiedlersee ins Schwarze Auge schauen. Der Hinweis auf Jurge nennt Skjal. | SCHICK.DAT |
