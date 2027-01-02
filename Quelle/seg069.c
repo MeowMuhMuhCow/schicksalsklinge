@@ -299,6 +299,9 @@ void THO_tav_inn_combi(void)
 
 		} else {
 			disable_ani();
+#if FIX_0487
+			copy_palette(); /* Fix 487: Ortsbild ausblenden */
+#endif
 			return;
 		}
 

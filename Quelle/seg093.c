@@ -846,6 +846,13 @@ signed int do_travel_mode(void)
 		if (g_request_refresh)
 		{
 			call_mouse_bg();
+#if FIX_0490
+			/* Fix 490: Steht noch ein anderes Bild da, erst dessen Farben schwarz machen */
+			if (g_pp20_index != ARCHIVE_FILE_KARTE_DAT) {
+				wait_for_vsync();
+				set_palette(g_palette_allblack2, 0, 0x20);
+			}
+#endif
 
 			if (g_travel_map_loaded != gs_show_travel_map)
 			{

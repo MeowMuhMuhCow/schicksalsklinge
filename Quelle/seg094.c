@@ -730,6 +730,13 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 		if (g_request_refresh != 0 && !gs_travel_detour && g_game_state == GAME_STATE_MAIN)
 		{
 			call_mouse_bg();
+#if FIX_0490
+			/* Fix 490: Steht noch ein anderes Bild da, erst dessen Farben schwarz machen */
+			if (g_pp20_index != ARCHIVE_FILE_KARTE_DAT) {
+				wait_for_vsync();
+				set_palette(g_palette_allblack2, 0, 0x20);
+			}
+#endif
 			load_map();
 			/* TODO: update window */
 			memmove((void*)g_vga_memstart, (void*)gs_travel_map_ptr, 320 * 200);

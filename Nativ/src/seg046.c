@@ -242,6 +242,10 @@ void status_show(const signed int index)
 	if (g_pp20_index != ARCHIVE_FILE_ZUSTA_UK) {
 		g_update_statusline = 0;
 		g_pp20_index = ARCHIVE_FILE_ZUSTA_UK;
+#if FIX_0491
+		/* Fix 491: Farbe 0 ist auf der Reisekarte dunkelgruen */
+		set_color((uint8_t*)g_color_black, 0);
+#endif
 		do_fill_rect(g_vga_memstart, 0, 0, 319, 199, 0);
 		wait_for_vsync();
 		set_palette(&g_statuspage_palette[0][0], 0, 0x20);

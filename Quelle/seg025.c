@@ -106,6 +106,9 @@ void show_entrance(void)
 		DNG_enter_dungeon(gs_town_typeindex);
 	} else {
 
+#if FIX_0487
+		copy_palette(); /* Fix 487: Ortsbild ausblenden */
+#endif
 		leave_location();
 	}
 }
@@ -266,6 +269,12 @@ void do_house(void)
 
 		disable_ani();
 
+#if FIX_0487
+		/* Fix 487: Ortsbild ausblenden. Nach einer Verhaftung kann die naechste Gruppe in einem Dungeon stehen */
+		if (gs_town_id && !gs_dungeon_id) {
+			copy_palette();
+		}
+#endif
 		leave_location();
 
 	} else {
@@ -464,6 +473,12 @@ void show_treasure_map(void)
 			g_area_prepared = AREA_TYPE_NONE;
 			g_special_screen = 0;
 			draw_main_screen();
+#if FIX_0487
+			/* Fix 487: die Farben der Schatzkarte gelten noch */
+			if (gs_town_id && !gs_dungeon_id) {
+				g_fading_state = 3;
+			}
+#endif
 		}
 	}
 }

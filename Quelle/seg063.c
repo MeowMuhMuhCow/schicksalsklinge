@@ -523,11 +523,25 @@ void do_harbor(void)
 				g_wallclock_update = 0;
 
 				memmove(g_renderbuf_ptr, gs_travel_map_ptr, 64000);
+#if FIX_0489
+				/* Fix 489: erst schwarz (Farbe 0x80, die Karte benutzt nur 0..0x1f), dann die Farben der Karte, dann die Karte */
+				call_mouse_bg();
+				wait_for_vsync();
+				set_palette(g_palette_allblack2, 0, 0x20);
+				set_palette(g_palette_allblack2, 0x80, 0x20);
+				set_palette(g_palette_allblack2, 0xa0, 0x20);
+				do_fill_rect(g_vga_memstart, 0, 0, 319, 199, 0x80);
+				call_mouse();
+				wait_for_vsync();
+				set_palette(gs_travel_map_ptr + 64002, 0, 0x20);
+				map_effect(g_renderbuf_ptr);
+#else
 				map_effect(g_renderbuf_ptr);
 
 				wait_for_vsync();
 
 				set_palette(gs_travel_map_ptr + 64002, 0, 0x20);
+#endif
 
 				mod_clock_pos(gs_town_id);
 
@@ -847,6 +861,13 @@ void sea_travel(const signed int route_id, const signed int reverse)
 		if (g_request_refresh && !gs_travel_detour) {
 
 			call_mouse_bg();
+#if FIX_0490
+			/* Fix 490: Steht noch ein anderes Bild da, erst dessen Farben schwarz machen */
+			if (g_pp20_index != ARCHIVE_FILE_KARTE_DAT) {
+				wait_for_vsync();
+				set_palette(g_palette_allblack2, 0, 0x20);
+			}
+#endif
 
 			load_map();
 
